@@ -82,7 +82,7 @@ inputs:
     kind: unreadable
     warnings: []
     exception:
-      class: Emfsvg::ParseError
+      class: Eikogram::Emfsvg::ParseError
       message: truncated EMF header (claimed 59296, got 1444)
       cause:
         class: Emf::FormatError
@@ -113,7 +113,7 @@ inputs:
     kind: unreadable
     warnings: []
     exception:
-      class: Emfsvg::ParseError
+      class: Eikogram::Emfsvg::ParseError
       message: unrecognised format (first uint32=0x00000073)
       cause:
         class: Emf::FormatError
@@ -650,7 +650,7 @@ samples:
   output_bytes: 0
   warnings: []
   exception:
-    class: Emfsvg::ParseError
+    class: Eikogram::Emfsvg::ParseError
     message: truncated EMF header (claimed 59296, got 1444)
     cause:
       class: Emf::FormatError
@@ -671,7 +671,7 @@ samples:
   output_bytes: 0
   warnings: []
   exception:
-    class: Emfsvg::ParseError
+    class: Eikogram::Emfsvg::ParseError
     message: truncated EMF header (claimed 59296, got 1444)
     cause:
       class: Emf::FormatError
@@ -692,7 +692,7 @@ samples:
   output_bytes: 0
   warnings: []
   exception:
-    class: Emfsvg::ParseError
+    class: Eikogram::Emfsvg::ParseError
     message: truncated EMF header (claimed 59296, got 1444)
     cause:
       class: Emf::FormatError
@@ -905,7 +905,7 @@ samples:
   output_bytes: 0
   warnings: []
   exception:
-    class: Emfsvg::ParseError
+    class: Eikogram::Emfsvg::ParseError
     message: unrecognised format (first uint32=0x00000073)
     cause:
       class: Emf::FormatError
@@ -926,7 +926,7 @@ samples:
   output_bytes: 0
   warnings: []
   exception:
-    class: Emfsvg::ParseError
+    class: Eikogram::Emfsvg::ParseError
     message: unrecognised format (first uint32=0x00000073)
     cause:
       class: Emf::FormatError
@@ -947,7 +947,7 @@ samples:
   output_bytes: 0
   warnings: []
   exception:
-    class: Emfsvg::ParseError
+    class: Eikogram::Emfsvg::ParseError
     message: unrecognised format (first uint32=0x00000073)
     cause:
       class: Emf::FormatError

@@ -47,7 +47,7 @@ jobs:
         ')"
         corpus_root="$(ruby -e 'puts File.expand_path("emfsvg-parity-corpus", ENV.fetch("RUNNER_TEMP"))')"
         git init "$corpus_root"
-        git -C "$corpus_root" remote add origin https://github.com/claricle/emf.git
+        git -C "$corpus_root" remote add origin https://github.com/eikogram/eikogram-emf-ruby.git
         git -C "$corpus_root" fetch --depth 1 origin "$corpus_revision"
         git -C "$corpus_root" checkout --detach FETCH_HEAD
         test "$(git -C "$corpus_root" rev-parse HEAD)" = "$corpus_revision"
@@ -119,7 +119,7 @@ jobs:
         run: |
           corpus_root="$RUNNER_TEMP/emfsvg-parity-corpus"
           git init "$corpus_root"
-          git -C "$corpus_root" remote add origin https://github.com/claricle/emf.git
+          git -C "$corpus_root" remote add origin https://github.com/eikogram/eikogram-emf-ruby.git
           git -C "$corpus_root" fetch --depth 1 origin "$CORPUS_REVISION"
           git -C "$corpus_root" checkout --detach FETCH_HEAD
           test "$(git -C "$corpus_root" rev-parse HEAD)" = "$CORPUS_REVISION"
@@ -136,5 +136,5 @@ jobs:
           spec/bounded_conversion_spec.rb
       - name: Verify runtime gem contents and dependencies
         run: |
-          bundle exec gem build emfsvg.gemspec --output "$RUNNER_TEMP/emfsvg.gem"
+          bundle exec gem build eikogram-emfsvg.gemspec --output "$RUNNER_TEMP/emfsvg.gem"
           bundle exec ruby scripts/check_runtime_package.rb "$RUNNER_TEMP/emfsvg.gem"

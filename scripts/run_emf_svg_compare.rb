@@ -14,7 +14,7 @@
 
 $LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
 $LOAD_PATH.unshift(File.expand_path("../spec", __dir__))
-require "emfsvg"
+require "eikogram/emfsvg"
 require "support/svg_matcher"
 require "support/emfsvg_compat"
 require "support/parity_corpus"
@@ -45,9 +45,9 @@ begin
   tolerance = Float(ARGV[1] || 1.0)
   raise ArgumentError, "tolerance must be finite and nonnegative" unless tolerance.finite? && tolerance >= 0
 
-  Emfsvg::Compat.validate_reference!
-  all_emfs = Emfsvg::SpecSupport::ParityCorpus.new.source_paths
-rescue Emfsvg::Compat::SetupError, Emfsvg::SpecSupport::ParityCorpus::SetupError, ArgumentError => e
+  Eikogram::Emfsvg::Compat.validate_reference!
+  all_emfs = Eikogram::Emfsvg::SpecSupport::ParityCorpus.new.source_paths
+rescue Eikogram::Emfsvg::Compat::SetupError, Eikogram::Emfsvg::SpecSupport::ParityCorpus::SetupError, ArgumentError => e
   abort e.message
 end
 fixtures = limit ? all_emfs.first(limit) : all_emfs
@@ -62,7 +62,7 @@ fail_categories = Hash.new(0)
 
 fixtures.each do |emf_path|
   emfsvg_svg = begin
-    Emfsvg::Compat.generate_emfsvg(emf_path)
+    Eikogram::Emfsvg::Compat.generate_emfsvg(emf_path)
   rescue StandardError => e
     errors += 1
     fail_categories["emfsvg-error: #{e.class}"] += 1
@@ -72,8 +72,8 @@ fixtures.each do |emf_path|
   emfsvg_ok += 1
 
   ref_svg = begin
-    Emfsvg::Compat.generate_reference(emf_path)
-  rescue Emfsvg::Compat::ConversionError => e
+    Eikogram::Emfsvg::Compat.generate_reference(emf_path)
+  rescue Eikogram::Emfsvg::Compat::ConversionError => e
     abort e.message
   end
   ref_ok += 1
@@ -84,7 +84,7 @@ fixtures.each do |emf_path|
     next
   end
 
-  comparison = Emfsvg::SvgMatcher.compare(emfsvg_svg, ref_svg, tolerance: tolerance)
+  comparison = Eikogram::Emfsvg::SvgMatcher.compare(emfsvg_svg, ref_svg, tolerance: tolerance)
   next lossy_pass += 1 if comparison.equal
 
   fail_categories[categorise(comparison.reason || "")] += 1

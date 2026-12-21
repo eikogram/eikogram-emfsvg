@@ -3,10 +3,10 @@
 require "spec_helper"
 require_relative "../scripts/support/calibration_production_adapter"
 
-RSpec.describe Emfsvg::ResourceCalibration::ProductionAdapter do
-  include Emfsvg::SpecSupport::CalibrationProductionFixture
+RSpec.describe Eikogram::Emfsvg::ResourceCalibration::ProductionAdapter do
+  include Eikogram::Emfsvg::SpecSupport::CalibrationProductionFixture
 
-  let(:bytes) { Emfsvg.from_svg('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="2" height="2"/></svg>') }
+  let(:bytes) { Eikogram::Emfsvg.from_svg('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="2" height="2"/></svg>') }
 
   before do
     unless ENV["EMF_NATIVE_LIBRARY"]
@@ -25,7 +25,7 @@ RSpec.describe Emfsvg::ResourceCalibration::ProductionAdapter do
                                                "public_contract" => true)
       end
       expect(adapter.validate_report!(input, report)).to eq(
-        "input_bytes" => bytes.bytesize, "output_bytes" => Emfsvg.from_bytes(bytes).bytesize,
+        "input_bytes" => bytes.bytesize, "output_bytes" => Eikogram::Emfsvg.from_bytes(bytes).bytesize,
         "warnings" => [], "exception" => nil
       )
     end
@@ -50,7 +50,7 @@ RSpec.describe Emfsvg::ResourceCalibration::ProductionAdapter do
       input = production_input(directory, "unreadable.emf", invalid, production_failure_outcome(invalid, "unreadable"))
       adapter = production_adapter(directory, [input])
       expect(adapter.validate_report!(input, production_report(adapter, input))).to include(
-        "output_bytes" => 0, "exception" => hash_including("class" => "Emfsvg::ParseError")
+        "output_bytes" => 0, "exception" => hash_including("class" => "Eikogram::Emfsvg::ParseError")
       )
     end
   end
@@ -87,7 +87,7 @@ RSpec.describe Emfsvg::ResourceCalibration::ProductionAdapter do
       value.fetch("exception")["cause"] = { "class" => "Emf::ParseError" }
       expect do
         adapter.validate_report!(input, report.merge(stdout: JSON.generate(value)))
-      end.to raise_error(Emfsvg::ResourceCalibration::Rejected, /exception mismatch/)
+      end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /exception mismatch/)
     end
   end
 
@@ -97,10 +97,10 @@ RSpec.describe Emfsvg::ResourceCalibration::ProductionAdapter do
       adapter = production_adapter(directory, [input])
       report = production_report(adapter, input)
       File.binwrite(File.join(directory, input.fetch("name")), "changed")
-      expect { adapter.command(input) }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /digest drift/)
+      expect { adapter.command(input) }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /digest drift/)
       expect do
         adapter.validate_report!(input, report)
-      end.to raise_error(Emfsvg::ResourceCalibration::Rejected, /digest drift/)
+      end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /digest drift/)
     end
   end
 
@@ -114,11 +114,11 @@ RSpec.describe Emfsvg::ResourceCalibration::ProductionAdapter do
                  { "exception" => { "class" => "Emf::Native::Unavailable", "message" => "backend failed" } }]
       changes.each do |change|
         invalid = report.merge(stdout: JSON.generate(value.merge(change)))
-        expect { adapter.validate_report!(input, invalid) }.to raise_error(Emfsvg::ResourceCalibration::Rejected)
+        expect { adapter.validate_report!(input, invalid) }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected)
       end
       expect do
         adapter.validate_report!(input, report.merge(stderr: "native failure"))
-      end.to raise_error(Emfsvg::ResourceCalibration::Rejected)
+      end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected)
     end
   end
 
@@ -142,7 +142,7 @@ RSpec.describe Emfsvg::ResourceCalibration::ProductionAdapter do
           invalid_selections.each do |selection|
             invalid = report.merge(stdout: JSON.generate(value.merge(phase => selection)))
             expect { adapter.validate_report!(input, invalid) }.to raise_error(
-              Emfsvg::ResourceCalibration::Rejected, /native-selected auto observation failed/
+              Eikogram::Emfsvg::ResourceCalibration::Rejected, /native-selected auto observation failed/
             ), "accepted #{phase}: #{selection.inspect}"
           end
         end
@@ -163,7 +163,7 @@ RSpec.describe Emfsvg::ResourceCalibration::ProductionAdapter do
                                                "public_contract" => true)
       end
       expect { adapter.validate_report!(input, report) }.to raise_error(
-        Emfsvg::ResourceCalibration::Rejected, /native-selected auto observation failed/
+        Eikogram::Emfsvg::ResourceCalibration::Rejected, /native-selected auto observation failed/
       )
     end
   end
@@ -179,15 +179,15 @@ RSpec.describe Emfsvg::ResourceCalibration::ProductionAdapter do
       else
         expect(report.fetch(:stderr)).to include("fiddle was loaded from the standard library")
         expect { adapter.validate_report!(input, report) }.to raise_error(
-          Emfsvg::ResourceCalibration::Rejected, "unexpected child stderr"
+          Eikogram::Emfsvg::ResourceCalibration::Rejected, "unexpected child stderr"
         )
       end
     end
   end
 end
 
-RSpec.describe Emfsvg::ResourceCalibration::ProductionAdapter, "synthetic SVG report contract" do
-  include Emfsvg::SpecSupport::CalibrationProductionFixture
+RSpec.describe Eikogram::Emfsvg::ResourceCalibration::ProductionAdapter, "synthetic SVG report contract" do
+  include Eikogram::Emfsvg::SpecSupport::CalibrationProductionFixture
 
   around do |example|
     Dir.mktmpdir("emfsvg-svg-contract-") do |directory|
@@ -231,7 +231,7 @@ RSpec.describe Emfsvg::ResourceCalibration::ProductionAdapter, "synthetic SVG re
                 { "input_sha256" => "0" * 64 }, { "runtime" => {} }, { "selection_after" => {} }]
     changes.each do |change|
       invalid = report.merge(stdout: JSON.generate(observation.merge(change)))
-      expect { adapter.validate_report!(input, invalid) }.to raise_error(Emfsvg::ResourceCalibration::Rejected)
+      expect { adapter.validate_report!(input, invalid) }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected)
     end
   end
 
@@ -239,15 +239,15 @@ RSpec.describe Emfsvg::ResourceCalibration::ProductionAdapter, "synthetic SVG re
     [nil, 1, "", "A" * 64, "a" * 63, "a" * 65, "g" * 64].each do |digest|
       invalid = input.merge("expected_outcome" => outcome.merge("svg_sha256" => digest))
       expect { production_adapter(@directory, [invalid], library: library) }.to raise_error(
-        Emfsvg::ResourceCalibration::Rejected, /invalid expected SVG digest/
+        Eikogram::Emfsvg::ResourceCalibration::Rejected, /invalid expected SVG digest/
       )
     end
     invalid = input.merge("expected_outcome" => outcome.merge("unexpected" => true))
     expect { production_adapter(@directory, [invalid], library: library) }.to raise_error(
-      Emfsvg::ResourceCalibration::Rejected, /invalid expected outcome fields/
+      Eikogram::Emfsvg::ResourceCalibration::Rejected, /invalid expected outcome fields/
     )
     expect { adapter.validate_report!(invalid, report) }.to raise_error(
-      Emfsvg::ResourceCalibration::Rejected, /unselected input/
+      Eikogram::Emfsvg::ResourceCalibration::Rejected, /unselected input/
     )
   end
 
@@ -260,17 +260,17 @@ RSpec.describe Emfsvg::ResourceCalibration::ProductionAdapter, "synthetic SVG re
       invalid = report.merge(stdout: JSON.generate(observation.merge("svg" => changed,
                                                                      "output_bytes" => changed.bytesize)))
       expect { adapter.validate_report!(input, invalid) }.to raise_error(
-        Emfsvg::ResourceCalibration::Rejected, /SVG byte mismatch/
+        Eikogram::Emfsvg::ResourceCalibration::Rejected, /SVG byte mismatch/
       )
     end
   end
 end
 
-RSpec.describe Emfsvg::ResourceCalibration::Prerequisites do
+RSpec.describe Eikogram::Emfsvg::ResourceCalibration::Prerequisites do
   it "keeps the real prerequisite gate rejecting even though a public backend observation exists" do
     manifest = File.expand_path("fixtures/parity_manifest.yml", __dir__)
     expect do
-      Emfsvg::ResourceCalibration::Prerequisites.verify!(manifest, "unused")
-    end.to raise_error(Emfsvg::ResourceCalibration::Rejected, /Public calibration contract unavailable/)
+      Eikogram::Emfsvg::ResourceCalibration::Prerequisites.verify!(manifest, "unused")
+    end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /Public calibration contract unavailable/)
   end
 end

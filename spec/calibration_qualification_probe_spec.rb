@@ -3,7 +3,7 @@
 require "spec_helper"
 require_relative "../scripts/support/calibration_qualification_probe"
 
-RSpec.describe Emfsvg::ResourceCalibration::QualificationProbe do
+RSpec.describe Eikogram::Emfsvg::ResourceCalibration::QualificationProbe do
   let(:source) { Bundler::Source::Rubygems.allocate }
   let(:version) { Gem::Version.new("1.2.3") }
   let(:runtime) { Gem.loaded_specs.fetch("emf") }

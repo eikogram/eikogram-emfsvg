@@ -3,7 +3,7 @@
 require "spec_helper"
 require "leptris"
 
-RSpec.describe Emfsvg::SvgMatcher, ".flatten_transform_groups" do
+RSpec.describe Eikogram::Emfsvg::SvgMatcher, ".flatten_transform_groups" do
   def parse(svg)
     Leptris::XML.parse(svg, options: Leptris::XML::ParseOptions.noblanks)
   end
@@ -49,7 +49,7 @@ RSpec.describe Emfsvg::SvgMatcher, ".flatten_transform_groups" do
   end
 end
 
-RSpec.describe Emfsvg::SvgMatcher, ".compose_transforms" do
+RSpec.describe Eikogram::Emfsvg::SvgMatcher, ".compose_transforms" do
   it "returns nil for nil inputs" do
     expect(described_class.compose_transforms(nil, nil)).to be_nil
   end

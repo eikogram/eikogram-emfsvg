@@ -2,12 +2,12 @@
 
 require "spec_helper"
 
-RSpec.describe Emfsvg::SvgBuilder do
+RSpec.describe Eikogram::Emfsvg::SvgBuilder do
   it "uses the renderer ceiling by default and rejects before extending output" do
-    stub_const("Emfsvg::Renderer::MAX_OUTPUT_BYTES", 3)
+    stub_const("Eikogram::Emfsvg::Renderer::MAX_OUTPUT_BYTES", 3)
     builder = described_class.new
     builder.raw("abc")
-    expect { builder.raw("d") }.to raise_error(Emfsvg::ResourceLimitError) { |error|
+    expect { builder.raw("d") }.to raise_error(Eikogram::Emfsvg::ResourceLimitError) { |error|
       expect([error.resource, error.limit, error.actual]).to eq([:output_bytes, 3, 4])
     }
     expect(builder.to_s).to eq("abc")
@@ -16,7 +16,7 @@ RSpec.describe Emfsvg::SvgBuilder do
   it "counts bytes rather than characters" do
     builder = described_class.new(max_output_bytes: 2)
     builder.raw("é")
-    expect { builder.raw("é") }.to raise_error(Emfsvg::ResourceLimitError)
+    expect { builder.raw("é") }.to raise_error(Eikogram::Emfsvg::ResourceLimitError)
     expect(builder.to_s.b).to eq("é".b)
   end
 
@@ -32,7 +32,7 @@ RSpec.describe Emfsvg::SvgBuilder do
       operation.call(accepted)
       accepted.to_s.bytesize.times do |limit|
         builder = described_class.new(max_output_bytes: limit)
-        expect { operation.call(builder) }.to raise_error(Emfsvg::ResourceLimitError)
+        expect { operation.call(builder) }.to raise_error(Eikogram::Emfsvg::ResourceLimitError)
         expect(builder.to_s.bytesize).to be <= limit
       end
     end
@@ -42,7 +42,7 @@ RSpec.describe Emfsvg::SvgBuilder do
     text = +"&&"
     builder = described_class.new(max_output_bytes: 9)
     expect(text).not_to receive(:gsub)
-    expect { builder.text(text) }.to raise_error(Emfsvg::ResourceLimitError) { |error|
+    expect { builder.text(text) }.to raise_error(Eikogram::Emfsvg::ResourceLimitError) { |error|
       expect(error.actual).to eq(10)
     }
     expect(builder.to_s).to eq("")
@@ -52,7 +52,7 @@ RSpec.describe Emfsvg::SvgBuilder do
     value = +'"&'
     builder = described_class.new(max_output_bytes: 16)
     expect(value).not_to receive(:gsub)
-    expect { builder.tag("g", { "a" => value }, single: true) }.to raise_error(Emfsvg::ResourceLimitError)
+    expect { builder.tag("g", { "a" => value }, single: true) }.to raise_error(Eikogram::Emfsvg::ResourceLimitError)
     expect(builder.to_s).to eq('<g a="')
   end
 

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Shared helpers for the dual-engine specs (claricle/emf#91): the canonical
+# Shared helpers for the dual-engine specs (eikogram/eikogram-emf-ruby#91): the canonical
 # drawing spec, and real ENV hygiene — no test doubles anywhere; the switch
 # is driven through real environment values and the real (or absent) native
 # library.
@@ -15,14 +15,14 @@ module RuntimeEnvHelpers
     saved = RUNTIME_ENV_KEYS.to_h { |key| [key, ENV.fetch(key, nil)] }
     @saved_native_library = saved.fetch("EMFSVG_NATIVE_LIB", nil)
     RUNTIME_ENV_KEYS.each { |key| ENV.delete(key) }
-    Emfsvg::Runtime.reset!
+    Eikogram::Emfsvg::Runtime.reset!
     yield
   ensure
     saved.each do |key, value|
       ENV[key] = value
     end
     @saved_native_library = nil
-    Emfsvg::Runtime.reset!
+    Eikogram::Emfsvg::Runtime.reset!
   end
 
   # The library path the env named before the hygiene run, or nil.
@@ -34,12 +34,12 @@ module RuntimeEnvHelpers
   # library is missing. (No temp-dir churn; the path is never created.)
   def with_missing_native_library
     ENV["EMFSVG_NATIVE_LIB"] = File.join("", "nonexistent-emfsvg-spec", "libeikogram_ffi.dylib")
-    Emfsvg::Runtime.reset!
+    Eikogram::Emfsvg::Runtime.reset!
   end
 
   def with_native_library(path)
     ENV["EMFSVG_NATIVE_LIB"] = path
-    Emfsvg::Runtime.reset!
+    Eikogram::Emfsvg::Runtime.reset!
   end
 
   def with_runtime_mode(value)
@@ -53,8 +53,8 @@ module RuntimeEnvHelpers
   # normalization (quoted values never touched).
   def same_render_output?(expected, actual)
     expected == actual ||
-      Emfsvg::SpecSupport::QuirkNormalization.normalize(expected) ==
-        Emfsvg::SpecSupport::QuirkNormalization.normalize(actual)
+      Eikogram::Emfsvg::SpecSupport::QuirkNormalization.normalize(expected) ==
+        Eikogram::Emfsvg::SpecSupport::QuirkNormalization.normalize(actual)
   end
 end
 

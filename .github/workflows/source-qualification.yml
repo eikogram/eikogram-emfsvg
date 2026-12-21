@@ -41,7 +41,7 @@ jobs:
           corpus_revision="$(ruby -ryaml -e 'puts YAML.safe_load_file("spec/fixtures/parity_manifest.yml").dig("provenance", "corpus", "revision")')"
           corpus_root="$RUNNER_TEMP/emfsvg-parity-corpus"
           git init "$corpus_root"
-          git -C "$corpus_root" remote add origin https://github.com/claricle/emf.git
+          git -C "$corpus_root" remote add origin https://github.com/eikogram/eikogram-emf-ruby.git
           git -C "$corpus_root" fetch --depth 1 origin "$corpus_revision"
           git -C "$corpus_root" checkout --detach FETCH_HEAD
           test "$(git -C "$corpus_root" rev-parse HEAD)" = "$corpus_revision"
