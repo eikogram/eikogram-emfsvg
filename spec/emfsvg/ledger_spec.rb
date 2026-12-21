@@ -72,6 +72,32 @@ RSpec.describe Emfsvg::Ledger do
     end
   end
 
+  describe "ratings checked against rendered output" do
+    # Fill a self-intersecting polygon after SetPolyFillMode(mode), through
+    # the visitor's public handlers, and return the SVG it emits.
+    def render_polygon_with_fill_mode(mode)
+      builder = Emfsvg::SvgBuilder.new
+      visitor = Emfsvg::Visitors::EmrVisitor.new(
+        builder, Emfsvg::DeviceContext.new, Emfsvg::ObjectTable.new,
+        Emfsvg::TransformStack.new, nil, false, Emfsvg::Options.new
+      )
+      point = Struct.new(:x, :y)
+      visitor.visit_set_poly_fill_mode(Struct.new(:poly_fill_mode).new(mode))
+      pts = [[0, 0], [100, 100], [100, 0], [0, 100]].map { |x, y| point.new(x, y) }
+      visitor.visit_polygon16(Struct.new(:apts).new(pts))
+      builder.out
+    end
+
+    it "rates SetPolyFillMode as dropped because the fill mode never reaches the SVG" do
+      alternate = render_polygon_with_fill_mode(1)
+      winding = render_polygon_with_fill_mode(2)
+
+      expect(alternate).to eq(winding)
+      expect(alternate).not_to include("fill-rule")
+      expect(ledger.fetch("SetPolyFillMode")).to have_attributes(status: "dropped", svg: "none")
+    end
+  end
+
   describe "coverage check" do
     it "reports a handler added without a ledger entry" do
       partial = described_class.new("direction: emf_to_svg\nrecords:\n#{entry_yaml('Eof')}")

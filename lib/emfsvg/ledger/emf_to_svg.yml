@@ -415,9 +415,9 @@ records:
     svg: none
     note: Ignored to match libemf2svg (FLAG_IGNORED); the pixel is not drawn.
   SetPolyFillMode:
-    status: lossless
-    svg: fill-rule
-    note: Alternate and winding map to evenodd and nonzero.
+    status: dropped
+    svg: none
+    note: The mode is stored but never emitted; fill-rule follows the brush style instead, as in libemf2svg.
   SetRop2:
     status: dropped
     svg: none
