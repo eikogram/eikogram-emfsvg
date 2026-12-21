@@ -8,7 +8,7 @@ class ParityProvenance
   DEFAULT_MANIFEST = File.expand_path("../spec/fixtures/parity_manifest.yml", __dir__)
   REVISION = /\A[0-9a-f]{40}\z/
   SHA256 = /\A[0-9a-f]{64}\z/
-  ISSUE = %r{\Ahttps://github\.com/claricle/emf/issues/[1-9][0-9]*\z}
+  ISSUE = %r{\Ahttps://github\.com/eikogram/eikogram-emf-ruby/issues/[1-9][0-9]*\z}
 
   def initialize(path = DEFAULT_MANIFEST)
     @manifest = YAML.safe_load_file(path)
@@ -53,7 +53,7 @@ class ParityProvenance
     {
       "schema_version" => 1,
       "baseline.revision" => REVISION,
-      "provenance.corpus.repository" => "https://github.com/claricle/emf.git",
+      "provenance.corpus.repository" => "https://github.com/eikogram/eikogram-emf-ruby.git",
       "provenance.corpus.revision" => REVISION,
       "provenance.runtime.status" => "qualified",
       "provenance.runtime.source" => "rubygems",

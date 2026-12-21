@@ -3,24 +3,24 @@
 require "spec_helper"
 
 RSpec.describe "Pinned runtime dependency" do
-  include Emfsvg::SpecSupport::RuntimeDependencyFixture
+  include Eikogram::Emfsvg::SpecSupport::RuntimeDependencyFixture
 
   it "loads the exact locked released revision independently of the corpus checkout" do
     output, error, status = runtime_dependency_observation
 
     expect(status.success?).to be(true), error
     identity = JSON.parse(output)
-    expect(identity.fetch("revision")).to eq(Emfsvg::SpecSupport::RuntimeDependencyFixture::RUNTIME_REVISION)
+    expect(identity.fetch("revision")).to eq(Eikogram::Emfsvg::SpecSupport::RuntimeDependencyFixture::RUNTIME_REVISION)
     expect(identity.fetch("remote")).to eq("https://rubygems.org")
     expect(identity.fetch("entry_point")).to eq(File.join(identity.fetch("gem_path"), "lib/emf.rb"))
   end
 
   it "fails when the lockfile selects another repository" do
     with_runtime_dependency_lock(remote: "https://example.invalid/emf.git") do |lockfile|
-      _output, error, status = runtime_dependency_observation(lockfile: lockfile, remote: Emfsvg::SpecSupport::RuntimeDependencyFixture::RUNTIME_REMOTE)
+      _output, error, status = runtime_dependency_observation(lockfile: lockfile, remote: Eikogram::Emfsvg::SpecSupport::RuntimeDependencyFixture::RUNTIME_REMOTE)
 
       expect(status.success?).to be(false)
-      expect(error).to include("emf lock source must be https://github.com/claricle/emf.git")
+      expect(error).to include("emf lock source must be https://github.com/eikogram/eikogram-emf-ruby.git")
     end
   end
 
@@ -39,7 +39,7 @@ RSpec.describe "Pinned runtime dependency" do
 
   it "fails when the lockfile selects another revision" do
     with_runtime_dependency_lock(revision: "a" * 40) do |lockfile|
-      _output, error, status = runtime_dependency_observation(lockfile: lockfile, remote: Emfsvg::SpecSupport::RuntimeDependencyFixture::RUNTIME_REMOTE)
+      _output, error, status = runtime_dependency_observation(lockfile: lockfile, remote: Eikogram::Emfsvg::SpecSupport::RuntimeDependencyFixture::RUNTIME_REMOTE)
 
       expect(status.success?).to be(false)
       expect(error).to include("emf lock source must be", "full ref/revision")

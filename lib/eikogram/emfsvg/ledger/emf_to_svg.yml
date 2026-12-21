@@ -1,0 +1,488 @@
+# Static lossiness ledger: how each EMF record class is represented when
+# Eikogram::Emfsvg renders EMF to SVG. One entry per Emf::Emr::Binary::Records
+# class (keyed by the class's short name).
+#
+#   status: lossless     - everything the record carries reaches the SVG
+#           approximated - the record is rendered, but some of its meaning
+#                          is simplified or lost
+#           dropped      - nothing the record carries reaches the SVG
+#   svg:    the SVG element/attribute that carries the record, or "none"
+#   note:   one line on why the record has this status
+#
+# Ratings follow the visit_* handlers in lib/eikogram/emfsvg/visitors/emr_visitor.rb.
+# Records with no EmrVisitor::HANDLERS entry are rated dropped.
+# spec/eikogram/emfsvg/ledger_spec.rb fails when a record class or handler has no entry.
+direction: emf_to_svg
+records:
+  AbortPath:
+    status: lossless
+    svg: none
+    note: Discards the open path; the path is not drawn, as in GDI.
+  AlphaBlend:
+    status: approximated
+    svg: image
+    note: Embedded DIB is drawn as a PNG <image> at rclBounds; the blend function and source rectangle are ignored.
+  AngleArc:
+    status: lossless
+    svg: path@d
+    note: Drawn as a line from the current point plus an elliptical arc (A) segment.
+  Arc:
+    status: lossless
+    svg: path@d
+    note: Drawn as an elliptical arc (A) path segment.
+  ArcTo:
+    status: approximated
+    svg: path@d
+    note: Drawn like Arc; the line from the current point and the current-point update are not modelled.
+  BeginPath:
+    status: lossless
+    svg: path@d
+    note: Opens a <path d="..."> that collects the following drawing records.
+  BitBlt:
+    status: approximated
+    svg: image|path|rect
+    note: With a source bitmap it becomes a PNG <image>; without one it becomes a solid-fill <path>, or a <rect> when a matching emfsvg-draw Comment hint precedes it; raster operations are ignored.
+  Chord:
+    status: lossless
+    svg: path@d
+    note: Drawn as an arc segment closed by a straight chord.
+  CloseFigure:
+    status: lossless
+    svg: path@d
+    note: Emits a Z segment inside an open path.
+  ColorCorrectPalette:
+    status: dropped
+    svg: none
+    note: Palette colour correction has no SVG equivalent; handler is a no-op.
+  ColorMatchToTargetW:
+    status: dropped
+    svg: none
+    note: ICM colour matching is ignored; handler is a no-op.
+  Comment:
+    status: approximated
+    svg: rect|image@href|stroke-width
+    note: Payloads (including EMF+) are not rendered, except an emfsvg-draw hint, which makes the next record emit a <rect> for a BitBlt, an image/jpeg href or a 1.0000 stroke-width.
+  CreateBrushIndirect:
+    status: approximated
+    svg: fill
+    note: Solid and hatched brushes map to fill colours and hatch patterns; other brush styles are simplified.
+  CreateColorspace:
+    status: dropped
+    svg: none
+    note: Logical colour spaces are ignored; handler is a no-op.
+  CreateColorspaceW:
+    status: dropped
+    svg: none
+    note: Logical colour spaces are ignored; handler is a no-op.
+  CreateDibPatternBrushPt:
+    status: approximated
+    svg: pattern
+    note: The pattern DIB becomes an <image> inside a <pattern> referenced by fill; brush origin is ignored.
+  CreateFontIndirectW:
+    status: approximated
+    svg: text@font-family|font-size|font-weight|font-style
+    note: Height, weight, italic, decoration and escapement are kept; font-family is omitted when the face name hits the iconv UTF-16 quirk.
+  CreateMonoBrush:
+    status: approximated
+    svg: pattern
+    note: Mono DIB is recoloured with the current text/background colours and drawn as a <pattern>.
+  CreatePalette:
+    status: dropped
+    svg: none
+    note: Palettes have no SVG equivalent; handler is a no-op.
+  CreatePen:
+    status: approximated
+    svg: stroke|stroke-width|stroke-dasharray
+    note: Colour, width and dash style map to stroke attributes; cosmetic-pen and end-cap details are simplified.
+  DeleteColorspace:
+    status: dropped
+    svg: none
+    note: Logical colour spaces are ignored; handler is a no-op.
+  DeleteObject:
+    status: lossless
+    svg: none
+    note: Removes a handle from the object table; carries no drawing content.
+  DrawEscape:
+    status: dropped
+    svg: none
+    note: Driver escapes are ignored; handler is a no-op.
+  Ellipse:
+    status: lossless
+    svg: ellipse
+    note: Bounding box maps to cx, cy, rx and ry.
+  EndPath:
+    status: lossless
+    svg: path
+    note: Closes the open <path> and applies the pending fill/stroke action.
+  Eof:
+    status: lossless
+    svg: none
+    note: End-of-file marker; carries no drawing content.
+  ExcludeClipRect:
+    status: approximated
+    svg: clipPath
+    note: Replaces the clip with the rectangle instead of excluding it (libemf2svg parity).
+  ExtCreatePen:
+    status: approximated
+    svg: stroke|stroke-width
+    note: Style, width and colour are kept; brush-based and user-styled pens are simplified.
+  ExtEscape:
+    status: dropped
+    svg: none
+    note: Driver escapes are ignored; handler is a no-op.
+  ExtFloodFill:
+    status: dropped
+    svg: none
+    note: No handler; flood fill needs raster state SVG does not have.
+  ExtSelectClipRgn:
+    status: approximated
+    svg: clipPath
+    note: The region is reduced to its bounding rectangle; RGN_COPY with no data clears the clip.
+  ExtTextOutA:
+    status: approximated
+    svg: text
+    note: Drawn as <text> with the current font; intercharacter spacing, clipping rectangle and opaque background are simplified.
+  ExtTextOutW:
+    status: approximated
+    svg: text
+    note: Drawn as <text> with the current font; glyph-index text needs a font provider and font-family can be omitted (iconv quirk).
+  FillPath:
+    status: lossless
+    svg: path@fill
+    note: Closes an open path with a fill and no stroke.
+  FillRgn:
+    status: dropped
+    svg: none
+    note: Ignored to match libemf2svg (FLAG_IGNORED); handler is a no-op.
+  FlattenPath:
+    status: dropped
+    svg: none
+    note: No handler; curves stay as Bezier segments, which only affects later path queries.
+  ForceUfiMapping:
+    status: dropped
+    svg: none
+    note: Font mapping hint is ignored; handler is a no-op.
+  FrameRgn:
+    status: dropped
+    svg: none
+    note: Ignored to match libemf2svg (FLAG_IGNORED); handler is a no-op.
+  GlsBoundedRecord:
+    status: dropped
+    svg: none
+    note: OpenGL records are ignored; handler is a no-op.
+  GlsRecord:
+    status: dropped
+    svg: none
+    note: OpenGL records are ignored; handler is a no-op.
+  GradientFill:
+    status: dropped
+    svg: none
+    note: Ignored to match libemf2svg (FLAG_IGNORED); no gradient is emitted.
+  IntersectClipRect:
+    status: approximated
+    svg: clipPath
+    note: Replaces the clip with the rectangle instead of intersecting (libemf2svg parity).
+  InvertRgn:
+    status: dropped
+    svg: none
+    note: Ignored to match libemf2svg (FLAG_IGNORED); handler is a no-op.
+  LineTo:
+    status: lossless
+    svg: path@d
+    note: Emits an L segment, or a standalone <path> outside a path bracket.
+  MaskBlt:
+    status: dropped
+    svg: none
+    note: No handler; masked bitmap transfers are not rendered.
+  ModifyWorldTransform:
+    status: lossless
+    svg: g@transform
+    note: Identity, left and right multiply are applied and emitted as a transform group.
+  MoveToEx:
+    status: lossless
+    svg: path@d
+    note: Updates the current point; emits an M segment inside a path.
+  NamedEscape:
+    status: dropped
+    svg: none
+    note: Driver escapes are ignored; handler is a no-op.
+  OffsetClipRgn:
+    status: approximated
+    svg: clipPath
+    note: Rectangle clips are offset; path clips are re-emitted without the offset.
+  PaintRgn:
+    status: dropped
+    svg: none
+    note: Ignored to match libemf2svg (FLAG_IGNORED); handler is a no-op.
+  Pie:
+    status: lossless
+    svg: path@d
+    note: Drawn as an arc segment closed through the ellipse centre.
+  PixelFormat:
+    status: dropped
+    svg: none
+    note: OpenGL pixel format is ignored; handler is a no-op.
+  PlgBlt:
+    status: dropped
+    svg: none
+    note: No handler; parallelogram bitmap transfers are not rendered.
+  PolyBezier:
+    status: lossless
+    svg: path@d
+    note: Emitted as cubic Bezier (C) segments.
+  PolyBezier16:
+    status: lossless
+    svg: path@d
+    note: Emitted as cubic Bezier (C) segments.
+  PolyBezierTo:
+    status: lossless
+    svg: path@d
+    note: Emitted as cubic Bezier (C) segments from the current point.
+  PolyBezierTo16:
+    status: lossless
+    svg: path@d
+    note: Emitted as cubic Bezier (C) segments from the current point.
+  PolyDraw:
+    status: lossless
+    svg: path@d
+    note: Point types map to M, L, C and Z segments.
+  PolyDraw16:
+    status: lossless
+    svg: path@d
+    note: Point types map to M, L, C and Z segments.
+  PolyPolygon:
+    status: lossless
+    svg: path@d
+    note: Each polygon becomes a closed subpath of one <path>.
+  PolyPolygon16:
+    status: lossless
+    svg: path@d
+    note: Each polygon becomes a closed subpath of one <path>.
+  PolyPolyline:
+    status: lossless
+    svg: path@d
+    note: Each polyline becomes an open subpath of one <path>.
+  PolyPolyline16:
+    status: lossless
+    svg: path@d
+    note: Each polyline becomes an open subpath of one <path>.
+  PolyTextOutA:
+    status: dropped
+    svg: none
+    note: Handler is a no-op; the text strings are not rendered.
+  PolyTextOutW:
+    status: dropped
+    svg: none
+    note: Handler is a no-op; the text strings are not rendered.
+  Polygon:
+    status: lossless
+    svg: path@d
+    note: Emitted as a closed path.
+  Polygon16:
+    status: lossless
+    svg: path@d
+    note: Emitted as a closed path.
+  Polyline:
+    status: lossless
+    svg: path@d
+    note: Emitted as an open path.
+  Polyline16:
+    status: lossless
+    svg: path@d
+    note: Emitted as an open path.
+  PolylineTo:
+    status: lossless
+    svg: path@d
+    note: Emitted as L segments from the current point.
+  PolylineTo16:
+    status: lossless
+    svg: path@d
+    note: Emitted as L segments from the current point.
+  RealizePalette:
+    status: dropped
+    svg: none
+    note: Palettes have no SVG equivalent; handler is a no-op.
+  Rectangle:
+    status: lossless
+    svg: rect
+    note: Box maps to x, y, width and height.
+  ResizePalette:
+    status: dropped
+    svg: none
+    note: Palettes have no SVG equivalent; handler is a no-op.
+  RestoreDc:
+    status: lossless
+    svg: none
+    note: Restores the saved drawing state; mapping mode and extents stay shared, as in libemf2svg.
+  RoundRect:
+    status: approximated
+    svg: rect@rx|ry
+    note: Corner size maps to rx/ry; ry is scaled on the x axis (libemf2svg parity).
+  SaveDc:
+    status: lossless
+    svg: none
+    note: Pushes the drawing state for a later RestoreDc.
+  ScaleViewportExtEx:
+    status: dropped
+    svg: none
+    note: Viewport scaling is ignored; handler is a no-op.
+  ScaleWindowExtEx:
+    status: dropped
+    svg: none
+    note: Window scaling is ignored; handler is a no-op.
+  SelectClipPath:
+    status: approximated
+    svg: clipPath
+    note: The last path becomes the clip; the combine mode is ignored.
+  SelectObject:
+    status: lossless
+    svg: none
+    note: Selects a pen, brush or font (or stock object) for later records.
+  SelectPalette:
+    status: dropped
+    svg: none
+    note: Palettes have no SVG equivalent; handler is a no-op.
+  SetArcDirection:
+    status: lossless
+    svg: path@d
+    note: Sets the sweep flag of later arc segments.
+  SetBkColor:
+    status: approximated
+    svg: pattern
+    note: Used for hatch and mono-pattern backgrounds; opaque text backgrounds are not drawn.
+  SetBkMode:
+    status: approximated
+    svg: pattern
+    note: Decides whether hatch backgrounds are filled; not applied to text.
+  SetBrushOrgEx:
+    status: dropped
+    svg: none
+    note: Stored but never applied to patterns.
+  SetColorAdjustment:
+    status: dropped
+    svg: none
+    note: No handler; halftone colour adjustment has no SVG equivalent.
+  SetColorspace:
+    status: dropped
+    svg: none
+    note: Logical colour spaces are ignored; handler is a no-op.
+  SetDibitsToDevice:
+    status: dropped
+    svg: none
+    note: No handler; device-bitmap transfers are not rendered.
+  SetIcmMode:
+    status: dropped
+    svg: none
+    note: Stored but never affects output.
+  SetIcmProfileA:
+    status: dropped
+    svg: none
+    note: ICM profiles are ignored; handler is a no-op.
+  SetIcmProfileW:
+    status: dropped
+    svg: none
+    note: ICM profiles are ignored; handler is a no-op.
+  SetLayout:
+    status: dropped
+    svg: none
+    note: Stored but right-to-left layout is never applied.
+  SetLinkedUfis:
+    status: dropped
+    svg: none
+    note: Linked font identifiers are ignored; handler is a no-op.
+  SetMapMode:
+    status: lossless
+    svg: none
+    note: Drives the logical-to-SVG coordinate mapping of later records.
+  SetMapperFlags:
+    status: dropped
+    svg: none
+    note: Stored but font mapper flags never affect output.
+  SetMetArgn:
+    status: dropped
+    svg: none
+    note: Meta-region handling is ignored; handler is a no-op.
+  SetMiterLimit:
+    status: lossless
+    svg: stroke-miterlimit
+    note: Emitted as stroke-miterlimit on later stroked shapes.
+  SetPaletteEntries:
+    status: dropped
+    svg: none
+    note: Palettes have no SVG equivalent; handler is a no-op.
+  SetPixelV:
+    status: dropped
+    svg: none
+    note: Ignored to match libemf2svg (FLAG_IGNORED); the pixel is not drawn.
+  SetPolyFillMode:
+    status: dropped
+    svg: none
+    note: The mode is stored but never emitted; fill-rule follows the brush style instead, as in libemf2svg.
+  SetRop2:
+    status: dropped
+    svg: none
+    note: Raster operations have no SVG equivalent; handler is a no-op.
+  SetStretchBltMode:
+    status: dropped
+    svg: none
+    note: Stored but never affects image scaling.
+  SetTextAlign:
+    status: approximated
+    svg: text@text-anchor
+    note: Horizontal alignment maps to text-anchor; baseline and update-current-position flags are simplified.
+  SetTextColor:
+    status: lossless
+    svg: text@fill
+    note: Fill colour of later text.
+  SetTextJustification:
+    status: dropped
+    svg: none
+    note: Text justification is ignored; handler is a no-op.
+  SetViewportExtEx:
+    status: lossless
+    svg: none
+    note: Drives the coordinate mapping in isotropic and anisotropic modes.
+  SetViewportOrgEx:
+    status: lossless
+    svg: none
+    note: Drives the coordinate mapping of later records.
+  SetWindowExtEx:
+    status: lossless
+    svg: none
+    note: Drives the coordinate mapping in isotropic and anisotropic modes.
+  SetWindowOrgEx:
+    status: lossless
+    svg: none
+    note: Drives the coordinate mapping of later records.
+  SetWorldTransform:
+    status: lossless
+    svg: g@transform
+    note: Emitted as a transform group.
+  SmallTextOut:
+    status: approximated
+    svg: text
+    note: Drawn as <text> at the fixed position; clipping rectangle and spacing are not modelled.
+  StretchBlt:
+    status: approximated
+    svg: image
+    note: Source bitmap is drawn as a PNG <image>; raster operations and the source rectangle are ignored.
+  StretchDIBits:
+    status: approximated
+    svg: image
+    note: DIB is drawn as a PNG <image> at the destination; raster operations and the source rectangle are ignored.
+  StrokeAndFillPath:
+    status: lossless
+    svg: path@fill|stroke
+    note: Closes an open path with both fill and stroke.
+  StrokePath:
+    status: lossless
+    svg: path@stroke
+    note: Closes an open path with a stroke and no fill.
+  TransparentBlt:
+    status: approximated
+    svg: image
+    note: Bitmap is drawn as a PNG <image> at rclBounds; the transparent colour key is ignored.
+  WidenPath:
+    status: dropped
+    svg: none
+    note: No handler; the path is not widened to its stroke outline.

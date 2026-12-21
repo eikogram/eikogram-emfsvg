@@ -5,7 +5,7 @@ require_relative "support/installed_source_contract_fixture"
 require_relative "../scripts/support/installed_source_contract_probe"
 require_relative "support/installed_resource_probe_fixture"
 
-RSpec.describe Emfsvg::InstalledSourceContractProbe do
+RSpec.describe Eikogram::Emfsvg::InstalledSourceContractProbe do
   include InstalledSourceContractFixture
 
   around do |example|

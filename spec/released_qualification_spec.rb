@@ -2,8 +2,8 @@
 
 require "spec_helper"
 
-RSpec.describe Emfsvg::ReleasedQualification do
-  include Emfsvg::SpecSupport::ReleasedQualificationFixture
+RSpec.describe Eikogram::Emfsvg::ReleasedQualification do
+  include Eikogram::Emfsvg::SpecSupport::ReleasedQualificationFixture
 
   around do |example|
     Dir.mktmpdir("released-qualification-spec-") do |directory|
@@ -35,7 +35,7 @@ RSpec.describe Emfsvg::ReleasedQualification do
 
   it "rejects a Git lock even when version and source revision match" do
     runtime = @manifest.fetch("provenance").fetch("runtime")
-    write_release_lock("GIT\n  remote: https://github.com/claricle/emf.git\n  " \
+    write_release_lock("GIT\n  remote: https://github.com/eikogram/eikogram-emf-ruby.git\n  " \
                        "revision: #{runtime.fetch('source_revision')}\n")
     expect { described_class.plan(@manifest_path, @lockfile) }
       .to raise_error(described_class::Rejected, /lock must select/)

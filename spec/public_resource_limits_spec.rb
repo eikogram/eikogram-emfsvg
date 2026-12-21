@@ -4,13 +4,13 @@ require "spec_helper"
 require "tempfile"
 
 RSpec.describe "Public resource limits" do
-  let(:fixture_bytes) { Emfsvg::SpecSupport::FixturePath.read_fixture("image1.emf") }
+  let(:fixture_bytes) { Eikogram::Emfsvg::SpecSupport::FixturePath.read_fixture("image1.emf") }
   let(:overflow_metadata) { [:input_bytes, fixture_bytes.bytesize - 1, fixture_bytes.bytesize] }
 
   it "loads the resource error with immutable metadata readers" do
-    error = Emfsvg::ResourceLimitError.new(resource: :input_bytes, limit: 10, actual: 11)
+    error = Eikogram::Emfsvg::ResourceLimitError.new(resource: :input_bytes, limit: 10, actual: 11)
 
-    expect(error).to be_a(Emfsvg::Error)
+    expect(error).to be_a(Eikogram::Emfsvg::Error)
     expect([error.resource, error.limit, error.actual]).to eq([:input_bytes, 10, 11])
     expect(error.message).to include("input_bytes", "10", "11")
     expect { error.resource = :output_bytes }.to raise_error(NoMethodError)
@@ -22,7 +22,7 @@ RSpec.describe "Public resource limits" do
     stub_const("Emf::Emr::Parser::MAX_INPUT_BYTES", fixture_bytes.bytesize - 1)
     expect(Emf).not_to receive(:parse)
 
-    expect { Emfsvg.from_bytes(fixture_bytes) }.to raise_error(Emfsvg::ResourceLimitError) { |error|
+    expect { Eikogram::Emfsvg.from_bytes(fixture_bytes) }.to raise_error(Eikogram::Emfsvg::ResourceLimitError) { |error|
       expect([error.resource, error.limit, error.actual]).to eq(overflow_metadata)
       expect(error.cause).to be_nil
     }
@@ -35,7 +35,7 @@ RSpec.describe "Public resource limits" do
       expect(File).not_to receive(:binread).with(file.path)
       expect(Emf).not_to receive(:parse)
 
-      expect { Emfsvg.from_file(file.path) }.to raise_error(Emfsvg::ResourceLimitError) { |error|
+      expect { Eikogram::Emfsvg.from_file(file.path) }.to raise_error(Eikogram::Emfsvg::ResourceLimitError) { |error|
         expect([error.resource, error.limit, error.actual]).to eq(overflow_metadata)
       }
     end
@@ -48,7 +48,7 @@ RSpec.describe "Public resource limits" do
       allow(File).to receive(:size).with(file.path).and_return(fixture_bytes.bytesize - 1)
       expect(Emf).not_to receive(:parse)
 
-      expect { Emfsvg.from_file(file.path) }.to raise_error(Emfsvg::ResourceLimitError) { |error|
+      expect { Eikogram::Emfsvg.from_file(file.path) }.to raise_error(Eikogram::Emfsvg::ResourceLimitError) { |error|
         expect([error.resource, error.limit, error.actual]).to eq(overflow_metadata)
       }
     end
@@ -58,23 +58,23 @@ RSpec.describe "Public resource limits" do
     Tempfile.create(["resource-limit", ".emf"]) do |file|
       file.close
       File.unlink(file.path)
-      expect { Emfsvg.from_file(file.path) }.to raise_error(Errno::ENOENT)
+      expect { Eikogram::Emfsvg.from_file(file.path) }.to raise_error(Errno::ENOENT)
     end
   end
 
   it "accepts exact-limit bytes and files without changing their rendering" do
-    expected = Emfsvg.from_bytes(fixture_bytes, width: 200)
+    expected = Eikogram::Emfsvg.from_bytes(fixture_bytes, width: 200)
     stub_const("Emf::Emr::Parser::MAX_INPUT_BYTES", fixture_bytes.bytesize)
 
-    expect(Emfsvg.from_bytes(fixture_bytes, width: 200)).to eq(expected)
+    expect(Eikogram::Emfsvg.from_bytes(fixture_bytes, width: 200)).to eq(expected)
     Tempfile.create(["resource-limit", ".emf"]) do |file|
       File.binwrite(file.path, fixture_bytes)
-      expect(Emfsvg.from_file(file.path, width: 200)).to eq(expected)
+      expect(Eikogram::Emfsvg.from_file(file.path, width: 200)).to eq(expected)
     end
   end
 
   it "retains unreadable-input translation and its upstream cause" do
-    expect { Emfsvg.from_bytes("invalid EMF") }.to raise_error(Emfsvg::ParseError) { |error|
+    expect { Eikogram::Emfsvg.from_bytes("invalid EMF") }.to raise_error(Eikogram::Emfsvg::ParseError) { |error|
       expect(error.cause).to be_a(Emf::FormatError)
       expect(error.message).to eq(error.cause.message)
     }
@@ -84,7 +84,7 @@ RSpec.describe "Public resource limits" do
     failure = RuntimeError.new("backend failure")
     allow(Emf).to receive(:parse).and_raise(failure)
 
-    expect { Emfsvg.from_bytes(fixture_bytes) }.to raise_error(RuntimeError) { |error|
+    expect { Eikogram::Emfsvg.from_bytes(fixture_bytes) }.to raise_error(RuntimeError) { |error|
       expect(error).to equal(failure)
     }
   end

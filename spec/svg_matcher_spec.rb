@@ -2,7 +2,7 @@
 
 require "spec_helper"
 
-RSpec.describe Emfsvg::SvgMatcher do
+RSpec.describe Eikogram::Emfsvg::SvgMatcher do
   def cmp(a, b)
     described_class.compare(a, b)
   end

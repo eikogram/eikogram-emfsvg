@@ -1,6 +1,6 @@
 = Changelog
 
-All notable changes to `emfsvg` will be documented in this file.
+All notable changes to `eikogram-emfsvg` will be documented in this file.
 
 == [Unreleased]
 
@@ -13,21 +13,21 @@ All notable changes to `emfsvg` will be documented in this file.
 
 === Added
 
-* SVG → EMF direction: `Emfsvg.from_svg`, `Emfsvg.from_svg_file`,
-  `Emfsvg.to_emf` public API + `emfsvg to-emf` CLI subcommand.
-* Pure-SVG domain model (`Emfsvg::Svg::*`): Nokogiri-backed parser,
+* SVG → EMF direction: `Eikogram::Emfsvg.from_svg`, `Eikogram::Emfsvg.from_svg_file`,
+  `Eikogram::Emfsvg.to_emf` public API + `eikogram-emfsvg to-emf` CLI subcommand.
+* Pure-SVG domain model (`Eikogram::Emfsvg::Svg::*`): Nokogiri-backed parser,
   value-object elements for rect/ellipse/circle/line/polyline/polygon/
   path/group/text/image/defs/clipPath.
-* OCP handler registry (`Emfsvg::Translation::HandlerRegistry`):
+* OCP handler registry (`Eikogram::Emfsvg::Translation::HandlerRegistry`):
   adding a new SVG element type means writing a handler class and
   registering it — no existing handler code changes.
-* `Emfsvg::SvgMatcher` (spec/support): lossy semantic SVG comparison
+* `Eikogram::Emfsvg::SvgMatcher` (spec/support): lossy semantic SVG comparison
   with float tolerance, auto-ID canonicalisation, defs hoisting,
   transform-group flattening. Proves 208/208 (100%) EMF→SVG
   semantic equivalence vs libemf2svg at 0.1px tolerance.
-* Coordinate scaler infrastructure (`Emfsvg::Translation::Scaler`):
+* Coordinate scaler infrastructure (`Eikogram::Emfsvg::Translation::Scaler`):
   `Identity` (default) and `Fixed` (×10_000 via SetMapMode). Fixed
-  is disabled by default pending emfsvg renderer interaction
+  is disabled by default pending eikogram-emfsvg renderer interaction
   debugging.
 * Developer tooling: `scripts/run_round_trip.rb`,
   `scripts/run_emf_svg_compare.rb`, `scripts/diff_fixture.rb`,
@@ -38,10 +38,10 @@ All notable changes to `emfsvg` will be documented in this file.
 === Changed
 
 * `Stroke#pen_style` includes PS_GEOMETRIC (0x00010000) for
-  width > 1 so emfsvg's renderer uses the actual pen width.
+  width > 1 so eikogram-emfsvg's renderer uses the actual pen width.
 * All SVG→EMF handlers route coordinates through
   `Context#point_l`/`#rect_l`/`#size_l` (DRY: single scaling path).
-* `Stroke#null_pen_sentinel?` detects emfsvg's `stroke-width="1px"`
+* `Stroke#null_pen_sentinel?` detects eikogram-emfsvg's `stroke-width="1px"`
   NULL-pen fallback marker for correct round-trip pen type.
 * README.adoc updated with bidirectional API, architecture diagram,
   and developer script reference.
@@ -50,8 +50,8 @@ All notable changes to `emfsvg` will be documented in this file.
 
 === Changed
 
-* Moved `Emfsvg::Compat` (libemf2svg comparison utility) from
-  `lib/emfsvg/compat.rb` to `spec/support/emfsvg_compat.rb`. It is a
+* Moved `Eikogram::Emfsvg::Compat` (libemf2svg comparison utility) from
+  `lib/eikogram/emfsvg/compat.rb` to `spec/support/emfsvg_compat.rb`. It is a
   developer/test-only tool and was incorrectly shipped in the gem.
 * Removed `rexml` as a runtime dependency; it is now a development
   dependency (used only by the spec-side compat utility).
@@ -60,16 +60,16 @@ All notable changes to `emfsvg` will be documented in this file.
 
 === Added
 
-* Initial release of `emfsvg`.
-* Public API: `Emfsvg.to_svg`, `Emfsvg.from_file`, `Emfsvg.from_bytes`,
-  `Emfsvg.from_bytes`.
-* `Emfsvg::Renderer` orchestrates the metafile walk.
-* `Emfsvg::SvgBuilder` lightweight XML builder (no external dep).
-* `Emfsvg::DeviceContext` GDI state snapshot (pen, brush, transform,
+* Initial release of `eikogram-emfsvg`.
+* Public API: `Eikogram::Emfsvg.to_svg`, `Eikogram::Emfsvg.from_file`, `Eikogram::Emfsvg.from_bytes`,
+  `Eikogram::Emfsvg.from_bytes`.
+* `Eikogram::Emfsvg::Renderer` orchestrates the metafile walk.
+* `Eikogram::Emfsvg::SvgBuilder` lightweight XML builder (no external dep).
+* `Eikogram::Emfsvg::DeviceContext` GDI state snapshot (pen, brush, transform,
   text/bk colors, miter limit).
-* `Emfsvg::ObjectTable` 1-indexed pen/brush registry.
-* `Emfsvg::TransformStack` SaveDC/RestoreDC stack.
-* `Emfsvg::Visitors::EmrVisitor` walks records and dispatches to
+* `Eikogram::Emfsvg::ObjectTable` 1-indexed pen/brush registry.
+* `Eikogram::Emfsvg::TransformStack` SaveDC/RestoreDC stack.
+* `Eikogram::Emfsvg::Visitors::EmrVisitor` walks records and dispatches to
   per-record handlers.
 * Handlers for: Rectangle, Ellipse, RoundRect, LineTo, MoveToEx,
   Polygon/Polyline (16-bit variants), path begin/end/close/fill/stroke,
@@ -78,7 +78,7 @@ All notable changes to `emfsvg` will be documented in this file.
   ModifyWorldTransform, SetMiterLimit, CreatePen, CreateBrushIndirect,
   SelectObject, DeleteObject, SaveDc, RestoreDc, SetWindow/Viewport
   Org/Ext.
-* `emfsvg` CLI: `convert` subcommand with `--width`, `--height`,
+* `eikogram-emfsvg` CLI: `convert` subcommand with `--width`, `--height`,
   `--namespace`, `--verbose`, `--emf-plus` options. Plus `version` and
   `help`.
 * Sparx/Wine Y-repair heuristic (matches libemf2svg's `fixBrokenYTransform`).

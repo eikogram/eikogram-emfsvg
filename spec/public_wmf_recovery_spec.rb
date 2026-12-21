@@ -13,24 +13,29 @@ RSpec.describe "Public WMF recovery boundaries" do
   context "when a record body is truncated despite recoverable header Size drift" do
     it "raises a downstream parse error retaining the upstream physical failure" do
       expect(Kernel).not_to receive(:warn)
-      expect { Emfsvg.from_bytes(bytes.byteslice(0, 40)) }.to raise_error(Emfsvg::ParseError) { |error|
-        expect(error.cause).to be_a(Emf::ParseError)
-        expect(error.message).to eq(error.cause.message)
-        expect(error.cause.offset).to eq(32)
-        expect(error.cause.evidence.check).to eq(:record_length_invalid)
-      }
+      expect do
+        Eikogram::Emfsvg.from_bytes(bytes.byteslice(0, 40))
+      end.to raise_error(Eikogram::Emfsvg::ParseError) { |error|
+               expect(error.cause).to be_a(Emf::ParseError)
+               expect(error.message).to eq(error.cause.message)
+               expect(error.cause.offset).to eq(32)
+               expect(error.cause.evidence.check).to eq(:record_length_invalid)
+             }
     end
   end
 
   context "when EOF is missing despite recoverable header Size drift" do
     it "raises a downstream parse error instead of treating the missing EOF as header drift" do
       expect(Kernel).not_to receive(:warn)
-      expect { Emfsvg.from_bytes(bytes.byteslice(0, bytes.bytesize - 6)) }.to raise_error(Emfsvg::ParseError) { |error|
-        expect(error.cause).to be_a(Emf::ParseError)
-        expect(error.message).to eq(error.cause.message)
-        expect(error.cause.offset).to eq(42)
-        expect(error.cause.evidence.check).to eq(:eof_missing)
-      }
+      expect do
+        Eikogram::Emfsvg.from_bytes(bytes.byteslice(0,
+                                                    bytes.bytesize - 6))
+      end.to raise_error(Eikogram::Emfsvg::ParseError) { |error|
+               expect(error.cause).to be_a(Emf::ParseError)
+               expect(error.message).to eq(error.cause.message)
+               expect(error.cause.offset).to eq(42)
+               expect(error.cause.evidence.check).to eq(:eof_missing)
+             }
     end
   end
 end
