@@ -18,6 +18,7 @@ module Emfsvg
   autoload :DibDecoder, "emfsvg/dib_decoder"
   autoload :PngEncoder, "emfsvg/png_encoder"
   autoload :ClipRegion, "emfsvg/clip_region"
+  autoload :Coverage, "emfsvg/coverage"
   autoload :BsdRand, "emfsvg/bsd_rand"
   autoload :FormatHelpers, "emfsvg/format_helpers"
   autoload :GlyphIndexMapper, "emfsvg/glyph_index_mapper"
