@@ -33,6 +33,8 @@ module Emfsvg
   #   (quoted or not, in attributes and in <style> text; a rewritten one is
   #   written unquoted)
   #   and every "#..." href / xlink:href that names a known ID is rewritten.
+  #   A reference to an undefined ID is kept as written, and generated names
+  #   skip it so it stays dangling.
   # * Elements: element and attribute names and namespace prefixes are kept.
   #   An element with no content is written as `<name/>`.
   # * Text: CDATA sections become escaped text. Inside text-content elements
@@ -117,18 +119,46 @@ module Emfsvg
         text == "-0" ? "0" : text
       end
 
+      # Defined IDs in document order map to id1, id2, ... A reference to an
+      # undefined ID is written unchanged, so generated names skip every such
+      # name; otherwise a dangling reference would start to point at an
+      # unrelated renamed element.
       def collect_ids(root)
-        ids = {}
+        defined = []
+        referenced = []
         stack = [root]
         until stack.empty?
           node = stack.pop
-          next unless node.is_a?(Element)
+          unless node.is_a?(Element)
+            collect_references(node, referenced)
+            next
+          end
 
-          id = node.attributes["id"]
-          ids[id] ||= "id#{ids.size + 1}" if id
+          defined << node.attributes["id"] if node.attributes.key?("id")
+          node.attributes.each { |name, value| collect_references(value, referenced, href: href?(name)) }
           stack.concat(node.children.reverse)
         end
-        ids
+        generated_names(defined.uniq, (referenced - defined).to_h { |name| [name, true] })
+      end
+
+      def generated_names(defined, reserved)
+        counter = 0
+        defined.to_h do |id|
+          counter += 1
+          counter += 1 while reserved.key?("id#{counter}")
+          [id, "id#{counter}"]
+        end
+      end
+
+      def href?(name)
+        name.split(":").last == "href"
+      end
+
+      # Only <style> text is rewritten, but scanning all text is harmless: an
+      # extra reserved name only skips a generated number.
+      def collect_references(value, referenced, href: false)
+        referenced << value.delete_prefix("#") if href && value.start_with?("#")
+        value.scan(URL_REFERENCE) { referenced << Regexp.last_match(2) }
       end
     end
 

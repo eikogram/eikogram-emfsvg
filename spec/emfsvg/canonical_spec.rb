@@ -172,6 +172,35 @@ RSpec.describe Emfsvg::Canonical do
       expect(body(%(<svg><g id="id2"/><g id="id1" clip-path="url(#id2)"/></svg>)))
         .to eq(%(<svg>\n<g id="id1"/>\n<g id="id2" clip-path="url(#id1)"/>\n</svg>\n))
     end
+
+    it "does not give a renamed ID the name of a dangling reference" do
+      svg = %(<svg><rect id="a"/><use xlink:href="#id1"/><rect fill="url(#id1)"/></svg>)
+
+      expect(body(svg)).to eq(<<~SVG)
+        <svg>
+        <rect id="id2"/>
+        <use xlink:href="#id1"/>
+        <rect fill="url(#id1)"/>
+        </svg>
+      SVG
+    end
+
+    it "does not give a renamed ID the name of a dangling reference in <style> text" do
+      svg = %(<svg><g id="a" fill="url(#a)"/><style>.b{fill:url(#id1)}</style></svg>)
+
+      expect(body(svg)).to eq(<<~SVG)
+        <svg>
+        <g id="id2" fill="url(#id2)"/>
+        <style>.b{fill:url(#id1)}</style>
+        </svg>
+      SVG
+    end
+
+    it "keeps dangling references dangling when canonicalised twice" do
+      once = canonical(%(<svg><rect id="a"/><use href="#id1"/></svg>))
+
+      expect(canonical(once)).to eq(once)
+    end
   end
 
   describe "namespaces" do
