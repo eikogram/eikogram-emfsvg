@@ -19,6 +19,12 @@ RSpec.describe Emfsvg::RuntimePackageCheck do
     end
   end
 
+  it "accepts the shipped lossiness ledger data" do
+    with_runtime_package(extra_files: ["lib/emfsvg/ledger.rb", "lib/emfsvg/ledger/emf_to_svg.yml"]) do |path|
+      expect(described_class.new(path).call.fetch("files")).to include("lib/emfsvg/ledger/emf_to_svg.yml")
+    end
+  end
+
   it "rejects compatibility helpers even if stored under lib" do
     with_runtime_package(extra_files: ["lib/emfsvg/compat.rb"]) do |path|
       expect { described_class.new(path).call }.to raise_error(described_class::Error, /Unexpected.*compat.rb/)

@@ -30,6 +30,7 @@ module Emfsvg
   autoload :Native, "emfsvg/native"
   autoload :Runtime, "emfsvg/runtime"
   autoload :RuntimeSteps, "emfsvg/runtime_steps"
+  autoload :Ledger, "emfsvg/ledger"
 
   const_get(:Error)
 

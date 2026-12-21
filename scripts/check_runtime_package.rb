@@ -8,7 +8,9 @@ module Emfsvg
   class RuntimePackageCheck
     class Error < StandardError; end
 
-    ALLOWED_FILES = %r{\A(?:lib/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:rb|txt)|exe/emfsvg|README\.adoc|LICENSE\.txt)\z}
+    ALLOWED_FILES = %r{
+      \A(?:lib/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:rb|txt|yml)|exe/emfsvg|README\.adoc|LICENSE\.txt)\z
+    }x
     FORBIDDEN_REFERENCE = %r{(?:libemf2svg|emf2svg|(?:\A|[/_.-])compat(?:[/_.-]|\z))}i
 
     def initialize(path)

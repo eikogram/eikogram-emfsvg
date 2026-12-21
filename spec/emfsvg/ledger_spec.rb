@@ -1,0 +1,123 @@
+# frozen_string_literal: true
+
+require "spec_helper"
+require "emfsvg/visitors"
+
+RSpec.describe Emfsvg::Ledger do
+  let(:ledger) { described_class.emf_to_svg }
+  let(:handlers) { Emfsvg::Visitors::EmrVisitor::HANDLERS }
+  let(:record_classes) do
+    records = Emf::Emr::Binary::Records
+    records.constants.map { |name| records.const_get(name) }
+           .select { |klass| klass.is_a?(Class) && klass < Emf::Emr::Binary::Record }
+  end
+
+  def short_name(klass)
+    klass.name.split("::").last
+  end
+
+  # Record classes (by short name) that have no entry in the ledger.
+  def missing_entries(ledger, classes)
+    classes.map { |klass| short_name(klass) }.uniq.sort - ledger.record_names
+  end
+
+  def entry_yaml(name, status: "dropped")
+    "  #{name}:\n    status: #{status}\n    svg: none\n    note: Fixture entry.\n"
+  end
+
+  describe "the shipped EMF -> SVG ledger" do
+    it "is the emf_to_svg direction" do
+      expect(ledger.direction).to eq("emf_to_svg")
+    end
+
+    it "has an entry for every EmrVisitor::HANDLERS key" do
+      expect(missing_entries(ledger, handlers.keys)).to eq([])
+    end
+
+    it "has an entry for every Emf::Emr::Binary::Records record class" do
+      expect(record_classes).not_to be_empty
+      expect(missing_entries(ledger, record_classes)).to eq([])
+    end
+
+    it "has no entries for record classes that do not exist" do
+      expect(ledger.record_names - record_classes.map { |klass| short_name(klass) }).to eq([])
+    end
+
+    it "gives every entry a valid status, an SVG target and a note" do
+      ledger.entries.each do |entry|
+        expect(described_class::STATUSES).to include(entry.status), entry.record
+        expect(entry.svg).to be_a(String).and(satisfy { |svg| !svg.empty? })
+        expect(entry.note).to be_a(String).and(satisfy { |note| !note.empty? })
+      end
+    end
+
+    it "rates records without a handler as dropped" do
+      unhandled = record_classes.reject { |klass| handlers.key?(klass) }.map { |klass| short_name(klass) }
+
+      expect(unhandled).not_to be_empty
+      expect(unhandled.map { |name| ledger.fetch(name).status }.uniq).to eq(["dropped"])
+    end
+
+    it "uses svg none for every dropped record" do
+      expect(ledger.with_status("dropped").map(&:svg).uniq).to eq(["none"])
+    end
+
+    it "rates the records named in the handler quirks" do
+      expect(ledger.fetch("BitBlt")).to have_attributes(status: "approximated", svg: "image|path")
+      expect(ledger.fetch("ExtTextOutW").status).to eq("approximated")
+      expect(ledger.fetch("CreateFontIndirectW").status).to eq("approximated")
+      %w[CreatePalette SelectPalette SetIcmProfileW CreateColorspace SetColorspace].each do |name|
+        expect(ledger.fetch(name).status).to eq("dropped"), name
+      end
+    end
+  end
+
+  describe "coverage check" do
+    it "reports a handler added without a ledger entry" do
+      partial = described_class.new("direction: emf_to_svg\nrecords:\n#{entry_yaml('Eof')}")
+      added = [Emf::Emr::Binary::Records::Eof, Emf::Emr::Binary::Records::BitBlt]
+
+      expect(missing_entries(partial, added)).to eq(["BitBlt"])
+    end
+  end
+
+  describe "validation" do
+    it "rejects an unknown status" do
+      yaml = "direction: emf_to_svg\nrecords:\n#{entry_yaml('Eof', status: 'perfect')}"
+
+      expect { described_class.new(yaml) }.to raise_error(described_class::InvalidError, /Eof: status "perfect"/)
+    end
+
+    it "rejects a record listed twice" do
+      yaml = "direction: emf_to_svg\nrecords:\n#{entry_yaml('Eof')}#{entry_yaml('Eof', status: 'lossless')}"
+
+      expect { described_class.new(yaml) }.to raise_error(described_class::InvalidError, /duplicate entries for Eof/)
+    end
+
+    it "rejects an entry without a note" do
+      yaml = "direction: emf_to_svg\nrecords:\n  Eof:\n    status: lossless\n    svg: none\n"
+
+      expect { described_class.new(yaml) }.to raise_error(described_class::InvalidError, /Eof: note must be/)
+    end
+
+    it "rejects unknown fields" do
+      yaml = "direction: emf_to_svg\nrecords:\n#{entry_yaml('Eof')}    extra: x\n"
+
+      expect { described_class.new(yaml) }.to raise_error(described_class::InvalidError, /unknown fields extra/)
+    end
+
+    it "rejects a file without records" do
+      expect { described_class.new("direction: emf_to_svg\n") }
+        .to raise_error(described_class::InvalidError, /records must be a non-empty mapping/)
+    end
+  end
+
+  describe "packaging" do
+    it "ships the ledger data in the gem" do
+      root = File.expand_path("../..", __dir__)
+      files = Dir.chdir(root) { Gem::Specification.load("emfsvg.gemspec").files }
+
+      expect(files).to include("lib/emfsvg/ledger.rb", "lib/emfsvg/ledger/emf_to_svg.yml")
+    end
+  end
+end
