@@ -30,7 +30,8 @@ module Emfsvg
   # * Input: a binary string is read as UTF-8 bytes; invalid UTF-8 raises
   #   FormatError.
   # * IDs: renamed id1, id2, ... in document order; every url(#...) reference
-  #   (quoted or not; a rewritten one is written unquoted)
+  #   (quoted or not, in attributes and in <style> text; a rewritten one is
+  #   written unquoted)
   #   and every "#..." href / xlink:href that names a known ID is rewritten.
   # * Elements: element and attribute names and namespace prefixes are kept.
   #   An element with no content is written as `<name/>`.
@@ -39,6 +40,7 @@ module Emfsvg
   #   whitespace is added. Elsewhere text is stripped, whitespace-only text is
   #   dropped, and each tag or text run ends with LF.
   # * Escaping follows SvgBuilder: text escapes & < >, attributes also escape ".
+  #   A carriage return (only possible from &#13;) is written as &#13;.
   module Canonical
     PRECISION = 4
 
@@ -220,8 +222,13 @@ module Emfsvg
 
         @out << ">"
         @out << "\n" unless preserve
+        stylesheet = node.name.split(":").last == "style"
         children.each do |child|
-          child.is_a?(String) ? @out << escape_text(child) : element(child, preserve: preserve)
+          if child.is_a?(String)
+            @out << escape_text(stylesheet ? urls(child) : child)
+          else
+            element(child, preserve: preserve)
+          end
           @out << "\n" unless preserve
         end
         @out << "</" << node.name << ">"
@@ -328,12 +335,14 @@ module Emfsvg
           scanner.scan(word) || scanner.getch
       end
 
+      # A CR can only reach the writer from a &#13; reference (raw CRs became
+      # LF on input); it stays a reference so a second pass keeps it.
       def escape_attribute(value)
-        value.gsub("&", "&amp;").gsub("<", "&lt;").gsub(">", "&gt;").gsub('"', "&quot;")
+        escape_text(value).gsub('"', "&quot;")
       end
 
       def escape_text(value)
-        value.gsub("&", "&amp;").gsub("<", "&lt;").gsub(">", "&gt;")
+        value.gsub("&", "&amp;").gsub("<", "&lt;").gsub(">", "&gt;").gsub("\r", "&#13;")
       end
     end
   end

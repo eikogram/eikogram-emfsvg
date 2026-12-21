@@ -157,6 +157,17 @@ RSpec.describe Emfsvg::Canonical do
       SVG
     end
 
+    it "rewrites url() references inside <style> element text" do
+      svg = %(<svg><clipPath id="c"/><style>.a{clip-path:url(#c)} .b{fill:url('#gone')}</style></svg>)
+
+      expect(body(svg)).to eq(<<~SVG)
+        <svg>
+        <clipPath id="id1"/>
+        <style>.a{clip-path:url(#id1)} .b{fill:url('#gone')}</style>
+        </svg>
+      SVG
+    end
+
     it "handles IDs that already look canonical but are out of order" do
       expect(body(%(<svg><g id="id2"/><g id="id1" clip-path="url(#id2)"/></svg>)))
         .to eq(%(<svg>\n<g id="id1"/>\n<g id="id2" clip-path="url(#id1)"/>\n</svg>\n))
@@ -185,6 +196,15 @@ RSpec.describe Emfsvg::Canonical do
     it "escapes attributes with the SvgBuilder rules" do
       expect(body(%(<text font-family="A&amp;B &lt;&quot;x&quot;&gt; &#39;q&#x27;"/>)))
         .to eq(%(<text font-family="A&amp;B &lt;&quot;x&quot;&gt; 'q'"/>\n))
+    end
+
+    it "keeps a character-reference carriage return escaped, so a second pass does not change it" do
+      svg = %(<svg><g data-x="a&#13;b"/><text>a&#13;b</text></svg>)
+      once = canonical(svg)
+
+      expect(once.delete_prefix(described_class::XML_DECLARATION))
+        .to eq(%(<svg>\n<g data-x="a&#13;b"/>\n<text>a&#13;b</text>\n</svg>\n))
+      expect(canonical(once)).to eq(once)
     end
 
     it "strips text outside text-content elements" do
