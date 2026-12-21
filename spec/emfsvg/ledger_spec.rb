@@ -132,6 +132,23 @@ RSpec.describe Emfsvg::Ledger do
       expect { described_class.new(yaml) }.to raise_error(described_class::InvalidError, /unknown fields extra/)
     end
 
+    it "rejects an empty file" do
+      expect { described_class.new("") }
+        .to raise_error(described_class::InvalidError, /top level must be a mapping/)
+    end
+
+    it "rejects YAML aliases" do
+      yaml = "direction: emf_to_svg\nrecords:\n  Eof: &a\n    status: dropped\n    svg: none\n    note: n\n  " \
+             "BitBlt: *a\n"
+
+      expect { described_class.new(yaml) }.to raise_error(described_class::InvalidError, /alias/i)
+    end
+
+    it "rejects YAML that does not parse" do
+      expect { described_class.new("records: [unclosed\n") }
+        .to raise_error(described_class::InvalidError, /not valid YAML/)
+    end
+
     it "rejects a file without records" do
       expect { described_class.new("direction: emf_to_svg\n") }
         .to raise_error(described_class::InvalidError, /records must be a non-empty mapping/)

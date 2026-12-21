@@ -37,8 +37,7 @@ module Emfsvg
 
     def initialize(yaml, source: "ledger")
       @source = source
-      reject_duplicate_records(yaml)
-      data = YAML.safe_load(yaml)
+      data = parse(yaml)
       invalid!("top level must be a mapping") unless data.is_a?(Hash)
 
       @direction = data["direction"]
@@ -71,6 +70,17 @@ module Emfsvg
 
     private
 
+    # Parse the YAML, turning every Psych failure (syntax errors, aliases,
+    # disallowed tags) into InvalidError. An empty document parses to nil.
+    def parse(yaml)
+      reject_duplicate_records(yaml)
+      YAML.safe_load(yaml)
+    rescue Psych::BadAlias # includes Psych::AliasesNotEnabled
+      invalid!("YAML aliases are not allowed")
+    rescue Psych::Exception => e # includes Psych::SyntaxError and DisallowedClass
+      invalid!("not valid YAML (#{e.message})")
+    end
+
     def build_entries(records)
       invalid!("records must be a non-empty mapping") unless records.is_a?(Hash) && !records.empty?
 
@@ -99,7 +109,11 @@ module Emfsvg
     # YAML silently keeps the last of duplicate keys; check the node tree so
     # each record class has exactly one entry.
     def reject_duplicate_records(yaml)
-      root = YAML.parse(yaml)&.root
+      document = YAML.parse(yaml)
+      # YAML.parse returns false (not nil) for an empty document.
+      return unless document.is_a?(Psych::Nodes::Document)
+
+      root = document.root
       return unless root.is_a?(Psych::Nodes::Mapping)
 
       records = mapping_value(root, "records")
