@@ -31,7 +31,8 @@ module Eikogram
           contract_path = File.join(directory, "contract.json")
           File.write(contract_path, JSON.generate(contract))
           script = File.expand_path("../../scripts/qualify_fonts.rb", __dir__)
-          env = { "PATH" => "", "FONTCONFIG_FILE" => nil, "FONTCONFIG_PATH" => nil }
+          env = { "PATH" => "", "FONTCONFIG_FILE" => nil, "FONTCONFIG_PATH" => nil,
+                  "RUBYOPT" => nil, "RUBYLIB" => nil, "BUNDLE_GEMFILE" => nil }
           Open3.capture3(env, RbConfig.ruby, script, contract_path, *options)
         end
       end
