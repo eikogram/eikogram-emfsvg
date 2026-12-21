@@ -3,7 +3,7 @@
 require "spec_helper"
 
 RSpec.describe "Public parser consumer contracts" do
-  let(:bytes) { Emfsvg::SpecSupport::FixturePath.read_fixture("image1.emf") }
+  let(:bytes) { Eikogram::Emfsvg::SpecSupport::FixturePath.read_fixture("image1.emf") }
   let(:model) { Emf.parse(bytes) }
   let(:skipped) do
     [
@@ -20,29 +20,29 @@ RSpec.describe "Public parser consumer contracts" do
 
   it "emits one sorted warning from immutable physical diagnostics and preserves exact SVG" do
     annotated = model.with_diagnostics(skipped)
-    expected = Emfsvg.to_svg(model)
+    expected = Eikogram::Emfsvg.to_svg(model)
     expect(Kernel).to receive(:warn).with(warning).once
-    expect(Emfsvg.to_svg(annotated)).to eq(expected)
+    expect(Eikogram::Emfsvg.to_svg(annotated)).to eq(expected)
     expect(annotated.diagnostics).to eq(skipped)
     expect(annotated.diagnostics.map(&:record_index)).to eq([9, 2, 4])
   end
 
   it "emits no skipped warning for clean models" do
     expect(Kernel).not_to receive(:warn)
-    expect(Emfsvg.to_svg(model)).to be_a(String)
+    expect(Eikogram::Emfsvg.to_svg(model)).to be_a(String)
   end
 
   it "does not infer skipped records from errors or preserved Raw diagnostics" do
     annotated = Emf::Model::Metafile.new(format: model.format, header: model.header, records: model.records,
                                          errors: ["skipped record 9"], diagnostics: [skipped[1]])
     expect(Kernel).not_to receive(:warn)
-    expect(Emfsvg.to_svg(annotated)).to eq(Emfsvg.to_svg(model))
+    expect(Eikogram::Emfsvg.to_svg(annotated)).to eq(Eikogram::Emfsvg.to_svg(model))
   end
 
   it "warns only once through nested file and byte conversion boundaries" do
     allow(Emf).to receive(:parse).with(bytes).and_return(model.with_diagnostics(skipped))
     expect(Kernel).to receive(:warn).with(warning).once
-    expect(Emfsvg.from_file(Emfsvg::SpecSupport::FixturePath.fixture("image1.emf"))).to be_a(String)
+    expect(Eikogram::Emfsvg.from_file(Eikogram::Emfsvg::SpecSupport::FixturePath.fixture("image1.emf"))).to be_a(String)
   end
 
   it "warns exactly for a physically skipped parser record" do
@@ -51,7 +51,7 @@ RSpec.describe "Public parser consumer contracts" do
     expect(Kernel).to receive(:warn).with(
       "emfsvg: skipped EMF records: index=1,type=EMR_MOVETOEX,code=27,offset=#{header_size}"
     ).once
-    expect(Emfsvg.from_bytes(malformed)).to include("</svg>")
+    expect(Eikogram::Emfsvg.from_bytes(malformed)).to include("</svg>")
   end
 
   it "keeps a valid unknown Raw parser record silent" do
@@ -60,7 +60,7 @@ RSpec.describe "Public parser consumer contracts" do
     parsed = Emf.parse(unknown)
     expect(parsed.records.first.wire).to be_a(Emf::Emr::Binary::Records::Raw)
     expect(Kernel).not_to receive(:warn)
-    expect(Emfsvg.from_bytes(unknown)).to include("</svg>")
+    expect(Eikogram::Emfsvg.from_bytes(unknown)).to include("</svg>")
   end
 
   it "keeps actual preserved Raw recovery diagnostics silent" do
@@ -70,15 +70,15 @@ RSpec.describe "Public parser consumer contracts" do
     expect(parsed.diagnostics.map(&:disposition)).to eq([:preserved_raw])
     expect(parsed.records.first.wire).to be_a(Emf::Emr::Binary::Records::Raw)
     expect(Kernel).not_to receive(:warn)
-    expect(Emfsvg.from_bytes(recovered)).to include("</svg>")
+    expect(Eikogram::Emfsvg.from_bytes(recovered)).to include("</svg>")
   end
 
   it "maps an actual upstream resource refusal from parsing with metadata and cause" do
     allow(Emf).to receive(:parse).and_raise(upstream_error)
     expect do
-      Emfsvg.from_bytes(bytes)
-    end.to raise_error(Emfsvg::ResourceLimitError) { |error|
-      expect(error).to be_a(Emfsvg::Error)
+      Eikogram::Emfsvg.from_bytes(bytes)
+    end.to raise_error(Eikogram::Emfsvg::ResourceLimitError) { |error|
+      expect(error).to be_a(Eikogram::Emfsvg::Error)
       expect([error.resource, error.limit, error.actual]).to eq([:work_units, 10, 11])
       expect(error.cause).to equal(upstream_error)
     }
@@ -88,8 +88,8 @@ RSpec.describe "Public parser consumer contracts" do
     wmf = [1, 9, 0x300, 12, 0, 3, 0].pack("vvvVvVv") + [3, 0].pack("Vv")
     stub_const("Emf::Wmf::Binary::MAX_INPUT_BYTES", wmf.bytesize - 1)
     expect do
-      Emfsvg.from_bytes(wmf)
-    end.to raise_error(Emfsvg::ResourceLimitError) { |error|
+      Eikogram::Emfsvg.from_bytes(wmf)
+    end.to raise_error(Eikogram::Emfsvg::ResourceLimitError) { |error|
       expect([error.resource, error.limit, error.actual]).to eq([:input_bytes, wmf.bytesize - 1, wmf.bytesize])
       expect(error.cause).to be_a(Emf::ResourceLimitError)
       expect([error.cause.resource, error.cause.limit, error.cause.actual]).to eq(
@@ -100,14 +100,14 @@ RSpec.describe "Public parser consumer contracts" do
 
   it "maps an upstream resource refusal during lazy model rendering" do
     allow(model).to receive(:each).and_raise(upstream_error)
-    expect { Emfsvg.to_svg(model) }.to raise_error(Emfsvg::ResourceLimitError) { |error|
+    expect { Eikogram::Emfsvg.to_svg(model) }.to raise_error(Eikogram::Emfsvg::ResourceLimitError) { |error|
       expect([error.resource, error.limit, error.actual]).to eq([:work_units, 10, 11])
       expect(error.cause).to equal(upstream_error)
     }
   end
 
   it "keeps unreadable input as a parse error with its upstream cause" do
-    expect { Emfsvg.from_bytes("unreadable") }.to raise_error(Emfsvg::ParseError) { |error|
+    expect { Eikogram::Emfsvg.from_bytes("unreadable") }.to raise_error(Eikogram::Emfsvg::ParseError) { |error|
       expect(error.cause).to be_a(Emf::FormatError)
     }
   end
@@ -115,12 +115,12 @@ RSpec.describe "Public parser consumer contracts" do
   it "preserves unrelated upstream backend failures" do
     error = Emf::Error.new("backend unavailable")
     allow(Emf).to receive(:parse).and_raise(error)
-    expect { Emfsvg.from_bytes(bytes) }.to(raise_error { |actual| expect(actual).to equal(error) })
+    expect { Eikogram::Emfsvg.from_bytes(bytes) }.to(raise_error { |actual| expect(actual).to equal(error) })
   end
 
   it "preserves unrelated upstream failures during rendering" do
     error = Emf::FormatError.new("unrelated renderer failure")
     allow(model).to receive(:each).and_raise(error)
-    expect { Emfsvg.to_svg(model) }.to(raise_error { |actual| expect(actual).to equal(error) })
+    expect { Eikogram::Emfsvg.to_svg(model) }.to(raise_error { |actual| expect(actual).to equal(error) })
   end
 end

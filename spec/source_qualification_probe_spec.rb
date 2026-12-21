@@ -6,7 +6,7 @@ require "fileutils"
 require "open3"
 require_relative "../scripts/support/source_qualification_probe"
 
-RSpec.describe Emfsvg::SourceQualificationProbe do
+RSpec.describe Eikogram::Emfsvg::SourceQualificationProbe do
   let(:revision) { "a" * 40 }
   let(:root) { Dir.mktmpdir("emf-source-probe") }
   let(:source) { Bundler::Source::Git.allocate }

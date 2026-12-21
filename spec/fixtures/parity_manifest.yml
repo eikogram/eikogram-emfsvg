@@ -14,7 +14,7 @@ groups:
     aggregate_inventory: 1
 provenance:
   corpus:
-    repository: https://github.com/claricle/emf.git
+    repository: https://github.com/eikogram/eikogram-emf-ruby.git
     revision: a549346e4c4cacf9da6c86ab451a9f8401fa9672
     source_directories:
     - spec/fixtures/emf
@@ -27,16 +27,16 @@ provenance:
     version: 0.2.1
     source_revision: 39e9054f15c679cbbd9e254d49ad95a72e3e1d7f
     package_sha256: 83e8334a5e50ebb60815bad142828f2dc17cf5c3285933eebcb6077116b9ea31
-    release_run: https://github.com/claricle/emf/actions/runs/49155251118
+    release_run: https://github.com/eikogram/eikogram-emf-ruby/actions/runs/49155251118
   upstream_contracts:
     model:
-      issue: https://github.com/claricle/emf/issues/15
+      issue: https://github.com/eikogram/eikogram-emf-ruby/issues/15
       landed_revision: 318b2d86c4025b5913c595c5055477124199daf9
     diagnostics:
-      issue: https://github.com/claricle/emf/issues/65
+      issue: https://github.com/eikogram/eikogram-emf-ruby/issues/65
       landed_revision: e0491ed331dff6c5996dcbd9a269b79ffebbcc38
     resources:
-      issue: https://github.com/claricle/emf/issues/66
+      issue: https://github.com/eikogram/eikogram-emf-ruby/issues/66
       landed_revision: e0491ed331dff6c5996dcbd9a269b79ffebbcc38
   native_library:
     status: qualified

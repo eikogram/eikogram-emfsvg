@@ -5,7 +5,7 @@ require "support/parity_comparison"
 require "rbconfig"
 require "yaml"
 
-RSpec.describe Emfsvg::SpecSupport::ParityComparison do
+RSpec.describe Eikogram::Emfsvg::SpecSupport::ParityComparison do
   describe ".c_reference_bytes" do
     let(:prefix) { %(<?xml version="1.0"?>\n<svg version="1.1" width="8.0000" height="4.0000") }
     let(:attribute) { ' viewBox="0 0 8.0000 4.0000"' }

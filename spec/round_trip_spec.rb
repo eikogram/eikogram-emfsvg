@@ -12,8 +12,8 @@ require "spec_helper"
 #    Documented in spec/fixtures/svg_to_emf_known_divergent.txt.
 RSpec.describe "SVG → EMF → SVG round-trip" do
   def roundtrip(svg_string)
-    emf_bytes = Emfsvg.from_svg(svg_string)
-    Emfsvg.from_bytes(emf_bytes)
+    emf_bytes = Eikogram::Emfsvg.from_svg(svg_string)
+    Eikogram::Emfsvg.from_bytes(emf_bytes)
   end
 
   def shape_only_svg(inner)
@@ -71,7 +71,7 @@ RSpec.describe "SVG → EMF → SVG round-trip" do
   end
 
   describe "emfsvg_golden fixtures (regression floor)" do
-    ROUND_TRIP_GOLDEN_DIR = Emfsvg::SpecSupport::FixturePath.fixture("emfsvg_golden")
+    ROUND_TRIP_GOLDEN_DIR = Eikogram::Emfsvg::SpecSupport::FixturePath.fixture("emfsvg_golden")
 
     # Sample 5 fixtures to keep spec runtime reasonable. Full
     # comparison lives in scripts/run_round_trip.rb (developer tooling).
@@ -80,8 +80,8 @@ RSpec.describe "SVG → EMF → SVG round-trip" do
     it "processes sampled fixtures without crashing" do
       sample.each do |path|
         svg = File.read(path)
-        emf = Emfsvg.from_svg(svg)
-        result = Emfsvg.from_bytes(emf)
+        emf = Eikogram::Emfsvg.from_svg(svg)
+        result = Eikogram::Emfsvg.from_bytes(emf)
         expect(result).to start_with("<?xml")
         expect(result).to include("<svg")
         expect(result).to include("</svg>")

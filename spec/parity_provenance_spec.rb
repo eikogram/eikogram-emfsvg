@@ -16,7 +16,8 @@ RSpec.describe ParityProvenance do
         "status" => "qualified", "source" => "rubygems", "source_revision" => "a" * 40, "package_sha256" => "b" * 64
       )
       provenance.fetch("upstream_contracts").each_value do |contract|
-        contract.merge!("issue" => "https://github.com/claricle/emf/issues/15", "landed_revision" => "c" * 40)
+        contract.merge!("issue" => "https://github.com/eikogram/eikogram-emf-ruby/issues/15",
+                        "landed_revision" => "c" * 40)
       end
       provenance.fetch("native_library").merge!(
         "status" => "qualified", "source_revision" => "d" * 40, "artifact_sha256" => "e" * 64, "abi" => "emf-1"
@@ -141,15 +142,15 @@ RSpec.describe ParityProvenance do
     contracts = manifest.fetch("provenance").fetch("upstream_contracts")
 
     expect(contracts.fetch("model")).to eq(
-      "issue" => "https://github.com/claricle/emf/issues/15",
+      "issue" => "https://github.com/eikogram/eikogram-emf-ruby/issues/15",
       "landed_revision" => "318b2d86c4025b5913c595c5055477124199daf9"
     )
     expect(contracts.fetch("diagnostics")).to eq(
-      "issue" => "https://github.com/claricle/emf/issues/65",
+      "issue" => "https://github.com/eikogram/eikogram-emf-ruby/issues/65",
       "landed_revision" => "e0491ed331dff6c5996dcbd9a269b79ffebbcc38"
     )
     expect(contracts.fetch("resources")).to eq(
-      "issue" => "https://github.com/claricle/emf/issues/66",
+      "issue" => "https://github.com/eikogram/eikogram-emf-ruby/issues/66",
       "landed_revision" => "e0491ed331dff6c5996dcbd9a269b79ffebbcc38"
     )
   end

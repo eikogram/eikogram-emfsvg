@@ -4,8 +4,8 @@
 # regeneration command deliberately refuses changes to those seeds.
 require_relative "../spec/support/parity_corpus"
 
-corpus = Emfsvg::SpecSupport::ParityCorpus.new.verify!
-manifest_path = Emfsvg::SpecSupport::ParityCorpus::MANIFEST_PATH
+corpus = Eikogram::Emfsvg::SpecSupport::ParityCorpus.new.verify!
+manifest_path = Eikogram::Emfsvg::SpecSupport::ParityCorpus::MANIFEST_PATH
 manifest = File.binread(manifest_path)
 updates = corpus.fixtures.to_h do |entry|
   path = corpus.artifact_path(entry, "round_trip")
