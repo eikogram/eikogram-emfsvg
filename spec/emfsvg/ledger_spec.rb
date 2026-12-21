@@ -63,7 +63,7 @@ RSpec.describe Emfsvg::Ledger do
     end
 
     it "rates the records named in the handler quirks" do
-      expect(ledger.fetch("BitBlt")).to have_attributes(status: "approximated", svg: "image|path")
+      expect(ledger.fetch("BitBlt")).to have_attributes(status: "approximated", svg: "image|path|rect")
       expect(ledger.fetch("ExtTextOutW").status).to eq("approximated")
       expect(ledger.fetch("CreateFontIndirectW").status).to eq("approximated")
       %w[CreatePalette SelectPalette SetIcmProfileW CreateColorspace SetColorspace].each do |name|
@@ -95,6 +95,35 @@ RSpec.describe Emfsvg::Ledger do
       expect(alternate).to eq(winding)
       expect(alternate).not_to include("fill-rule")
       expect(ledger.fetch("SetPolyFillMode")).to have_attributes(status: "dropped", svg: "none")
+    end
+
+    # SVG -> EMF writes an emfsvg-draw hint into a Comment record before the
+    # BitBlt it describes. Break only the hint's magic (same length, same
+    # records) to see what the Comment contributes to the rendered SVG.
+    def rect_emf_with_and_without_hint
+      emf = Emfsvg.from_svg(
+        %(<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">) +
+        %(<rect x="10" y="10" width="20" height="30" fill="#FF0000"/></svg>)
+      )
+      magic = Emfsvg::DrawingHint::MAGIC
+      expect(emf.scan(magic).size).to eq(1)
+
+      [emf, emf.sub(magic, magic.sub(":1:", ":X:"))]
+    end
+
+    it "does not rate Comment as dropped because its drawing hint changes the SVG" do
+      with_hint, without_hint = rect_emf_with_and_without_hint.map { |emf| Emfsvg.from_bytes(emf) }
+
+      expect(with_hint).to include(%(<rect x="10" y="10" width="20" height="30" fill="#FF0000"/>))
+      expect(without_hint).not_to include("<rect")
+      expect(without_hint).to include("<path style=\"fill:#ff0000\"")
+      expect(ledger.fetch("Comment").status).not_to eq("dropped")
+      expect(ledger.fetch("Comment").svg).not_to eq("none")
+    end
+
+    it "lists rect among BitBlt's SVG targets because a hinted BitBlt renders as <rect>" do
+      expect(Emfsvg.from_bytes(rect_emf_with_and_without_hint.first)).to include("<rect ")
+      expect(ledger.fetch("BitBlt").svg.split("|")).to include("rect")
     end
   end
 

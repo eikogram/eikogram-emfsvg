@@ -40,8 +40,8 @@ records:
     note: Opens a <path d="..."> that collects the following drawing records.
   BitBlt:
     status: approximated
-    svg: image|path
-    note: With a source bitmap it becomes a PNG <image>; without one it becomes a solid-fill <path>; raster operations are ignored.
+    svg: image|path|rect
+    note: With a source bitmap it becomes a PNG <image>; without one it becomes a solid-fill <path>, or a <rect> when a matching emfsvg-draw Comment hint precedes it; raster operations are ignored.
   Chord:
     status: lossless
     svg: path@d
@@ -59,9 +59,9 @@ records:
     svg: none
     note: ICM colour matching is ignored; handler is a no-op.
   Comment:
-    status: dropped
-    svg: none
-    note: Comment payload (including EMF+) is not rendered; only a drawing hint is decoded from it.
+    status: approximated
+    svg: rect|image@href|stroke-width
+    note: Payloads (including EMF+) are not rendered, except an emfsvg-draw hint, which makes the next record emit a <rect> for a BitBlt, an image/jpeg href or a 1.0000 stroke-width.
   CreateBrushIndirect:
     status: approximated
     svg: fill
