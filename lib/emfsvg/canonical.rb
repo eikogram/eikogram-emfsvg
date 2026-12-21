@@ -23,10 +23,14 @@ module Emfsvg
   #   a trailing dot or a "+" sign, and -0 becomes 0. List attributes (path
   #   data, points, transforms, viewBox, dash arrays) are re-tokenised: tokens
   #   are separated by one space, commas are dropped, and "(" / ")" bind to
-  #   their neighbours, e.g. `translate(0 0)` and `M 1 1 L 2 2 Z`.
+  #   their neighbours, e.g. `translate(0 0)` and `M 1 1 L 2 2 Z`. Compact arc
+  #   flags are split (`A10 10 0 0110 10` -> `A 10 10 0 0 1 10 10`).
   # * libemf2svg typos: the `0.00 00` translate argument is read as 0.
   # * style: declarations are trimmed and joined with ";" without a trailing ";".
+  # * Input: a binary string is read as UTF-8 bytes; invalid UTF-8 raises
+  #   FormatError.
   # * IDs: renamed id1, id2, ... in document order; every url(#...) reference
+  #   (quoted or not; a rewritten one is written unquoted)
   #   and every "#..." href / xlink:href that names a known ID is rewritten.
   # * Elements: element and attribute names and namespace prefixes are kept.
   #   An element with no content is written as `<name/>`.
@@ -58,7 +62,9 @@ module Emfsvg
     START_TAG = /<(#{NAME})/
     END_TAG = %r{</(#{NAME})\s*>}
     ATTRIBUTE = /\s*(#{NAME})\s*=\s*(?:"([^"]*)"|'([^']*)')/
-    URL_REFERENCE = /url\(\s*#([^)\s]+)\s*\)/
+    URL_REFERENCE = /url\(\s*(["']?)#([^)\s"']+)\1\s*\)/
+    ARC_COMMANDS = %w[A a].freeze
+    ARC_FLAG_POSITIONS = [3, 4].freeze
     ENTITY = /&(?:#x([0-9a-fA-F]+)|#(\d+)|(amp|lt|gt|quot|apos));/
     NAMED_ENTITIES = { "amp" => "&", "lt" => "<", "gt" => ">", "quot" => '"', "apos" => "'" }.freeze
     PARENTHESES = %w[( )].freeze
@@ -68,7 +74,7 @@ module Emfsvg
 
     class << self
       def call(svg)
-        prolog, root = Parser.new(svg.to_s.encode("UTF-8").gsub(/\r\n?/, "\n")).parse
+        prolog, root = Parser.new(utf8(svg).gsub(/\r\n?/, "\n")).parse
         ids = collect_ids(root)
         out = +XML_DECLARATION
         prolog.each { |doctype| out << doctype << "\n" }
@@ -88,6 +94,19 @@ module Emfsvg
       end
 
       private
+
+      # Binary strings (File.binread) are read as UTF-8 bytes; other
+      # encodings are transcoded. Bytes that are not UTF-8 raise FormatError.
+      def utf8(svg)
+        text = svg.to_s
+        text = text.dup.force_encoding(Encoding::UTF_8) if text.encoding == Encoding::BINARY
+        text = text.encode(Encoding::UTF_8)
+        raise FormatError, "SVG is not valid UTF-8" unless text.valid_encoding?
+
+        text
+      rescue EncodingError => e
+        raise FormatError, "SVG cannot be read as UTF-8: #{e.message}"
+      end
 
       def decimal_number(token)
         literal = token.delete_prefix("+").sub(/\A(-?)\./, '\10.').sub(/\.(?=[eE]|\z)/, "")
@@ -258,7 +277,7 @@ module Emfsvg
         return value unless value.include?("url(")
 
         value.gsub(URL_REFERENCE) do
-          target = @ids[Regexp.last_match(1)]
+          target = @ids[Regexp.last_match(2)]
           target ? "url(##{target})" : Regexp.last_match(0)
         end
       end
@@ -278,8 +297,17 @@ module Emfsvg
         scanner = StringScanner.new(value)
         out = +""
         glue = true
+        command = nil
+        argument = 0
         until scanner.skip(/[\s,]*/) && scanner.eos?
-          token = scanner.scan(NUMBER)&.then { |n| Canonical.number(n) } || scanner.scan(word) || scanner.getch
+          flag = ARC_COMMANDS.include?(command) && ARC_FLAG_POSITIONS.include?(argument % 7)
+          token = list_token(scanner, word, flag)
+          if token.match?(/\A[A-Za-z]/)
+            command = token
+            argument = 0
+          elsif !PARENTHESES.include?(token)
+            argument += 1
+          end
           if PARENTHESES.include?(token)
             out << token
             glue = token == "("
@@ -290,6 +318,14 @@ module Emfsvg
           end
         end
         out
+      end
+
+      # An arc's large-arc and sweep flags are one character each and may be
+      # written without separators (`0110 10` is 0, 1, 10, 10).
+      def list_token(scanner, word, flag)
+        (flag && scanner.scan(/[01]/)) ||
+          scanner.scan(NUMBER)&.then { |n| Canonical.number(n) } ||
+          scanner.scan(word) || scanner.getch
       end
 
       def escape_attribute(value)

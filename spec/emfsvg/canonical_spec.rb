@@ -29,6 +29,14 @@ RSpec.describe Emfsvg::Canonical do
       expect(body(svg)).to eq(%(<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "x.dtd">\n<svg/>\n))
     end
 
+    it "reads a binary string holding UTF-8 bytes, as File.binread returns" do
+      expect(body("<svg><text>caf\xC3\xA9</text></svg>".b)).to eq("<svg>\n<text>café</text>\n</svg>\n")
+    end
+
+    it "rejects bytes that are not valid UTF-8" do
+      expect { canonical("<svg><text>\xFF</text></svg>".b) }.to raise_error(Emfsvg::FormatError)
+    end
+
     it "rejects mismatched tags" do
       expect { canonical("<svg><g></svg>") }.to raise_error(Emfsvg::FormatError)
     end
@@ -74,6 +82,13 @@ RSpec.describe Emfsvg::Canonical do
     it "re-tokenises path data with one space and no commas" do
       expect(body(%(<path d="M 1.0000,517.0000 L-2.50,3e1 Z "/>)))
         .to eq(%(<path d="M 1 517 L -2.5 30 Z"/>\n))
+    end
+
+    it "splits compact arc flags into separate tokens" do
+      compact = body(%(<path d="M0 0 A10 10 0 0110 10a5,5,30,1,0,2,2 5 5 0 10-1-1"/>))
+
+      expect(compact).to eq(%(<path d="M 0 0 A 10 10 0 0 1 10 10 a 5 5 30 1 0 2 2 5 5 0 1 0 -1 -1"/>\n))
+      expect(body(%(<path d="M 0 0 A 10 10 0 0 1 10 10 a 5 5 30 1 0 2 2 5 5 0 1 0 -1 -1"/>))).to eq(compact)
     end
 
     it "re-tokenises transforms" do
@@ -125,6 +140,19 @@ RSpec.describe Emfsvg::Canonical do
         <path clip-path="url(#id1)" fill="url(#id2)" style="fill:url(#id2)"/>
         <use href="#id1" xlink:href="#id2"/>
         <use mask="url(#nowhere)" xlink:href="#missing"/>
+        </svg>
+      SVG
+    end
+
+    it "rewrites quoted url() references" do
+      svg = %(<svg><filter id="f"/><clipPath id="c"/>) +
+            %(<g filter="url('#f')" style="clip-path:url(&quot;#c&quot;)" mask="url('#gone')"/></svg>)
+
+      expect(body(svg)).to eq(<<~SVG)
+        <svg>
+        <filter id="id1"/>
+        <clipPath id="id2"/>
+        <g filter="url(#id1)" mask="url('#gone')" style="clip-path:url(#id2)"/>
         </svg>
       SVG
     end
