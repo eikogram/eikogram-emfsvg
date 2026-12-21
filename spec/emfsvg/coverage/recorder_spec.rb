@@ -24,6 +24,11 @@ RSpec.describe Emfsvg::Coverage::Recorder do
       expect(recorder[records::SetMapMode].handled).to be_positive
     end
 
+    it "counts the header once, as the record that opens <svg> and the translate <g>" do
+      header = recorder[Emf::Model::Emr::Header]
+      expect(header.to_h).to eq(seen: 1, handled: 1, unhandled: 0, elements: { "svg" => 1, "g" => 1 })
+    end
+
     it "names the SVG elements each record class emitted" do
       expect(recorder[records::ExtTextOutW].elements).to eq("text" => 195)
       expect(recorder[records::Polygon16].elements).to eq("path" => 12)
@@ -36,9 +41,9 @@ RSpec.describe Emfsvg::Coverage::Recorder do
         .to eq(seen: 195, handled: 195, unhandled: 0, elements: { "text" => 195 })
     end
 
-    it "sees every record the renderer walks" do
+    it "sees the header plus every record the renderer walks" do
       walked = Emf.parse(File.binread(fixture)).each.count
-      expect(recorder.wire_classes.sum { |klass| recorder[klass].seen }).to eq(walked)
+      expect(recorder.wire_classes.sum { |klass| recorder[klass].seen }).to eq(walked + 1)
     end
   end
 
