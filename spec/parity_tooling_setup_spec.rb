@@ -3,7 +3,7 @@
 require "spec_helper"
 
 RSpec.describe "Parity reporting tool setup" do
-  include Emfsvg::SpecSupport::ParityToolingFixture
+  include Eikogram::Emfsvg::SpecSupport::ParityToolingFixture
 
   %w[run_compat_check.rb run_round_trip.rb run_emf_svg_compare.rb].each do |script|
     context script do

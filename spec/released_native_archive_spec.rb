@@ -2,8 +2,8 @@
 
 require "spec_helper"
 
-RSpec.describe Emfsvg::ReleasedNativeArchive do
-  include Emfsvg::SpecSupport::ReleasedNativeArchiveFixture
+RSpec.describe Eikogram::Emfsvg::ReleasedNativeArchive do
+  include Eikogram::Emfsvg::SpecSupport::ReleasedNativeArchiveFixture
 
   around do |example|
     Dir.mktmpdir("released-native-spec-") do |directory|
@@ -29,7 +29,7 @@ RSpec.describe Emfsvg::ReleasedNativeArchive do
     archive = build_native_archive
     File.open(archive, "a") { |file| file.write("drift") }
     expect { described_class.extract!(@manifest_path, archive, @library, @provenance) }
-      .to raise_error(Emfsvg::ReleasedQualification::Rejected, /SHA mismatch/)
+      .to raise_error(Eikogram::Emfsvg::ReleasedQualification::Rejected, /SHA mismatch/)
     expect(File.exist?(@library)).to be(false)
     expect(File.exist?(@provenance)).to be(false)
   end
@@ -41,7 +41,7 @@ RSpec.describe Emfsvg::ReleasedNativeArchive do
       File.write(@library, "preserved library")
       File.write(@provenance, "preserved provenance")
       expect { described_class.extract!(@manifest_path, archive, @library, @provenance) }
-        .to raise_error(Emfsvg::ReleasedQualification::Rejected, /mismatch/)
+        .to raise_error(Eikogram::Emfsvg::ReleasedQualification::Rejected, /mismatch/)
       expect(File.read(@library)).to eq("preserved library")
       expect(File.read(@provenance)).to eq("preserved provenance")
     end

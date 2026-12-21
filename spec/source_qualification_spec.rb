@@ -2,8 +2,8 @@
 
 require "spec_helper"
 
-RSpec.describe Emfsvg::ResourceCalibration::SourceQualification do
-  include Emfsvg::SpecSupport::SourceQualificationFixture
+RSpec.describe Eikogram::Emfsvg::ResourceCalibration::SourceQualification do
+  include Eikogram::Emfsvg::SpecSupport::SourceQualificationFixture
 
   before { source_qualification_fixture }
   after { FileUtils.remove_entry(@directory) }
@@ -15,25 +15,25 @@ RSpec.describe Emfsvg::ResourceCalibration::SourceQualification do
     )
     expect(@calls).to all(include(authoritative: true))
     expect(adapter.snapshot).to include("scope" => "prerelease-source", "released_runtime_qualified" => false)
-    expect(adapter.snapshot).to include(Emfsvg::ResourceCalibration::SourceIdentity.snapshot)
-    expect { qualify }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /runtime.status.*unqualified/)
+    expect(adapter.snapshot).to include(Eikogram::Emfsvg::ResourceCalibration::SourceIdentity.snapshot)
+    expect { qualify }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /runtime.status.*unqualified/)
   end
 
   it "refuses non-Linux qualification before starting a child" do
-    stub_const("Emfsvg::ResourceCalibration::SourceQualification::RUBY_PLATFORM", "arm64-darwin")
-    expect { qualify_source }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /requires Linux/)
+    stub_const("Eikogram::Emfsvg::ResourceCalibration::SourceQualification::RUBY_PLATFORM", "arm64-darwin")
+    expect { qualify_source }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /requires Linux/)
     expect(@calls).to be_empty
   end
 
   it "rejects source and native drift after successful conformance" do
     adapter = qualify_source
     File.write(File.join(@runtime_root, "lib/other.rb"), "drift")
-    expect { adapter.snapshot }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /source runtime drift/)
+    expect { adapter.snapshot }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /source runtime drift/)
     FileUtils.remove_entry(@directory)
     source_qualification_fixture
     adapter = qualify_source
     File.write(@native_path, "drift")
-    expect { adapter.snapshot }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /native artifact/)
+    expect { adapter.snapshot }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /native artifact/)
   end
 
   it "rejects a source runtime from another revision" do
@@ -42,6 +42,6 @@ RSpec.describe Emfsvg::ResourceCalibration::SourceQualification do
       original.call(value, request)
       value["source_revision"] = "b" * 40 if request.fetch(:basename) == "source-runtime-identity"
     end
-    expect { qualify_source }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /source runtime drift/)
+    expect { qualify_source }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /source runtime drift/)
   end
 end

@@ -3,19 +3,19 @@
 require "spec_helper"
 require_relative "../scripts/support/calibration_production_adapter"
 
-RSpec.describe Emfsvg::ResourceCalibration::ProductionAdapter do
-  include Emfsvg::SpecSupport::CalibrationProductionFixture
-  include Emfsvg::SpecSupport::CalibrationProductionPreflightFixture
+RSpec.describe Eikogram::Emfsvg::ResourceCalibration::ProductionAdapter do
+  include Eikogram::Emfsvg::SpecSupport::CalibrationProductionFixture
+  include Eikogram::Emfsvg::SpecSupport::CalibrationProductionPreflightFixture
 
   let(:svg_digest) { "a" * 64 }
   let(:resource_exception) do
-    { "class" => "Emfsvg::ResourceLimitError", "message" => "limit exceeded", "resource" => "input_bytes",
+    { "class" => "Eikogram::Emfsvg::ResourceLimitError", "message" => "limit exceeded", "resource" => "input_bytes",
       "limit" => 10, "actual" => 11, "cause" => nil }
   end
   it "rejects malformed pinned outcomes during construction" do
     valid_svg = { "kind" => "svg", "warnings" => [], "svg_sha256" => svg_digest }
     valid_unreadable = { "kind" => "unreadable", "warnings" => [],
-                         "exception" => { "class" => "Emfsvg::ParseError", "message" => "invalid input", "cause" => nil } }
+                         "exception" => { "class" => "Eikogram::Emfsvg::ParseError", "message" => "invalid input", "cause" => nil } }
     malformed = [
       [valid_svg.merge("kind" => "other"), /unknown expected outcome/],
       [valid_svg.merge("warnings" => "warning"), /expected warnings/],
@@ -40,7 +40,7 @@ RSpec.describe Emfsvg::ResourceCalibration::ProductionAdapter do
       malformed.each do |outcome, error|
         expect do
           build_adapter_for_outcome(directory, outcome)
-        end.to raise_error(Emfsvg::ResourceCalibration::Rejected, error)
+        end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, error)
       end
     end
   end
@@ -55,7 +55,7 @@ RSpec.describe Emfsvg::ResourceCalibration::ProductionAdapter do
       { "kind" => "svg", "warnings" => [], "svg_sha256" => svg_digest },
       { "kind" => "svg", "warnings" => ["emfsvg: skipped EMF records: index=1\n"], "svg_sha256" => svg_digest },
       { "kind" => "unreadable", "warnings" => [],
-        "exception" => { "class" => "Emfsvg::ParseError", "message" => "invalid input", "cause" => nil } },
+        "exception" => { "class" => "Eikogram::Emfsvg::ParseError", "message" => "invalid input", "cause" => nil } },
       { "kind" => "resource", "warnings" => [], "exception" => resource_exception },
       { "kind" => "resource", "warnings" => [], "exception" => upstream_exception }
     ]
@@ -70,10 +70,10 @@ RSpec.describe Emfsvg::ResourceCalibration::ProductionAdapter do
       { "kind" => "svg", "warnings" => [], "svg_sha256" => svg_digest, 1 => "unexpected" },
       { "kind" => "unreadable", "warnings" => [],
         "exception" => {
-          "class" => "Emfsvg::ParseError", "message" => "invalid input", "cause" => nil, 1 => "unexpected"
+          "class" => "Eikogram::Emfsvg::ParseError", "message" => "invalid input", "cause" => nil, 1 => "unexpected"
         } },
       { "kind" => "unreadable", "warnings" => [],
-        "exception" => { "class" => "Emfsvg::ParseError", "message" => "invalid input",
+        "exception" => { "class" => "Eikogram::Emfsvg::ParseError", "message" => "invalid input",
                          "cause" => { "class" => "Error", "message" => "wrapped", 1 => "unexpected" } } }
     ]
 
@@ -83,7 +83,7 @@ RSpec.describe Emfsvg::ResourceCalibration::ProductionAdapter do
       outcomes.each_with_index do |outcome, index|
         expect do
           build_adapter_for_outcome(directory, outcome)
-        end.to raise_error(Emfsvg::ResourceCalibration::Rejected, errors.fetch(index))
+        end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, errors.fetch(index))
       end
     end
   end

@@ -3,7 +3,7 @@
 require "spec_helper"
 
 RSpec.describe "Production conversion isolation" do
-  include Emfsvg::SpecSupport::RuntimeIsolationFixture
+  include Eikogram::Emfsvg::SpecSupport::RuntimeIsolationFixture
 
   %w[supported unreadable resource_limited].each do |mode|
     context "with #{mode} bytes in a fresh process" do
@@ -17,11 +17,11 @@ RSpec.describe "Production conversion isolation" do
           expect(@observation.fetch("svg")).to include("<svg", "<rect")
           expect(@observation).not_to have_key("error_class")
         elsif mode == "unreadable"
-          expect(@observation.fetch("error_class")).to eq("Emfsvg::ParseError")
+          expect(@observation.fetch("error_class")).to eq("Eikogram::Emfsvg::ParseError")
           expect(@observation.fetch("error_message")).not_to be_empty
           expect(@observation).not_to have_key("svg")
         else
-          expect(@observation.fetch("error_class")).to eq("Emfsvg::ResourceLimitError")
+          expect(@observation.fetch("error_class")).to eq("Eikogram::Emfsvg::ResourceLimitError")
           expect(@observation.fetch("metadata")).to eq(["input_bytes", 23, 24])
           expect(@observation.fetch("cause_class")).to eq("Emf::ResourceLimitError")
           expect(@observation.fetch("cause_metadata")).to eq(["input_bytes", 23, 24])

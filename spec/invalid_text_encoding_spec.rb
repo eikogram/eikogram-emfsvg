@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require "emfsvg/visitors"
+require "eikogram/emfsvg/visitors"
 
 RSpec.describe "Invalid UTF-16 text encoding" do
-  let(:fixture_bytes) { Emfsvg::SpecSupport::FixturePath.read_fixture("image1.emf") }
+  let(:fixture_bytes) { Eikogram::Emfsvg::SpecSupport::FixturePath.read_fixture("image1.emf") }
   let(:header_bytes) { fixture_bytes.byteslice(0, fixture_bytes.unpack1("@4V")) }
   let(:text_bytes) { [0xDF54, 0x0042].pack("v*") }
   let(:text_char_count) { text_bytes.bytesize / 2 }
@@ -26,7 +26,7 @@ RSpec.describe "Invalid UTF-16 text encoding" do
       it "recovers through #{boundary} with verbose=#{verbose} and preserves following text" do
         input = boundary == :from_bytes ? bytes : Emf.parse(bytes)
         rendered = nil
-        expect { rendered = Emfsvg.public_send(boundary, input, verbose: verbose) }
+        expect { rendered = Eikogram::Emfsvg.public_send(boundary, input, verbose: verbose) }
           .not_to output.to_stderr
         expect(rendered).to include("<![CDATA[?#{expected_following_text}]]>")
       end
@@ -55,10 +55,10 @@ RSpec.describe "Invalid UTF-16 text encoding" do
   end
 
   it "renders an odd UTF-16 byte sequence in a supplied wire record as one replacement character" do
-    builder = Emfsvg::SvgBuilder.new
-    visitor = Emfsvg::Visitors::EmrVisitor.new(
-      builder, Emfsvg::DeviceContext.new, Emfsvg::ObjectTable.new,
-      Emfsvg::TransformStack.new, nil, false, Emfsvg::Options.new
+    builder = Eikogram::Emfsvg::SvgBuilder.new
+    visitor = Eikogram::Emfsvg::Visitors::EmrVisitor.new(
+      builder, Eikogram::Emfsvg::DeviceContext.new, Eikogram::Emfsvg::ObjectTable.new,
+      Eikogram::Emfsvg::TransformStack.new, nil, false, Eikogram::Emfsvg::Options.new
     )
     point = Struct.new(:x, :y).new(0, 0)
     wire = Struct.new(:off_string, :n_chars, :f_options, :to_binary_s, :ptl_reference)
@@ -73,7 +73,7 @@ RSpec.describe "Invalid UTF-16 text encoding" do
     let(:text_bytes) { [0x0041, 0xD83D, 0xDE00].pack("v*") }
 
     it "preserves valid text and a non-BMP surrogate pair" do
-      expect(Emfsvg.from_bytes(bytes)).to include("<![CDATA[A😀]]>")
+      expect(Eikogram::Emfsvg.from_bytes(bytes)).to include("<![CDATA[A😀]]>")
     end
   end
 end

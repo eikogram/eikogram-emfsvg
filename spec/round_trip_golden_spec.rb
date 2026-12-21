@@ -6,9 +6,9 @@ require "support/parity_comparison"
 
 # The emfsvg-generated artifacts are the round-trip inputs and byte oracles.
 RSpec.describe "SVG → EMF → SVG round-trip (golden master)" do
-  corpus = Emfsvg::SpecSupport::ParityCorpus.new
+  corpus = Eikogram::Emfsvg::SpecSupport::ParityCorpus.new
   corpus.verify!
-  comparison = Emfsvg::SpecSupport::ParityComparison
+  comparison = Eikogram::Emfsvg::SpecSupport::ParityComparison
 
   corpus.fixtures.each do |entry|
     path = corpus.artifact_path(entry, "round_trip")
@@ -16,7 +16,7 @@ RSpec.describe "SVG → EMF → SVG round-trip (golden master)" do
 
     it "#{name}.svg round-trips byte-equal" do
       expected = File.binread(path)
-      actual = Emfsvg.from_bytes(Emfsvg.from_svg(expected))
+      actual = Eikogram::Emfsvg.from_bytes(Eikogram::Emfsvg.from_svg(expected))
       message = lambda do
         comparison.difference(group: "round_trip", name: name, reference: path,
                               expected: expected, actual: actual)
