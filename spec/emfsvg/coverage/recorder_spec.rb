@@ -77,5 +77,25 @@ RSpec.describe Emfsvg::Coverage::Recorder do
 
       expect(recorder[records::Polygon16].elements).to eq("g" => 1, "path" => 1, "svg:text" => 1)
     end
+
+    it "does not count '<' inside CDATA text as an element" do
+      recorder = described_class.new
+      output = "<text x=\"1\"><![CDATA[a<b x<path ]]>]]></text>\n<!-- <g> --><tspan>c</tspan>"
+      recorder.record(records::ExtTextOutW, handled: true, output: output)
+
+      expect(recorder[records::ExtTextOutW].elements).to eq("text" => 1, "tspan" => 1)
+    end
+  end
+
+  describe "converting text that contains '<'" do
+    it "counts only the <text> element for ExtTextOutW" do
+      svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">' \
+            '<text x="10" y="20">a&lt;b c</text></svg>'
+      recorder = described_class.new
+      Emfsvg.from_bytes(Emfsvg.from_svg(svg), recorder: recorder)
+
+      expect(recorder.to_h["ExtTextOutW"])
+        .to eq(seen: 1, handled: 1, unhandled: 0, elements: { "text" => 1 })
+    end
   end
 end

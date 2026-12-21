@@ -10,9 +10,12 @@ module Emfsvg
     # `from_file`). The visitor calls {#record} once per record; without a
     # recorder it does nothing extra.
     class Recorder
-      # Opening tag names in a chunk of builder output. Closing tags (`</`),
-      # comments and declarations (`<!`, `<?`) do not match.
-      ELEMENT_PATTERN = /<([A-Za-z_][\w:.-]*)/
+      # Opening tag names in a chunk of builder output. Closing tags (`</`)
+      # and declarations (`<?`) do not match. CDATA sections and comments
+      # match as a whole with no capture, so a `<` in text content
+      # (ExtTextOutW writes its string as `<![CDATA[a<b]]>`) is not taken
+      # for a tag.
+      ELEMENT_PATTERN = /<!\[CDATA\[.*?(?:\]\]>|\z)|<!--.*?(?:-->|\z)|<([A-Za-z_][\w:.-]*)/m
 
       # Counts for one wire record class. `elements` maps an SVG element
       # name to how many times records of this class emitted it.
@@ -40,7 +43,7 @@ module Emfsvg
         else
           entry.unhandled += 1
         end
-        output.scan(ELEMENT_PATTERN) { |(name)| entry.elements[name] += 1 }
+        output.scan(ELEMENT_PATTERN) { |(name)| entry.elements[name] += 1 if name }
         self
       end
 
