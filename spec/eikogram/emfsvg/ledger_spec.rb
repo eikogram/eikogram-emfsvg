@@ -7,9 +7,9 @@ RSpec.describe Eikogram::Emfsvg::Ledger do
   let(:ledger) { described_class.emf_to_svg }
   let(:handlers) { Eikogram::Emfsvg::Visitors::EmrVisitor::HANDLERS }
   let(:record_classes) do
-    records = Emf::Emr::Binary::Records
+    records = Eikogram::Emf::Emr::Binary::Records
     records.constants.map { |name| records.const_get(name) }
-           .select { |klass| klass.is_a?(Class) && klass < Emf::Emr::Binary::Record }
+           .select { |klass| klass.is_a?(Class) && klass < Eikogram::Emf::Emr::Binary::Record }
   end
 
   def short_name(klass)
@@ -34,7 +34,7 @@ RSpec.describe Eikogram::Emfsvg::Ledger do
       expect(missing_entries(ledger, handlers.keys)).to eq([])
     end
 
-    it "has an entry for every Emf::Emr::Binary::Records record class" do
+    it "has an entry for every Eikogram::Emf::Emr::Binary::Records record class" do
       expect(record_classes).not_to be_empty
       expect(missing_entries(ledger, record_classes)).to eq([])
     end
@@ -130,7 +130,7 @@ RSpec.describe Eikogram::Emfsvg::Ledger do
   describe "coverage check" do
     it "reports a handler added without a ledger entry" do
       partial = described_class.new("direction: emf_to_svg\nrecords:\n#{entry_yaml('Eof')}")
-      added = [Emf::Emr::Binary::Records::Eof, Emf::Emr::Binary::Records::BitBlt]
+      added = [Eikogram::Emf::Emr::Binary::Records::Eof, Eikogram::Emf::Emr::Binary::Records::BitBlt]
 
       expect(missing_entries(partial, added)).to eq(["BitBlt"])
     end

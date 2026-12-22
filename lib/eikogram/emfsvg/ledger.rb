@@ -8,7 +8,7 @@ module Eikogram
     # record class is represented in SVG (lossless, approximated or dropped).
     #
     # The data lives in lib/eikogram/emfsvg/ledger/emf_to_svg.yml, keyed by
-    # the short name of each Emf::Emr::Binary::Records class.
+    # the short name of each Eikogram::Emf::Emr::Binary::Records class.
     #
     #   Eikogram::Emfsvg::Ledger.emf_to_svg.fetch("BitBlt").status  # => "approximated"
     class Ledger

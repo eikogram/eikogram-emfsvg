@@ -1,6 +1,6 @@
 # Static lossiness ledger: how each EMF record class is represented when
-# Eikogram::Emfsvg renders EMF to SVG. One entry per Emf::Emr::Binary::Records
-# class (keyed by the class's short name).
+# Eikogram::Emfsvg renders EMF to SVG. One entry per
+# Eikogram::Emf::Emr::Binary::Records class (keyed by the class's short name).
 #
 #   status: lossless     - everything the record carries reaches the SVG
 #           approximated - the record is rendered, but some of its meaning
