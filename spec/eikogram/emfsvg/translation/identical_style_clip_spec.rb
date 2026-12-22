@@ -19,15 +19,15 @@ RSpec.describe "Adjacent identical clipped paths" do
     SVG
   end
   let(:bytes) { Eikogram::Emfsvg.from_svg(svg) }
-  let(:parsed) { Emf.parse(bytes) }
+  let(:parsed) { Eikogram::Emf.parse(bytes) }
   let(:wires) { parsed.records.map(&:wire) }
   let(:output) { Eikogram::Emfsvg.from_bytes(bytes) }
 
   it "shares one balanced native DC scope and retains both drawings and the following unclipped rectangle" do
     expect(parsed.errors).to be_empty
-    expect(wires.grep(Emf::Emr::Binary::Records::SaveDc).size).to eq(1)
-    expect(wires.grep(Emf::Emr::Binary::Records::RestoreDc).map { |wire| wire.saved_dc.to_i }).to eq([-1])
-    expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(1)
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SaveDc).size).to eq(1)
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::RestoreDc).map { |wire| wire.saved_dc.to_i }).to eq([-1])
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(1)
     expect(output.scan("<clipPath ").size).to eq(1)
     expect(output.lines.count { |line| line.start_with?("<path ") }).to eq(3)
     rectangle_path = '<path style="fill:#0000ff" d="M 70.0000,70.0000 L 80.0000,70.0000 ' \
@@ -41,7 +41,7 @@ RSpec.describe "Adjacent identical clipped paths" do
     let(:second_path) { path.sub("#ff0000", "#0000ff") }
 
     it "shares the clip scope and retains both colors" do
-      expect(wires.grep(Emf::Emr::Binary::Records::SaveDc).size).to eq(1)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SaveDc).size).to eq(1)
       expect(output).to include('stroke="#FF0000"', 'stroke="#0000FF"')
     end
   end
@@ -50,7 +50,7 @@ RSpec.describe "Adjacent identical clipped paths" do
     let(:second_path) { path.sub("<path ", '<path stroke-width="3" ') }
 
     it "shares the clip scope and retains the changed style" do
-      expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(1)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(1)
       expect(output).to include('stroke-width="3.0000"')
     end
   end
@@ -59,7 +59,7 @@ RSpec.describe "Adjacent identical clipped paths" do
     let(:second_path) { path.sub("#00ff00", "#0000ff") }
 
     it "shares the clip scope and retains the changed style" do
-      expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(1)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(1)
       expect(output).to include('fill="#00FF00"', 'fill="#0000FF"')
     end
   end
@@ -68,7 +68,7 @@ RSpec.describe "Adjacent identical clipped paths" do
     let(:second_path) { path.sub("<path ", '<path stroke-linecap="square" stroke-linejoin="bevel" ') }
 
     it "shares the clip scope and retains the changed pen style" do
-      expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(1)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(1)
       expect(output).to include('stroke-linecap="square"', 'stroke-linejoin="bevel"')
     end
   end
@@ -78,12 +78,12 @@ RSpec.describe "Adjacent identical clipped paths" do
       registry = Eikogram::Emfsvg::Translation::HandlerRegistry.new
       registry.register(Eikogram::Emfsvg::Svg::Elements::Path, Class.new(Eikogram::Emfsvg::Translation::Handlers::PathHandler))
       document = Eikogram::Emfsvg::Svg::Parser.call(svg)
-      Emf.serialize(Eikogram::Emfsvg::Translation::EmfRenderer.call(document, registry: registry))
+      Eikogram::Emf.serialize(Eikogram::Emfsvg::Translation::EmfRenderer.call(document, registry: registry))
     end
 
     it "retains independent scopes because custom handler state is unknown" do
-      expect(wires.grep(Emf::Emr::Binary::Records::SaveDc).size).to eq(2)
-      expect(wires.grep(Emf::Emr::Binary::Records::RestoreDc).size).to eq(2)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SaveDc).size).to eq(2)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::RestoreDc).size).to eq(2)
     end
   end
 
@@ -99,9 +99,9 @@ RSpec.describe "Adjacent identical clipped paths" do
     let(:between) { '<g transform="translate(1,2)"><rect x="1" y="1" width="2" height="2"/></g>' }
 
     it "does not splice the group's restore" do
-      expect(wires.grep(Emf::Emr::Binary::Records::SaveDc).size).to eq(3)
-      expect(wires.grep(Emf::Emr::Binary::Records::RestoreDc).size).to eq(3)
-      expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(2)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SaveDc).size).to eq(3)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::RestoreDc).size).to eq(3)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(2)
     end
   end
 
@@ -109,7 +109,7 @@ RSpec.describe "Adjacent identical clipped paths" do
     let(:between) { '<path d="M 60,60 L 80,80" stroke="#000000" fill="none"/>' }
 
     it "closes the previous scope before drawing without a clip" do
-      expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(2)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(2)
       middle = output.lines.find { |line| line.include?("60.0000,60.0000") }
       expect(middle).not_to include("clip-path")
     end
@@ -119,8 +119,8 @@ RSpec.describe "Adjacent identical clipped paths" do
     let(:body) { path + second_path + path }
 
     it "retains one outer save and one final restore for the whole run" do
-      expect(wires.grep(Emf::Emr::Binary::Records::SaveDc).size).to eq(1)
-      expect(wires.grep(Emf::Emr::Binary::Records::RestoreDc).size).to eq(1)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SaveDc).size).to eq(1)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::RestoreDc).size).to eq(1)
       expect(output.lines.count { |line| line.start_with?("<path ") }).to eq(3)
     end
   end
@@ -129,7 +129,7 @@ RSpec.describe "Adjacent identical clipped paths" do
     let(:between) { '<text x="1" y="60">barrier</text>' }
 
     it "keeps separate shape scopes and the text" do
-      expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(2)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(2)
       expect(output).to include("barrier")
     end
   end
@@ -138,7 +138,7 @@ RSpec.describe "Adjacent identical clipped paths" do
     let(:path) { '<path clip-path="url(#clip)" d="M 10,10 C 11,12 13,14 20,20" stroke="#ff0000" fill="none"/>' }
 
     it "sets each start position inside the shared scope" do
-      expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(1)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(1)
       expect(output).to include("10.0000,10.0000", "30.0000,10.0000", 'style="fill:#0000ff"')
       expect(output.lines.count { |line| line.start_with?("<path ") }).to eq(3)
     end

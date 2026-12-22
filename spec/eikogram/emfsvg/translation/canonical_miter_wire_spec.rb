@@ -8,13 +8,13 @@ RSpec.describe "canonical PolylineTo miter wire payloads" do
   let(:path) { File.readlines("spec/fixtures/emfsvg_golden/#{fixture_name}.svg").fetch(28).strip }
   let(:svg) { %(<svg xmlns="http://www.w3.org/2000/svg" width="14030" height="9920">#{path}</svg>) }
   let(:bytes) { Eikogram::Emfsvg.from_svg(svg) }
-  let(:records) { Emf.parse(bytes).records.map(&:wire) }
-  let(:miter) { records.grep(Emf::Emr::Binary::Records::SetMiterLimit).first }
+  let(:records) { Eikogram::Emf.parse(bytes).records.map(&:wire) }
+  let(:miter) { records.grep(Eikogram::Emf::Emr::Binary::Records::SetMiterLimit).first }
   let(:output) { Eikogram::Emfsvg.from_bytes(bytes) }
 
   shared_examples "an integer miter payload" do
     it "serializes the legacy integer contract and preserves the source path" do
-      expect(records.grep(Emf::Emr::Binary::Records::PolylineTo).size).to eq(1)
+      expect(records.grep(Eikogram::Emf::Emr::Binary::Records::PolylineTo).size).to eq(1)
       expect(miter.to_binary_s.byteslice(8, 4).unpack1("V")).to eq(8)
       expect(output).to include(path)
     end
@@ -45,7 +45,7 @@ RSpec.describe "canonical PolylineTo miter wire payloads" do
     let(:path) { super().sub("  fill=", " fill=") }
 
     it "retains the generic float payload and rendered miter limit" do
-      expect(records.grep(Emf::Emr::Binary::Records::PolylineTo)).to be_empty
+      expect(records.grep(Eikogram::Emf::Emr::Binary::Records::PolylineTo)).to be_empty
       expect(miter.miter_limit).to eq(8.0)
       expect(miter.to_binary_s.byteslice(8, 4)).to eq([8.0].pack("e"))
       expect(output).to include('stroke-miterlimit="8.0000"')
@@ -68,7 +68,7 @@ RSpec.describe "canonical PolylineTo miter wire payloads" do
       let(:path) { super().sub('stroke-miterlimit="8.0000"', %(stroke-miterlimit="#{limit}")) }
 
       it "preserves its float payload without truncation or integer overflow" do
-        expect(records.grep(Emf::Emr::Binary::Records::PolylineTo).size).to eq(1)
+        expect(records.grep(Eikogram::Emf::Emr::Binary::Records::PolylineTo).size).to eq(1)
         expect(miter.to_binary_s.byteslice(8, 4)).to eq([limit.to_f].pack("e"))
         expect(output).to include(%(stroke-miterlimit="#{limit}"))
       end

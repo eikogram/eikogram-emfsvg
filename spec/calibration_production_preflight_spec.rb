@@ -31,7 +31,7 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration::ProductionAdapter do
       [{ "kind" => "resource", "warnings" => [], "exception" => resource_exception.merge("limit" => -1) },
        /resource metadata/],
       [{ "kind" => "resource", "warnings" => [], "exception" => resource_exception.merge(
-        "cause" => { "class" => "Emf::ResourceLimitError", "message" => "cause", "resource" => "input_bytes",
+        "cause" => { "class" => "Eikogram::Emf::ResourceLimitError", "message" => "cause", "resource" => "input_bytes",
                      "limit" => 9, "actual" => 11 }
       ) }, %r{resource metadata/cause}]
     ]
@@ -47,7 +47,7 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration::ProductionAdapter do
 
   it "accepts supported pinned SVG, unreadable, and resource outcome shapes" do
     upstream_exception = resource_exception.merge(
-      "cause" => { "class" => "Emf::ResourceLimitError", "message" => "limit exceeded",
+      "cause" => { "class" => "Eikogram::Emf::ResourceLimitError", "message" => "limit exceeded",
                    "resource" => "input_bytes", "limit" => 10, "actual" => 11 }
     )
     outcomes = [

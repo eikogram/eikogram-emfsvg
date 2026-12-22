@@ -18,15 +18,15 @@ RSpec.describe "Adjacent clipped embedded images" do
       </svg>
     SVG
   end
-  let(:parsed) { Emf.parse(Eikogram::Emfsvg.from_svg(svg)) }
+  let(:parsed) { Eikogram::Emf.parse(Eikogram::Emfsvg.from_svg(svg)) }
   let(:records) { parsed.records.map(&:wire) }
-  let(:images) { records.grep(Emf::Emr::Binary::Records::StretchDIBits) }
+  let(:images) { records.grep(Eikogram::Emf::Emr::Binary::Records::StretchDIBits) }
 
   it "reuses one adjacent clip scope while preserving both image payloads and destinations" do
     expect(parsed.errors).to be_empty
-    expect(records.grep(Emf::Emr::Binary::Records::SaveDc).size).to eq(1)
-    expect(records.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(1)
-    expect(records.grep(Emf::Emr::Binary::Records::RestoreDc).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::SaveDc).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::RestoreDc).size).to eq(1)
     expect(images.map { |image| [image.x_dest.to_i, image.y_dest.to_i, image.cx_dest.to_i, image.cy_dest.to_i] })
       .to eq([[2, 3, 20, 10], [12, 13, 5, 6]])
     expect(images.map { |image| Libpng.decode(image.trailing.to_s.byteslice(40..), pixel_format: "RGBA").pixels.bytes })

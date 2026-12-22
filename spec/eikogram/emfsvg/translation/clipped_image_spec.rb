@@ -19,17 +19,17 @@ RSpec.describe "Clipped embedded images" do
     SVG
   end
   let(:bytes) { Eikogram::Emfsvg.from_svg(svg) }
-  let(:parsed) { Emf.parse(bytes) }
+  let(:parsed) { Eikogram::Emf.parse(bytes) }
   let(:records) { parsed.records.map(&:wire) }
   let(:output) { Eikogram::Emfsvg.from_bytes(bytes) }
 
   it "scopes the image clip without clipping the following shape" do
     expect(parsed.errors).to be_empty
-    clip_record = records.grep(Emf::Emr::Binary::Records::IntersectClipRect).last
+    clip_record = records.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).last
     expect(clip_record).not_to be_nil
     expect(clip_record.rcl_clip.snapshot.values).to eq([4, 5, 10, 12])
-    image_index = records.index { |record| record.is_a?(Emf::Emr::Binary::Records::StretchDIBits) }
-    restore_index = records.index { |record| record.is_a?(Emf::Emr::Binary::Records::RestoreDc) }
+    image_index = records.index { |record| record.is_a?(Eikogram::Emf::Emr::Binary::Records::StretchDIBits) }
+    restore_index = records.index { |record| record.is_a?(Eikogram::Emf::Emr::Binary::Records::RestoreDc) }
     expect(records.index(clip_record)).to be < image_index
     expect(restore_index).to be > image_index
     expect(output.lines.grep(/<image /).first).to include('clip-path="url(#clip-')
@@ -37,7 +37,7 @@ RSpec.describe "Clipped embedded images" do
   end
 
   it "preserves embedded pixels and destination geometry" do
-    image = records.grep(Emf::Emr::Binary::Records::StretchDIBits).first
+    image = records.grep(Eikogram::Emf::Emr::Binary::Records::StretchDIBits).first
     expect([image.x_dest.to_i, image.y_dest.to_i, image.cx_dest.to_i, image.cy_dest.to_i]).to eq([2, 3, 20, 10])
     expect(image.trailing.to_s.byteslice(40, png.bytesize)).to eq(png)
     rendered = Base64.strict_decode64(output[%r{data:image/png;base64,([^"]+)}, 1])
@@ -60,8 +60,8 @@ RSpec.describe "Clipped embedded images" do
     let(:clip) { "" }
 
     it "does not introduce a clipping scope" do
-      expect(records.grep(Emf::Emr::Binary::Records::IntersectClipRect)).to be_empty
-      expect(records.grep(Emf::Emr::Binary::Records::SaveDc)).to be_empty
+      expect(records.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect)).to be_empty
+      expect(records.grep(Eikogram::Emf::Emr::Binary::Records::SaveDc)).to be_empty
       expect(output.lines.grep(/<image /).first).not_to include("clip-path")
     end
   end

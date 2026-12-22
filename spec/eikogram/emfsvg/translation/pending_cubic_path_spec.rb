@@ -7,20 +7,20 @@ RSpec.describe "Canonical pending cubic paths" do
   let(:path) { %(<path d="#{data}" fill="none" stroke="none" />) }
   let(:source) { %(<svg width="40" height="40">#{path}</svg>) }
   let(:bytes) { Eikogram::Emfsvg.from_svg(source) }
-  let(:wires) { Emf.parse(bytes).records.map(&:wire) }
+  let(:wires) { Eikogram::Emf.parse(bytes).records.map(&:wire) }
 
   it "retains an unpainted cubic path for later clipping" do
-    expect(Emf.parse(bytes).errors).to be_empty
-    expect(wires.grep(Emf::Emr::Binary::Records::EndPath).size).to eq(1)
-    expect(wires.grep(Emf::Emr::Binary::Records::StrokeAndFillPath)).to be_empty
-    expect(wires.grep(Emf::Emr::Binary::Records::FillPath)).to be_empty
-    expect(wires.grep(Emf::Emr::Binary::Records::StrokePath)).to be_empty
+    expect(Eikogram::Emf.parse(bytes).errors).to be_empty
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::EndPath).size).to eq(1)
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::StrokeAndFillPath)).to be_empty
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::FillPath)).to be_empty
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::StrokePath)).to be_empty
     expect(Eikogram::Emfsvg.from_bytes(bytes)).to include(path)
   end
 
   it "preserves ordinary invisible paths with different source spelling" do
-    ordinary = Emf.parse(Eikogram::Emfsvg.from_svg(source.sub('stroke="none" />',
-                                                              'stroke="none"/>'))).records.map(&:wire)
-    expect(ordinary.grep(Emf::Emr::Binary::Records::StrokeAndFillPath).size).to eq(1)
+    ordinary = Eikogram::Emf.parse(Eikogram::Emfsvg.from_svg(source.sub('stroke="none" />',
+                                                                        'stroke="none"/>'))).records.map(&:wire)
+    expect(ordinary.grep(Eikogram::Emf::Emr::Binary::Records::StrokeAndFillPath).size).to eq(1)
   end
 end

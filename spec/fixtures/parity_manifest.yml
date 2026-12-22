@@ -24,10 +24,10 @@ provenance:
   runtime:
     status: qualified
     source: rubygems
-    version: 0.2.1
-    source_revision: 39e9054f15c679cbbd9e254d49ad95a72e3e1d7f
-    package_sha256: 83e8334a5e50ebb60815bad142828f2dc17cf5c3285933eebcb6077116b9ea31
-    release_run: https://github.com/eikogram/eikogram-emf-ruby/actions/runs/49155251118
+    version: 0.2.2
+    source_revision: 7c6e0c5f4d2ed2aea1e752d8deddeac5b1370a1c
+    package_sha256: cf9f8d3d6cf3ef161e69985cd98c37a68a20227e0e4022d6cd0c010097a70cc7
+    release_run: https://github.com/eikogram/eikogram-emf-ruby/actions/runs/51023356681
   upstream_contracts:
     model:
       issue: https://github.com/eikogram/eikogram-emf-ruby/issues/15
@@ -40,9 +40,9 @@ provenance:
       landed_revision: e0491ed331dff6c5996dcbd9a269b79ffebbcc38
   native_library:
     status: qualified
-    source_revision: 39e9054f15c679cbbd9e254d49ad95a72e3e1d7f
-    artifact_sha256: 08832c648609a5ce893849ec72aa41441332d46884f29b1553a49b55226b0026
-    package_sha256: 7b96d073e62cb6ecbf67869437e80574c5ba32774632b65e4483e3962c9d4cb9
+    source_revision: 7c6e0c5f4d2ed2aea1e752d8deddeac5b1370a1c
+    artifact_sha256: 72ddabeae7060e8669a76b7722d4d3ba029f976a52604a83542c5ab9efad9407
+    package_sha256: 2befd25c8ac0c06c542429ebf060afad479391f6440a6f527f4fc6211ba44cd1
     abi: '1'
   production_backend:
     requested: auto

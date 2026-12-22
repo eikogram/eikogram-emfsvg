@@ -14,15 +14,15 @@ RSpec.describe "Public model projection" do
     result[48, 8] = [result.bytesize, 4].pack("V2")
     result
   end
-  let(:metafile) { Emf.parse(bytes) }
+  let(:metafile) { Eikogram::Emf.parse(bytes) }
 
   it "projects ordered typed payloads and preserves unknown Raw bytes" do
-    expect(metafile).to be_a(Emf::Model::Metafile)
+    expect(metafile).to be_a(Eikogram::Emf::Model::Metafile)
     records = metafile.to_a
     expect(records.map { |record| record.wire.class }).to eq([
-                                                               Emf::Emr::Binary::Records::Rectangle,
-                                                               Emf::Emr::Binary::Records::Raw,
-                                                               Emf::Emr::Binary::Records::Eof
+                                                               Eikogram::Emf::Emr::Binary::Records::Rectangle,
+                                                               Eikogram::Emf::Emr::Binary::Records::Raw,
+                                                               Eikogram::Emf::Emr::Binary::Records::Eof
                                                              ])
     expect(records.first.wire.rcl_box.snapshot).to eq(left: 10, top: 20, right: 30, bottom: 40)
     expect(records[1].wire.to_binary_s).to eq(raw_bytes)
@@ -44,7 +44,7 @@ RSpec.describe "Public model projection" do
   end
 
   it "preserves the existing fixture's exact rendering" do
-    model = Emf.parse(fixture_bytes)
+    model = Eikogram::Emf.parse(fixture_bytes)
     expected = Eikogram::Emfsvg::Renderer.call(model, Eikogram::Emfsvg::Options.new)
     expect(Eikogram::Emfsvg.from_bytes(fixture_bytes)).to eq(expected)
     expect(Eikogram::Emfsvg.from_file(Eikogram::Emfsvg::SpecSupport::FixturePath.fixture("image1.emf"))).to eq(expected)
@@ -56,7 +56,7 @@ RSpec.describe "Public model projection" do
 
     it "renders the valid records without treating legacy error text as a skipped-record diagnostic" do
       expect(metafile.errors).not_to be_empty
-      expect(metafile.to_a[1].wire).to be_a(Emf::Emr::Binary::Records::Raw)
+      expect(metafile.to_a[1].wire).to be_a(Eikogram::Emf::Emr::Binary::Records::Raw)
       expect(metafile.to_a[1].wire.to_binary_s).to eq(raw_bytes)
       expect { Eikogram::Emfsvg.to_svg(metafile) }.not_to output.to_stderr
       expect(Eikogram::Emfsvg.from_bytes(bytes)).to eq(Eikogram::Emfsvg.to_svg(metafile))
@@ -65,7 +65,7 @@ RSpec.describe "Public model projection" do
 
   it "translates unreadable bytes and preserves the upstream error as cause" do
     expect { Eikogram::Emfsvg.from_bytes("invalid EMF") }.to raise_error(Eikogram::Emfsvg::ParseError) { |error|
-      expect(error.cause).to be_a(Emf::FormatError)
+      expect(error.cause).to be_a(Eikogram::Emf::FormatError)
       expect(error.message).to eq(error.cause.message)
     }
   end
@@ -74,7 +74,7 @@ RSpec.describe "Public model projection" do
     Tempfile.create(["model-projection", ".emf"]) do |file|
       File.binwrite(file.path, fixture_bytes.byteslice(0, 44))
       expect { Eikogram::Emfsvg.from_file(file.path) }.to raise_error(Eikogram::Emfsvg::ParseError) { |error|
-        expect(error.cause).to be_a(Emf::FormatError)
+        expect(error.cause).to be_a(Eikogram::Emf::FormatError)
         expect(error.message).to include("truncated EMF header")
       }
     end

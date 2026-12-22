@@ -8,10 +8,10 @@ module Eikogram
           control = '<path d="M 1,2 L 3,4" fill="none" stroke="#0000FF" stroke-width="1px" stroke-linecap="round"/>'
           svg = %(<svg xmlns="http://www.w3.org/2000/svg" width="14030" height="9920">#{path}#{control if fixed}</svg>)
           bytes = Eikogram::Emfsvg.from_svg(svg)
-          parsed = Emf.parse(bytes)
+          parsed = Eikogram::Emf.parse(bytes)
           expect(parsed.errors).to be_empty
           records = parsed.records.map(&:wire)
-          [records.grep(Emf::Emr::Binary::Records::CreatePen), Eikogram::Emfsvg.from_bytes(bytes), records]
+          [records.grep(Eikogram::Emf::Emr::Binary::Records::CreatePen), Eikogram::Emfsvg.from_bytes(bytes), records]
         end
       end
     end

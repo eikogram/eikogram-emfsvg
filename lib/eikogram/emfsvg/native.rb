@@ -27,7 +27,7 @@ module Eikogram
     # Binding decision (vectory-rs/crates/eikogram-ffi/README.md): Fiddle +
     # cdylib with caller-allocated output buffers — zero runtime gem
     # dependencies, the svgpng-precedent convention, one binding style with
-    # the parse lane (Emf::Native) and the vectory engine (Vectory::Native).
+    # the parse lane (Eikogram::Emf::Native) and the vectory engine (Vectory::Native).
     module Native
       LIBRARY_ENV = "EMFSVG_NATIVE_LIB"
       REPO_ROOT = File.expand_path("../../..", __dir__)

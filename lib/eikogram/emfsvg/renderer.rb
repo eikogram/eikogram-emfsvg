@@ -5,7 +5,7 @@ module Eikogram
     autoload :Visitors, "eikogram/emfsvg/visitors"
     autoload :FormatHelpers, "eikogram/emfsvg/format_helpers"
 
-    # Top-level renderer: walks an Emf::Model::Metafile and emits an SVG
+    # Top-level renderer: walks an Eikogram::Emf::Model::Metafile and emits an SVG
     # string via SvgBuilder.
     #
     # Follows the SVG structure of libemf2svg, adding a root viewBox:
@@ -266,7 +266,7 @@ module Eikogram
       end
 
       def path_transform_for(wire, mode)
-        matrix = Emf::Model::Geometry::Matrix.from_wire(wire.xform)
+        matrix = Eikogram::Emf::Model::Geometry::Matrix.from_wire(wire.xform)
         PathTransform.new(matrix: matrix, mode: mode)
       end
 

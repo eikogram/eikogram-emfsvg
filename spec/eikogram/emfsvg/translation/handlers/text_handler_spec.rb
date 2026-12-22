@@ -13,10 +13,10 @@ RSpec.describe Eikogram::Emfsvg::Translation::Handlers::TextHandler do
     described_class.call(element, context)
 
     wire_classes = context.records.map { |r| r.wire.class }
-    expect(wire_classes).to include(Emf::Emr::Binary::Records::CreateFontIndirectW)
-    expect(wire_classes).to include(Emf::Emr::Binary::Records::SetTextColor)
-    expect(wire_classes).to include(Emf::Emr::Binary::Records::ExtTextOutW)
-    expect(wire_classes).to include(Emf::Emr::Binary::Records::DeleteObject)
+    expect(wire_classes).to include(Eikogram::Emf::Emr::Binary::Records::CreateFontIndirectW)
+    expect(wire_classes).to include(Eikogram::Emf::Emr::Binary::Records::SetTextColor)
+    expect(wire_classes).to include(Eikogram::Emf::Emr::Binary::Records::ExtTextOutW)
+    expect(wire_classes).to include(Eikogram::Emf::Emr::Binary::Records::DeleteObject)
   end
 
   it "encodes text content as UTF-16LE in the trailing bytes" do
@@ -24,7 +24,7 @@ RSpec.describe Eikogram::Emfsvg::Translation::Handlers::TextHandler do
       Leptris::XML.parse('<text x="0" y="0" font-family="Arial" font-size="12" fill="#000000">Hi</text>').root
     )
     described_class.call(element, context)
-    extext = context.records.find { |r| r.wire.is_a?(Emf::Emr::Binary::Records::ExtTextOutW) }
+    extext = context.records.find { |r| r.wire.is_a?(Eikogram::Emf::Emr::Binary::Records::ExtTextOutW) }
     expect(extext.wire.n_chars).to eq(2)
     # Trailing starts with UTF-16LE "Hi" = 0x48 0x00 0x69 0x00
     expect(extext.wire.trailing.bytes[0, 4]).to eq([0x48, 0x00, 0x69, 0x00])
@@ -48,10 +48,10 @@ RSpec.describe "SVG text record alignment" do
         </svg>
       SVG
       bytes = Eikogram::Emfsvg.from_svg(svg)
-      parsed = Emf.parse(bytes)
+      parsed = Eikogram::Emf.parse(bytes)
 
       expect(parsed.errors).to be_empty
-      record = parsed.records.map(&:wire).find { |wire| wire.is_a?(Emf::Emr::Binary::Records::ExtTextOutW) }
+      record = parsed.records.map(&:wire).find { |wire| wire.is_a?(Eikogram::Emf::Emr::Binary::Records::ExtTextOutW) }
       expect(record).not_to be_nil
       expect(record.n_chars).to eq(text.length)
       expect(record.off_dx % 4).to eq(0)
@@ -74,9 +74,9 @@ RSpec.describe "SVG text font weight preservation" do
         </svg>
       SVG
       bytes = Eikogram::Emfsvg.from_svg(svg)
-      parsed = Emf.parse(bytes)
+      parsed = Eikogram::Emf.parse(bytes)
       expect(parsed.errors).to be_empty
-      font = parsed.records.map(&:wire).find { |wire| wire.is_a?(Emf::Emr::Binary::Records::CreateFontIndirectW) }
+      font = parsed.records.map(&:wire).find { |wire| wire.is_a?(Eikogram::Emf::Emr::Binary::Records::CreateFontIndirectW) }
       expect(font.body.to_binary_s.unpack1("l<", offset: 16)).to eq(expected_weight)
 
       output = Eikogram::Emfsvg.from_bytes(bytes)

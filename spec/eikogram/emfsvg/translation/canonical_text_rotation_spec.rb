@@ -20,7 +20,7 @@ RSpec.describe "canonical text rotation provenance" do
           </svg>
         SVG
       end
-      let(:parsed) { Emf.parse(bytes) }
+      let(:parsed) { Eikogram::Emf.parse(bytes) }
       let(:texts) { Leptris::XML.parse(Eikogram::Emfsvg.from_bytes(bytes)).xpath("//*[local-name()='text']") }
 
       it "preserves the public roundtrip and ordinary following text" do
@@ -28,7 +28,7 @@ RSpec.describe "canonical text rotation provenance" do
         expect(texts.map { |text| [text["x"], text["y"], text["font-size"], text["transform"], text.text] })
           .to eq([[x, y, size, transform, "rotated"], ["20.0000", "30.0000", "10.0000", nil, "control"]])
         expect(texts.first.parent).to eq(texts.last.parent)
-        aligns = parsed.records.map(&:wire).grep(Emf::Emr::Binary::Records::SetTextAlign)
+        aligns = parsed.records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::SetTextAlign)
         expect(aligns.map(&:text_align_mode)).to eq([alignment, 24])
       end
     end
@@ -38,11 +38,11 @@ RSpec.describe "canonical text rotation provenance" do
     top = '<text x="20" y="30" font-size="10" transform="rotate(-90, 20.0000, 30.0000) translate(0, 9.0000)">top</text>'
     baseline = top.sub("30.0000)", "39.0000)").sub(">top<", ">baseline<")
     bytes = Eikogram::Emfsvg.from_svg(%(<svg width="100" height="100">#{top * 2}#{baseline * 2}</svg>))
-    parsed = Emf.parse(bytes)
+    parsed = Eikogram::Emf.parse(bytes)
     expect(parsed.errors).to be_empty
     wires = parsed.records.map(&:wire)
-    expect(wires.grep(Emf::Emr::Binary::Records::CreateFontIndirectW).size).to eq(2)
-    expect(wires.grep(Emf::Emr::Binary::Records::SetTextAlign).map(&:text_align_mode)).to eq([0, 24])
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::CreateFontIndirectW).size).to eq(2)
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SetTextAlign).map(&:text_align_mode)).to eq([0, 24])
     texts = Leptris::XML.parse(Eikogram::Emfsvg.from_bytes(bytes)).xpath("//*[local-name()='text']")
     expect(texts.map { |text| [text["y"], text["transform"], text.text] }).to eq(
       ([["30.0000", "rotate(-90, 20.0000, 30.0000) translate(0, 9.0000)", "top"]] * 2) +
@@ -57,12 +57,13 @@ RSpec.describe "canonical text rotation provenance" do
               transform="rotate(270, 17.9564, 304.7829) translate(0, 10.7919)">positive</text>
       </svg>
     SVG
-    expect(Emf.parse(bytes).errors).to be_empty
+    expect(Eikogram::Emf.parse(bytes).errors).to be_empty
     text = Leptris::XML.parse(Eikogram::Emfsvg.from_bytes(bytes)).at_xpath("//*[local-name()='text']")
     expect([text["x"], text["y"], text["font-size"], text["transform"], text.text])
       .to eq(["17.9564", "293.9910", "11.9910",
               "rotate(270, 17.9564, 304.7829) translate(0, 10.7919)", "positive"])
-    expect(Emf.parse(bytes).records.map(&:wire).grep(Emf::Emr::Binary::Records::SetWorldTransform)).to be_empty
+    records = Eikogram::Emf.parse(bytes).records.map(&:wire)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::SetWorldTransform)).to be_empty
   end
 
   [[-2700, 270], [4500, -90], [-4500, 90]].product([1, -1]).each do |(escapement, positive_y_angle), viewport_sign|
@@ -80,7 +81,7 @@ RSpec.describe "canonical text rotation provenance" do
         end
         cursor += size
       end
-      expect(Emf.parse(bytes).errors).to be_empty
+      expect(Eikogram::Emf.parse(bytes).errors).to be_empty
       text = Leptris::XML.parse(Eikogram::Emfsvg.from_bytes(bytes)).at_xpath("//*[local-name()='text']")
       angle = viewport_sign * positive_y_angle
       pivot = viewport_sign.positive? ? "39.5678" : "-21.5678"
@@ -100,14 +101,14 @@ RSpec.describe "canonical text rotation provenance" do
           <text x="32.5641" y="119.8821" font-size="29.9705" transform="#{transform}">affine</text>
         </svg>
       SVG
-      parsed = Emf.parse(bytes)
+      parsed = Eikogram::Emf.parse(bytes)
       expect(parsed.errors).to be_empty
       text = Leptris::XML.parse(Eikogram::Emfsvg.from_bytes(bytes)).at_xpath("//*[local-name()='text']")
       expect(text["transform"]).to be_nil
       expect(text.parent["transform"]).to eq("matrix(#{matrix})")
       expect([text["x"], text["y"], text["font-size"], text.text])
         .to eq(["32.5641", "119.8821", "29.9705", "affine"])
-      expect(parsed.records.map(&:wire).grep(Emf::Emr::Binary::Records::SetWorldTransform).size).to eq(1)
+      expect(parsed.records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::SetWorldTransform).size).to eq(1)
     end
   end
 end

@@ -18,9 +18,9 @@ RSpec.describe "Unused canonical pattern definitions" do
   let(:body) { draw + definition + draw }
   let(:svg) { %(<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="40">#{body}</svg>) }
   let(:bytes) { Eikogram::Emfsvg.from_svg(svg) }
-  let(:wires) { Emf.parse(bytes).records.map(&:wire) }
+  let(:wires) { Eikogram::Emf.parse(bytes).records.map(&:wire) }
   let(:output) { Eikogram::Emfsvg.from_bytes(bytes) }
-  let(:brushes) { wires.grep(Emf::Emr::Binary::Records::CreateDibPatternBrushPt) }
+  let(:brushes) { wires.grep(Eikogram::Emf::Emr::Binary::Records::CreateDibPatternBrushPt) }
 
   it "restores the exact PNG and pattern block in drawing order" do
     expect(output).to include("#{definition}\n")
@@ -32,7 +32,7 @@ RSpec.describe "Unused canonical pattern definitions" do
   it "leaves the created brush unselected and following draws unchanged" do
     expect(brushes.size).to eq(1)
     handle = brushes.first.ih_brush.to_i
-    selections = wires.grep(Emf::Emr::Binary::Records::SelectObject).map { |wire| wire.ih_object.to_i }
+    selections = wires.grep(Eikogram::Emf::Emr::Binary::Records::SelectObject).map { |wire| wire.ih_object.to_i }
     expect(selections).not_to include(handle)
     expect(output.scan(rendered_draw).size).to eq(2)
   end
@@ -56,7 +56,7 @@ RSpec.describe "Unused canonical pattern definitions" do
       it "reuses the bitmap brush around a solid draw" do
         expect(brushes.size).to eq(1)
         handle = brushes.first.ih_brush.to_i
-        selections = wires.grep(Emf::Emr::Binary::Records::SelectObject).map { |wire| wire.ih_object.to_i }
+        selections = wires.grep(Eikogram::Emf::Emr::Binary::Records::SelectObject).map { |wire| wire.ih_object.to_i }
         expect(selections.count(handle)).to eq(2)
         expect(output).to include(definition, 'fill="#img-1-ref"', 'style="fill:#ff0000"')
         expect(output.lines.grep(/<(?:rect|path) /).size).to eq(2)

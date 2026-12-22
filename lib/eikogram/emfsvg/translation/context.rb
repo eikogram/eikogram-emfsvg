@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "emf"
+require "eikogram-emf"
 
 module Eikogram
   module Emfsvg
@@ -50,7 +50,7 @@ module Eikogram
 
         CLIP_MUTATIONS = %i[INTERSECTCLIPRECT EXCLUDECLIPRECT EXTSELECTCLIPRGN
                             OFFSETCLIPRGN SELECTCLIPPATH SETMETARGN].map do |name|
-          Emf::Emr::Binary::TypeCodes.const_get(name)
+          Eikogram::Emf::Emr::Binary::TypeCodes.const_get(name)
         end.freeze
 
         def emit(wire_class, attrs)
@@ -62,8 +62,8 @@ module Eikogram
             @drawing_hint = nil
             record = @emitter.build(wire_class, attrs)
             data = DrawingHint.encode(record, kind, values)
-            @emitter.emit(Emf::Emr::Binary::Records::Comment,
-                          i_type: Emf::Emr::Binary::TypeCodes::COMMENT,
+            @emitter.emit(Eikogram::Emf::Emr::Binary::Records::Comment,
+                          i_type: Eikogram::Emf::Emr::Binary::TypeCodes::COMMENT,
                           cb_data: data.bytesize, data: data.ljust((data.bytesize + 3) & ~3, "\x00"))
           end
           @emitter.emit(wire_class, attrs)
@@ -81,11 +81,11 @@ module Eikogram
 
           # These paired operations leave the known-empty clip unchanged and
           # introduce no SaveDC snapshot into either native or reference stacks.
-          @emitter.emit(Emf::Emr::Binary::Records::IntersectClipRect,
-                        i_type: Emf::Emr::Binary::TypeCodes::INTERSECTCLIPRECT,
+          @emitter.emit(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect,
+                        i_type: Eikogram::Emf::Emr::Binary::TypeCodes::INTERSECTCLIPRECT,
                         rcl_clip: rect_attrs(*bounds))
-          @emitter.emit(Emf::Emr::Binary::Records::ExtSelectClipRgn,
-                        i_type: Emf::Emr::Binary::TypeCodes::EXTSELECTCLIPRGN,
+          @emitter.emit(Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn,
+                        i_type: Eikogram::Emf::Emr::Binary::TypeCodes::EXTSELECTCLIPRGN,
                         cb_rgn_data: 0, dw_mode: 5)
         end
 
@@ -93,10 +93,10 @@ module Eikogram
           return unless @unused_clip_safe && @handler_registry.equal?(EmfRenderer::DEFAULT_REGISTRY)
           return unless @clip_path_registry&.unused_selected_clip?(clip)
 
-          @emitter.emit(Emf::Emr::Binary::Records::SelectClipPath,
-                        i_type: Emf::Emr::Binary::TypeCodes::SELECTCLIPPATH, region_mode: 5)
-          @emitter.emit(Emf::Emr::Binary::Records::ExtSelectClipRgn,
-                        i_type: Emf::Emr::Binary::TypeCodes::EXTSELECTCLIPRGN,
+          @emitter.emit(Eikogram::Emf::Emr::Binary::Records::SelectClipPath,
+                        i_type: Eikogram::Emf::Emr::Binary::TypeCodes::SELECTCLIPPATH, region_mode: 5)
+          @emitter.emit(Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn,
+                        i_type: Eikogram::Emf::Emr::Binary::TypeCodes::EXTSELECTCLIPRGN,
                         cb_rgn_data: 0, dw_mode: 5)
           true
         end
@@ -114,8 +114,8 @@ module Eikogram
             return
           end
 
-          @emitter.emit(Emf::Emr::Binary::Records::SelectClipPath,
-                        i_type: Emf::Emr::Binary::TypeCodes::SELECTCLIPPATH, region_mode: 5)
+          @emitter.emit(Eikogram::Emf::Emr::Binary::Records::SelectClipPath,
+                        i_type: Eikogram::Emf::Emr::Binary::TypeCodes::SELECTCLIPPATH, region_mode: 5)
           @active_selected_clip = clip
           true
         end
@@ -141,8 +141,8 @@ module Eikogram
           return unless clip && @unused_clip_safe
 
           @carried_clip = clip
-          @emitter.emit(Emf::Emr::Binary::Records::IntersectClipRect,
-                        i_type: Emf::Emr::Binary::TypeCodes::INTERSECTCLIPRECT,
+          @emitter.emit(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect,
+                        i_type: Eikogram::Emf::Emr::Binary::TypeCodes::INTERSECTCLIPRECT,
                         rcl_clip: rect_attrs(*clip.unused_rectangle_bounds))
         end
 
@@ -150,8 +150,8 @@ module Eikogram
           clip = @clip_path_registry&.imported_clip(group)
           return unless carried_clip?(clip)
 
-          @emitter.emit(Emf::Emr::Binary::Records::ExtSelectClipRgn,
-                        i_type: Emf::Emr::Binary::TypeCodes::EXTSELECTCLIPRGN,
+          @emitter.emit(Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn,
+                        i_type: Eikogram::Emf::Emr::Binary::TypeCodes::EXTSELECTCLIPRGN,
                         cb_rgn_data: 0, dw_mode: 5)
           @carried_clip = nil
         end
@@ -217,10 +217,10 @@ module Eikogram
             @clip_scope_tail = nil
             (@interval_stack ||= []) << [@interval_clip, @unused_clip_safe]
             @interval_clip = clip
-            emit(Emf::Emr::Binary::Records::SaveDc, i_type: Emf::Emr::Binary::TypeCodes::SAVEDC)
+            emit(Eikogram::Emf::Emr::Binary::Records::SaveDc, i_type: Eikogram::Emf::Emr::Binary::TypeCodes::SAVEDC)
             if clip.unused_rectangle_bounds
-              emit(Emf::Emr::Binary::Records::IntersectClipRect,
-                   i_type: Emf::Emr::Binary::TypeCodes::INTERSECTCLIPRECT,
+              emit(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect,
+                   i_type: Eikogram::Emf::Emr::Binary::TypeCodes::INTERSECTCLIPRECT,
                    rcl_clip: rect_attrs(*clip.unused_rectangle_bounds))
             end
           end
@@ -232,8 +232,8 @@ module Eikogram
         end
 
         def finish_clip_interval
-          emit(Emf::Emr::Binary::Records::RestoreDc,
-               i_type: Emf::Emr::Binary::TypeCodes::RESTOREDC, saved_dc: -1)
+          emit(Eikogram::Emf::Emr::Binary::Records::RestoreDc,
+               i_type: Eikogram::Emf::Emr::Binary::TypeCodes::RESTOREDC, saved_dc: -1)
           # Native RestoreDC pops the interval; the reference renderer retains
           # snapshots. Explicitly resetting its clip agrees with native empty state.
           @active_selected_clip = nil if @active_selected_clip.equal?(@interval_clip)
@@ -255,8 +255,8 @@ module Eikogram
         end
 
         def reset_empty_clip
-          emit(Emf::Emr::Binary::Records::ExtSelectClipRgn,
-               i_type: Emf::Emr::Binary::TypeCodes::EXTSELECTCLIPRGN, cb_rgn_data: 0, dw_mode: 5)
+          emit(Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn,
+               i_type: Eikogram::Emf::Emr::Binary::TypeCodes::EXTSELECTCLIPRGN, cb_rgn_data: 0, dw_mode: 5)
         end
 
         # Dispatch an element through the registry. Container handlers
@@ -270,15 +270,15 @@ module Eikogram
         # coords through these so the scaler affects everything) ----
 
         def point_l(x, y)
-          Emf::Binary::Types::PointL.new(**point_attrs(x, y))
+          Eikogram::Emf::Binary::Types::PointL.new(**point_attrs(x, y))
         end
 
         def rect_l(left, top, right, bottom)
-          Emf::Binary::Types::RectL.new(**rect_attrs(left, top, right, bottom))
+          Eikogram::Emf::Binary::Types::RectL.new(**rect_attrs(left, top, right, bottom))
         end
 
         def size_l(cx, cy)
-          Emf::Binary::Types::SizeL.new(**size_attrs(cx, cy))
+          Eikogram::Emf::Binary::Types::SizeL.new(**size_attrs(cx, cy))
         end
 
         # Viewport origins use device units, while the line's coordinates retain
@@ -288,7 +288,7 @@ module Eikogram
           return yield unless origin
 
           previous = @local_origin
-          emit(Emf::Emr::Binary::Records::SaveDc, i_type: Emf::Emr::Binary::TypeCodes::SAVEDC)
+          emit(Eikogram::Emf::Emr::Binary::Records::SaveDc, i_type: Eikogram::Emf::Emr::Binary::TypeCodes::SAVEDC)
           emit_viewport_origin(origin)
           @local_origin = origin
           begin
@@ -296,14 +296,14 @@ module Eikogram
           ensure
             @local_origin = previous
             emit_viewport_origin(previous)
-            emit(Emf::Emr::Binary::Records::RestoreDc,
-                 i_type: Emf::Emr::Binary::TypeCodes::RESTOREDC, saved_dc: -1)
+            emit(Eikogram::Emf::Emr::Binary::Records::RestoreDc,
+                 i_type: Eikogram::Emf::Emr::Binary::TypeCodes::RESTOREDC, saved_dc: -1)
           end
         end
 
         def emit_viewport_origin(origin)
-          emit(Emf::Emr::Binary::Records::SetViewportOrgEx,
-               i_type: Emf::Emr::Binary::TypeCodes::SETVIEWPORTORGEX,
+          emit(Eikogram::Emf::Emr::Binary::Records::SetViewportOrgEx,
+               i_type: Eikogram::Emf::Emr::Binary::TypeCodes::SETVIEWPORTORGEX,
                origin: { x: origin[0], y: origin[1] })
         end
         private :emit_viewport_origin
@@ -335,7 +335,7 @@ module Eikogram
           factor = @scaler.factor
           return matrix.to_wire if factor == 1
 
-          scaled = Emf::Model::Geometry::Matrix.new(
+          scaled = Eikogram::Emf::Model::Geometry::Matrix.new(
             m11: matrix.m11, m12: matrix.m12,
             m21: matrix.m21, m22: matrix.m22,
             dx: matrix.dx * factor,

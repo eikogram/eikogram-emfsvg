@@ -69,7 +69,7 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration::Qualification do
     File.write(@package_path, "tampered")
     expect { qualify }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /package SHA/)
     qualification_fixture(@directory)
-    File.write(File.join(@runtime_root, "lib/emf.rb"), "tampered installed runtime")
+    File.write(File.join(@runtime_root, "lib/eikogram-emf.rb"), "tampered installed runtime")
     expect { qualify }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /installed release file/)
   end
 

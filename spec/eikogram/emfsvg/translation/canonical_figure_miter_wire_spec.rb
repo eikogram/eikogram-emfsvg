@@ -11,15 +11,15 @@ RSpec.describe "canonical stroked cubic figure miter payloads" do
   let(:path) { paths.fetch(0) }
   let(:svg) { %(<svg xmlns="http://www.w3.org/2000/svg" width="14030" height="9920">#{path}</svg>) }
   let(:bytes) { Eikogram::Emfsvg.from_svg(svg) }
-  let(:records) { Emf.parse(bytes).records.map(&:wire) }
-  let(:miter) { records.grep(Emf::Emr::Binary::Records::SetMiterLimit).first }
+  let(:records) { Eikogram::Emf.parse(bytes).records.map(&:wire) }
+  let(:miter) { records.grep(Eikogram::Emf::Emr::Binary::Records::SetMiterLimit).first }
 
   [0, 1, 2].each do |index|
     context "with original cubic figure #{index + 1}" do
       let(:path) { paths.fetch(index) }
 
       it "preserves the original path and the legacy integer wire contract" do
-        expect(records.grep(Emf::Emr::Binary::Records::StrokePath).size).to eq(1)
+        expect(records.grep(Eikogram::Emf::Emr::Binary::Records::StrokePath).size).to eq(1)
         expect(miter.to_binary_s.byteslice(8, 4).unpack1("V")).to eq(10)
         expect(Eikogram::Emfsvg.from_bytes(bytes)).to include(path)
       end

@@ -10,7 +10,7 @@ module Eikogram
               <path d="#{data}" fill="#{fill}" stroke="#000000"/>
             </svg>
           SVG
-          parsed = Emf.parse(bytes)
+          parsed = Eikogram::Emf.parse(bytes)
           expect(parsed.errors).to be_empty
           output = Eikogram::Emfsvg.from_bytes(bytes)
           [parsed.records.map(&:wire), output, Leptris::XML.parse(output).xpath("//*[local-name()='path']")]

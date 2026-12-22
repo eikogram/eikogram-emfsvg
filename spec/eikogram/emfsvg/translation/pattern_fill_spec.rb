@@ -44,9 +44,9 @@ RSpec.describe "General pattern fills" do
   let(:draws) { %(<rect fill="url(#pattern23)" x="10" y="10" width="137" height="137"/>) }
 
   let(:bytes) { Eikogram::Emfsvg.from_svg(svg) }
-  let(:wires) { Emf.parse(bytes).records.map(&:wire) }
-  let(:brushes) { wires.grep(Emf::Emr::Binary::Records::CreateDibPatternBrushPt) }
-  let(:selections) { wires.grep(Emf::Emr::Binary::Records::SelectObject).map { |w| w.ih_object.to_i } }
+  let(:wires) { Eikogram::Emf.parse(bytes).records.map(&:wire) }
+  let(:brushes) { wires.grep(Eikogram::Emf::Emr::Binary::Records::CreateDibPatternBrushPt) }
+  let(:selections) { wires.grep(Eikogram::Emf::Emr::Binary::Records::SelectObject).map { |w| w.ih_object.to_i } }
 
   it "translates the referenced fill without raising" do
     expect { bytes }.not_to raise_error
@@ -106,7 +106,7 @@ RSpec.describe "General pattern fills" do
       expect { bytes }.not_to raise_error
       expect(brushes).to be_empty
 
-      solid = wires.grep(Emf::Emr::Binary::Records::CreateBrushIndirect)
+      solid = wires.grep(Eikogram::Emf::Emr::Binary::Records::CreateBrushIndirect)
       expect(solid.size).to eq(1)
       expect(solid.first.brush_style).to eq(Eikogram::Emfsvg::Svg::Paint::SOLID)
       expect(solid.first.color.red).to eq(0)
@@ -135,7 +135,7 @@ RSpec.describe "General pattern fills" do
     it "degrades to a solid brush instead of failing the translation" do
       expect { bytes }.not_to raise_error
       expect(brushes).to be_empty
-      expect(wires.grep(Emf::Emr::Binary::Records::CreateBrushIndirect)).not_to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::CreateBrushIndirect)).not_to be_empty
     end
   end
 
@@ -152,7 +152,7 @@ RSpec.describe "General pattern fills" do
     it "does not create a brush and degrades the fill" do
       expect { bytes }.not_to raise_error
       expect(brushes).to be_empty
-      expect(wires.grep(Emf::Emr::Binary::Records::CreateBrushIndirect)).not_to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::CreateBrushIndirect)).not_to be_empty
     end
   end
 end

@@ -13,14 +13,14 @@ RSpec.describe "canonical clipped Polyline parity" do
   let(:definition) { fixture.scan(%r{<defs>.*?</defs>}).find { |entry| entry.include?(%(id="#{clip_id}")) } }
   let(:svg) { %(#{fixture.lines.first(3).join}#{definition}\n#{path}\n</g>\n</svg>\n) }
   let(:bytes) { Eikogram::Emfsvg.from_svg(svg) }
-  let(:parsed) { Emf.parse(bytes) }
+  let(:parsed) { Eikogram::Emf.parse(bytes) }
   let(:records) { parsed.records.map(&:wire) }
   let(:output) { Eikogram::Emfsvg.from_bytes(bytes) }
 
   it "preserves the corpus-001 clipped drawing operation and exact path spelling" do
     expect(parsed.errors).to be_empty
-    expect(records.grep(Emf::Emr::Binary::Records::Polyline).size).to eq(1)
-    expect(records.grep(Emf::Emr::Binary::Records::LineTo)).to be_empty
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::Polyline).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::LineTo)).to be_empty
     rendered_path = output.lines.find { |line| line.start_with?("<path  clip-path=") }.strip
     rendered_id = rendered_path[/clip-path="url\(#([^)]+)\)"/, 1]
 
@@ -51,8 +51,8 @@ RSpec.describe "canonical clipped Polyline parity" do
 
       it "preserves the existing LineTo strategy and clipping" do
         expect(parsed.errors).to be_empty
-        expect(records.grep(Emf::Emr::Binary::Records::LineTo).size).to eq(1)
-        expect(records.grep(Emf::Emr::Binary::Records::Polyline)).to be_empty
+        expect(records.grep(Eikogram::Emf::Emr::Binary::Records::LineTo).size).to eq(1)
+        expect(records.grep(Eikogram::Emf::Emr::Binary::Records::Polyline)).to be_empty
         expect(output).to include('<path  clip-path="url(#clip-')
       end
     end
@@ -62,8 +62,8 @@ RSpec.describe "canonical clipped Polyline parity" do
     let(:svg) { super().gsub(clip_id, "plot") }
 
     it "keeps the existing LineTo strategy" do
-      expect(records.grep(Emf::Emr::Binary::Records::LineTo).size).to eq(1)
-      expect(records.grep(Emf::Emr::Binary::Records::Polyline)).to be_empty
+      expect(records.grep(Eikogram::Emf::Emr::Binary::Records::LineTo).size).to eq(1)
+      expect(records.grep(Eikogram::Emf::Emr::Binary::Records::Polyline)).to be_empty
     end
   end
 end

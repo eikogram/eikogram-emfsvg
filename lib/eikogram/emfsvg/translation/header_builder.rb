@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-require "emf"
+require "eikogram-emf"
 
 module Eikogram
   module Emfsvg
     module Translation
-      # Constructs Emf::Emr::Binary::Header values from a Svg::Document's
+      # Constructs Eikogram::Emf::Emr::Binary::Header values from a Svg::Document's
       # viewport. The header carries the bounds/frame rectangle, device
       # dimensions, and record counts that the EMF format requires.
       #
@@ -20,7 +20,7 @@ module Eikogram
         def build(document, n_records:, n_handles:)
           bounds = bounds_for(document)
           frame = frame_for(bounds)
-          Emf::Model::Emr::Header.new(
+          Eikogram::Emf::Model::Emr::Header.new(
             bounds: bounds,
             frame: frame,
             signature: 0x464D4520, # " EMF"
@@ -46,7 +46,7 @@ module Eikogram
           return legacy_bounds_for(document) if legacy_header?(document)
 
           min_x, min_y, w, h = document.bounds
-          Emf::Model::Geometry::Rect.new(
+          Eikogram::Emf::Model::Geometry::Rect.new(
             left: min_x.to_i,
             top: min_y.to_i,
             right: (min_x + w).to_i,
@@ -66,7 +66,7 @@ module Eikogram
         end
 
         def legacy_bounds_for(document)
-          Emf::Model::Geometry::Rect.new(
+          Eikogram::Emf::Model::Geometry::Rect.new(
             left: -1, top: -1,
             right: document.width.to_i - 2, bottom: document.height.to_i - 2
           )
@@ -76,7 +76,7 @@ module Eikogram
         # bounds (pixels) using the document's effective DPI.
         def frame_for(bounds)
           units_per_pixel = (100.0 * MM_PER_INCH) / DEFAULT_DPI # 0.01mm per pixel
-          Emf::Model::Geometry::Rect.new(
+          Eikogram::Emf::Model::Geometry::Rect.new(
             left: (bounds.left * units_per_pixel).to_i,
             top: (bounds.top * units_per_pixel).to_i,
             right: (bounds.right * units_per_pixel).to_i,
@@ -85,7 +85,7 @@ module Eikogram
         end
 
         def device_pixels_for(document)
-          Emf::Model::Geometry::Size.new(
+          Eikogram::Emf::Model::Geometry::Size.new(
             cx: document.width.to_i,
             cy: document.height.to_i
           )
@@ -93,14 +93,14 @@ module Eikogram
 
         def device_mm_for(document)
           px_per_mm = DEFAULT_DPI / MM_PER_INCH
-          Emf::Model::Geometry::Size.new(
+          Eikogram::Emf::Model::Geometry::Size.new(
             cx: (document.width / px_per_mm).to_i,
             cy: (document.height / px_per_mm).to_i
           )
         end
 
         def device_micrometers_for(document)
-          Emf::Model::Geometry::Size.new(
+          Eikogram::Emf::Model::Geometry::Size.new(
             cx: ((document.width / DEFAULT_DPI) * MM_PER_INCH * 1000).to_i,
             cy: ((document.height / DEFAULT_DPI) * MM_PER_INCH * 1000).to_i
           )

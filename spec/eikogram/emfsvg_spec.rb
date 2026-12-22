@@ -44,7 +44,7 @@ RSpec.describe Eikogram::Emfsvg do
   end
 
   describe ".to_svg" do
-    let(:metafile) { Emf.parse(Eikogram::Emfsvg::SpecSupport::FixturePath.read_fixture("image1.emf")) }
+    let(:metafile) { Eikogram::Emf.parse(Eikogram::Emfsvg::SpecSupport::FixturePath.read_fixture("image1.emf")) }
 
     it "renders from a parsed Metafile" do
       svg = described_class.to_svg(metafile)

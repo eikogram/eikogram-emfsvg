@@ -13,16 +13,16 @@ module Eikogram
         raise "EMF_NATIVE_LIBRARY override is forbidden" if ENV.key?("EMF_NATIVE_LIBRARY")
 
         spec, root, revision = installed_spec(gem_home)
-        raise "installed emf source revision mismatch" unless revision == expected_revision
+        raise "installed eikogram-emf source revision mismatch" unless revision == expected_revision
 
-        require File.join(root, "lib/emf")
+        require File.join(root, "lib/eikogram-emf")
         check_entrypoint(root)
         library_path, native_sha256 = installed_library(root, expected_native_sha256)
         previous_backend = ENV.fetch("EMF_BACKEND", nil)
         begin
           selections = %w[native auto].to_h do |mode|
             ENV["EMF_BACKEND"] = mode
-            backend = Emf.backend
+            backend = Eikogram::Emf.backend
             raise "#{mode} backend did not select native" unless backend == :native
 
             diagnostic_smoke(fixture_path)
@@ -39,20 +39,20 @@ module Eikogram
       end
 
       def self.installed_spec(gem_home)
-        specification_paths = Dir.glob(File.join(gem_home, "specifications", "emf-*.gemspec"))
+        specification_paths = Dir.glob(File.join(gem_home, "specifications", "eikogram-emf-*.gemspec"))
         spec = specification_paths.filter_map { |path| Gem::Specification.load(path) }
                                   .max_by(&:version)
-        raise "emf gem is not installed in supplied GEM_HOME" unless spec
+        raise "eikogram-emf gem is not installed in supplied GEM_HOME" unless spec
 
         root = File.expand_path(spec.full_gem_path)
         expected_root = File.join(File.expand_path(gem_home), "gems")
-        raise "emf gem is outside supplied GEM_HOME" unless root.start_with?("#{expected_root}/")
+        raise "eikogram-emf gem is outside supplied GEM_HOME" unless root.start_with?("#{expected_root}/")
 
-        provenance = JSON.parse(File.read(File.join(root, "lib/emf/native/provenance.json")))
+        provenance = JSON.parse(File.read(File.join(root, "lib/eikogram/emf/native/provenance.json")))
         metadata_revision = spec.metadata["emf_revision"]
         provenance_revision = provenance["source_revision"] || provenance["revision"] || provenance["git_revision"]
         if metadata_revision && provenance_revision && metadata_revision != provenance_revision
-          raise "installed emf provenance revision mismatch"
+          raise "installed eikogram-emf provenance revision mismatch"
         end
 
         revision = metadata_revision || provenance_revision
@@ -61,16 +61,16 @@ module Eikogram
       private_class_method :installed_spec
 
       def self.check_entrypoint(root)
-        entrypoint = File.realpath($LOADED_FEATURES.find { |path| path.end_with?("/emf.rb") })
-        raise "shadowed emf entrypoint" unless entrypoint == File.join(root, "lib/emf.rb")
+        entrypoint = File.realpath($LOADED_FEATURES.find { |path| path.end_with?("/eikogram-emf.rb") })
+        raise "shadowed eikogram-emf entrypoint" unless entrypoint == File.join(root, "lib/eikogram-emf.rb")
       end
       private_class_method :check_entrypoint
 
       def self.installed_library(root, expected_sha256)
-        native_root = File.join(root, "lib/emf/native")
+        native_root = File.join(root, "lib/eikogram/emf/native")
         manifest = JSON.parse(File.read(File.join(native_root, "platforms.json")))
         path = File.realpath(File.join(native_root, manifest.fetch("platform"), manifest.fetch("library")))
-        raise "native library is outside installed emf gem" unless path.start_with?("#{native_root}/")
+        raise "native library is outside installed eikogram-emf gem" unless path.start_with?("#{native_root}/")
 
         sha256 = Digest::SHA256.file(path).hexdigest
         raise "native library checksum mismatch" unless sha256 == manifest.fetch("sha256")
@@ -84,10 +84,10 @@ module Eikogram
         bytes = File.binread(fixture_path)
         header_size = bytes.unpack1("V", offset: 4)
         malformed = bytes.byteslice(0, header_size) + [27, 20].pack("V2")
-        parsed = Emf.parse(malformed)
+        parsed = Eikogram::Emf.parse(malformed)
         diagnostic = parsed.diagnostics.fetch(0)
         valid = diagnostic.disposition == :skipped && diagnostic.record_index == 1 &&
-                diagnostic.byte_offset == header_size && Emf.serialize(parsed) == malformed
+                diagnostic.byte_offset == header_size && Eikogram::Emf.serialize(parsed) == malformed
         raise "native diagnostic/byte-preservation contract failed" unless valid
       end
       private_class_method :diagnostic_smoke
@@ -101,7 +101,7 @@ module Eikogram
           resource[0, 8] = [1, 88].pack("V2")
           resource[40, 4] = [0x464D4520].pack("V")
           document_with_limits(resource, limits) { raise "native resource limit was not enforced" }
-        rescue Emf::ResourceLimitError => e
+        rescue Eikogram::Emf::ResourceLimitError => e
           valid = [e.resource, e.limit, e.actual] == [:input_bytes, 87, 88]
           raise "native resource metadata mismatch" unless valid
         end
@@ -116,7 +116,7 @@ module Eikogram
       end
 
       def self.resource_limit_smoke(library_path)
-        loader_class = Class.new(Emf::Native::Loader) { include NativeResourceProbe }
+        loader_class = Class.new(Eikogram::Emf::Native::Loader) { include NativeResourceProbe }
         loader_class.new(library_path).verify_input_limit
       end
       private_class_method :resource_limit_smoke

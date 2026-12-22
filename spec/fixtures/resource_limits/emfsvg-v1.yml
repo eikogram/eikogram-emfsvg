@@ -1,16 +1,16 @@
 ---
 schema_version: 1
 provenance:
-  manifest_sha256: f28f07e709565a1b2fcb2eee56a0035fa894491bbb715bf77de649ed55e6450a
-  emfsvg_revision: c7a5339a5468fc575eef42b950c64695ad74813c
-  emfsvg_source_sha256: 64c10f72df24fbb83ce41598c9929b3c65f05cf382f6860dad41a49094a4767c
+  manifest_sha256: ef748cd1e29dcc231ddfc6f4de47cf6120af8c6dab25be609508a0e8f0f737bc
+  emfsvg_revision: a405c0c3a9c2276710ba340a495c47a96d310f1b
+  emfsvg_source_sha256: 5527da5771f2be6ccfa22b0832a705643f66eb5bb94c113c464509532ce9ce95
   runtime:
-    version: 0.2.1
-    package_sha256: 83e8334a5e50ebb60815bad142828f2dc17cf5c3285933eebcb6077116b9ea31
-    source_revision: 39e9054f15c679cbbd9e254d49ad95a72e3e1d7f
+    version: 0.2.2
+    package_sha256: cf9f8d3d6cf3ef161e69985cd98c37a68a20227e0e4022d6cd0c010097a70cc7
+    source_revision: 7c6e0c5f4d2ed2aea1e752d8deddeac5b1370a1c
   native_library:
-    artifact_sha256: '08832c648609a5ce893849ec72aa41441332d46884f29b1553a49b55226b0026'
-    source_revision: 39e9054f15c679cbbd9e254d49ad95a72e3e1d7f
+    artifact_sha256: 72ddabeae7060e8669a76b7722d4d3ba029f976a52604a83542c5ab9efad9407
+    source_revision: 7c6e0c5f4d2ed2aea1e752d8deddeac5b1370a1c
     abi: '1'
   selected_backend: native
   platform:
@@ -85,7 +85,7 @@ inputs:
       class: Eikogram::Emfsvg::ParseError
       message: truncated EMF header (claimed 59296, got 1444)
       cause:
-        class: Emf::FormatError
+        class: Eikogram::Emf::FormatError
         message: truncated EMF header (claimed 59296, got 1444)
 - name: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215339.emf
   sha256: 4817e49ba45ad8009926e3c8831fca360731b7cee8524db892db34e1190fc884
@@ -116,7 +116,7 @@ inputs:
       class: Eikogram::Emfsvg::ParseError
       message: unrecognised format (first uint32=0x00000073)
       cause:
-        class: Emf::FormatError
+        class: Eikogram::Emf::FormatError
         message: unrecognised format (first uint32=0x00000073)
 - name: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-140817.emf
   sha256: a13446c89e802378dc3fe4dc78ab500090aa70b861544ecb7d1e50be72dbfaff
@@ -218,9 +218,9 @@ samples:
   output_bytes: 20510
   warnings: []
   exception:
-  elapsed_seconds: 0.5607980940000061
-  rss_peak_kib: 39536
-  as_peak_kib: 629664
+  elapsed_seconds: 0.8290024489999723
+  rss_peak_kib: 59772
+  as_peak_kib: 652812
   exitstatus: 0
   signal:
   safe: true
@@ -234,9 +234,9 @@ samples:
   output_bytes: 20510
   warnings: []
   exception:
-  elapsed_seconds: 0.5502511349999963
-  rss_peak_kib: 39580
-  as_peak_kib: 629668
+  elapsed_seconds: 0.8175655349999715
+  rss_peak_kib: 59812
+  as_peak_kib: 652864
   exitstatus: 0
   signal:
   safe: true
@@ -250,9 +250,9 @@ samples:
   output_bytes: 20510
   warnings: []
   exception:
-  elapsed_seconds: 0.5502138250000144
-  rss_peak_kib: 39528
-  as_peak_kib: 629796
+  elapsed_seconds: 0.8276927680000199
+  rss_peak_kib: 59976
+  as_peak_kib: 652872
   exitstatus: 0
   signal:
   safe: true
@@ -266,9 +266,9 @@ samples:
   output_bytes: 211503
   warnings: []
   exception:
-  elapsed_seconds: 0.4587765699999977
-  rss_peak_kib: 34300
-  as_peak_kib: 493616
+  elapsed_seconds: 0.7372088320000216
+  rss_peak_kib: 54100
+  as_peak_kib: 516004
   exitstatus: 0
   signal:
   safe: true
@@ -282,9 +282,9 @@ samples:
   output_bytes: 211503
   warnings: []
   exception:
-  elapsed_seconds: 0.4589276410000025
-  rss_peak_kib: 34300
-  as_peak_kib: 493616
+  elapsed_seconds: 0.7265072600000053
+  rss_peak_kib: 53668
+  as_peak_kib: 516024
   exitstatus: 0
   signal:
   safe: true
@@ -298,9 +298,9 @@ samples:
   output_bytes: 211503
   warnings: []
   exception:
-  elapsed_seconds: 0.45834761100002197
-  rss_peak_kib: 34276
-  as_peak_kib: 493620
+  elapsed_seconds: 0.7151352960000281
+  rss_peak_kib: 54216
+  as_peak_kib: 515996
   exitstatus: 0
   signal:
   safe: true
@@ -314,9 +314,9 @@ samples:
   output_bytes: 253867
   warnings: []
   exception:
-  elapsed_seconds: 0.4586915430000147
-  rss_peak_kib: 34076
-  as_peak_kib: 493332
+  elapsed_seconds: 0.7347512090000237
+  rss_peak_kib: 53520
+  as_peak_kib: 515884
   exitstatus: 0
   signal:
   safe: true
@@ -330,9 +330,9 @@ samples:
   output_bytes: 253867
   warnings: []
   exception:
-  elapsed_seconds: 0.46898959099999615
-  rss_peak_kib: 34620
-  as_peak_kib: 494048
+  elapsed_seconds: 0.7272004700000139
+  rss_peak_kib: 53828
+  as_peak_kib: 516124
   exitstatus: 0
   signal:
   safe: true
@@ -346,9 +346,9 @@ samples:
   output_bytes: 253867
   warnings: []
   exception:
-  elapsed_seconds: 0.46897934899999427
-  rss_peak_kib: 34036
-  as_peak_kib: 493200
+  elapsed_seconds: 0.735266686999978
+  rss_peak_kib: 53844
+  as_peak_kib: 516184
   exitstatus: 0
   signal:
   safe: true
@@ -362,9 +362,9 @@ samples:
   output_bytes: 254476
   warnings: []
   exception:
-  elapsed_seconds: 0.45879727099998036
-  rss_peak_kib: 34056
-  as_peak_kib: 493332
+  elapsed_seconds: 0.7358156110000209
+  rss_peak_kib: 54428
+  as_peak_kib: 516144
   exitstatus: 0
   signal:
   safe: true
@@ -378,9 +378,9 @@ samples:
   output_bytes: 254476
   warnings: []
   exception:
-  elapsed_seconds: 0.4588083840000081
-  rss_peak_kib: 34084
-  as_peak_kib: 493332
+  elapsed_seconds: 0.7248387340000022
+  rss_peak_kib: 54456
+  as_peak_kib: 516184
   exitstatus: 0
   signal:
   safe: true
@@ -394,9 +394,9 @@ samples:
   output_bytes: 254476
   warnings: []
   exception:
-  elapsed_seconds: 0.46918003599998315
-  rss_peak_kib: 34052
-  as_peak_kib: 493328
+  elapsed_seconds: 0.7260048100000063
+  rss_peak_kib: 54472
+  as_peak_kib: 516144
   exitstatus: 0
   signal:
   safe: true
@@ -410,9 +410,9 @@ samples:
   output_bytes: 484248
   warnings: []
   exception:
-  elapsed_seconds: 0.48940019700000903
-  rss_peak_kib: 36424
-  as_peak_kib: 495676
+  elapsed_seconds: 0.735650942999996
+  rss_peak_kib: 58356
+  as_peak_kib: 519996
   exitstatus: 0
   signal:
   safe: true
@@ -426,9 +426,9 @@ samples:
   output_bytes: 484248
   warnings: []
   exception:
-  elapsed_seconds: 0.48885625200000504
-  rss_peak_kib: 35488
-  as_peak_kib: 494908
+  elapsed_seconds: 0.7452032120000354
+  rss_peak_kib: 54988
+  as_peak_kib: 518076
   exitstatus: 0
   signal:
   safe: true
@@ -442,9 +442,9 @@ samples:
   output_bytes: 484248
   warnings: []
   exception:
-  elapsed_seconds: 0.4896285549999959
-  rss_peak_kib: 36280
-  as_peak_kib: 495676
+  elapsed_seconds: 0.7564527620000376
+  rss_peak_kib: 55384
+  as_peak_kib: 518096
   exitstatus: 0
   signal:
   safe: true
@@ -458,9 +458,9 @@ samples:
   output_bytes: 13792
   warnings: []
   exception:
-  elapsed_seconds: 0.43799792699999784
-  rss_peak_kib: 33032
-  as_peak_kib: 492268
+  elapsed_seconds: 0.7262742940000066
+  rss_peak_kib: 53080
+  as_peak_kib: 514616
   exitstatus: 0
   signal:
   safe: true
@@ -474,9 +474,9 @@ samples:
   output_bytes: 13792
   warnings: []
   exception:
-  elapsed_seconds: 0.43786140000000273
-  rss_peak_kib: 33128
-  as_peak_kib: 492372
+  elapsed_seconds: 0.7160006980000162
+  rss_peak_kib: 54088
+  as_peak_kib: 515768
   exitstatus: 0
   signal:
   safe: true
@@ -490,9 +490,9 @@ samples:
   output_bytes: 13792
   warnings: []
   exception:
-  elapsed_seconds: 0.43826782499999695
-  rss_peak_kib: 33248
-  as_peak_kib: 492504
+  elapsed_seconds: 0.7046221809999906
+  rss_peak_kib: 54168
+  as_peak_kib: 515832
   exitstatus: 0
   signal:
   safe: true
@@ -506,9 +506,9 @@ samples:
   output_bytes: 122588
   warnings: []
   exception:
-  elapsed_seconds: 0.509623165999983
-  rss_peak_kib: 35492
-  as_peak_kib: 494728
+  elapsed_seconds: 0.7873350280000295
+  rss_peak_kib: 55392
+  as_peak_kib: 517096
   exitstatus: 0
   signal:
   safe: true
@@ -522,9 +522,9 @@ samples:
   output_bytes: 122588
   warnings: []
   exception:
-  elapsed_seconds: 0.5105616650000115
-  rss_peak_kib: 35356
-  as_peak_kib: 494660
+  elapsed_seconds: 0.8102690079999775
+  rss_peak_kib: 55512
+  as_peak_kib: 517176
   exitstatus: 0
   signal:
   safe: true
@@ -538,9 +538,9 @@ samples:
   output_bytes: 122588
   warnings: []
   exception:
-  elapsed_seconds: 0.5094774380000047
-  rss_peak_kib: 35308
-  as_peak_kib: 494644
+  elapsed_seconds: 0.8074872629999845
+  rss_peak_kib: 55052
+  as_peak_kib: 516592
   exitstatus: 0
   signal:
   safe: true
@@ -554,9 +554,9 @@ samples:
   output_bytes: 9132
   warnings: []
   exception:
-  elapsed_seconds: 0.4382788489999996
-  rss_peak_kib: 33180
-  as_peak_kib: 492404
+  elapsed_seconds: 0.7259182129999999
+  rss_peak_kib: 53152
+  as_peak_kib: 514616
   exitstatus: 0
   signal:
   safe: true
@@ -570,9 +570,9 @@ samples:
   output_bytes: 9132
   warnings: []
   exception:
-  elapsed_seconds: 0.4381439759999921
-  rss_peak_kib: 33188
-  as_peak_kib: 492416
+  elapsed_seconds: 0.7175360589999968
+  rss_peak_kib: 53008
+  as_peak_kib: 514616
   exitstatus: 0
   signal:
   safe: true
@@ -586,9 +586,9 @@ samples:
   output_bytes: 9132
   warnings: []
   exception:
-  elapsed_seconds: 0.43803156599997806
-  rss_peak_kib: 33144
-  as_peak_kib: 492412
+  elapsed_seconds: 0.7255393920000301
+  rss_peak_kib: 53136
+  as_peak_kib: 514636
   exitstatus: 0
   signal:
   safe: true
@@ -602,9 +602,9 @@ samples:
   output_bytes: 39849
   warnings: []
   exception:
-  elapsed_seconds: 0.5294329830000208
-  rss_peak_kib: 35640
-  as_peak_kib: 494696
+  elapsed_seconds: 0.8190481220000265
+  rss_peak_kib: 56036
+  as_peak_kib: 517372
   exitstatus: 0
   signal:
   safe: true
@@ -618,9 +618,9 @@ samples:
   output_bytes: 39849
   warnings: []
   exception:
-  elapsed_seconds: 0.5300440170000229
-  rss_peak_kib: 35600
-  as_peak_kib: 494692
+  elapsed_seconds: 0.8179737719999594
+  rss_peak_kib: 56044
+  as_peak_kib: 517368
   exitstatus: 0
   signal:
   safe: true
@@ -634,9 +634,9 @@ samples:
   output_bytes: 39849
   warnings: []
   exception:
-  elapsed_seconds: 0.529970196999983
-  rss_peak_kib: 35620
-  as_peak_kib: 494708
+  elapsed_seconds: 0.8174732179999751
+  rss_peak_kib: 56196
+  as_peak_kib: 517612
   exitstatus: 0
   signal:
   safe: true
@@ -653,11 +653,11 @@ samples:
     class: Eikogram::Emfsvg::ParseError
     message: truncated EMF header (claimed 59296, got 1444)
     cause:
-      class: Emf::FormatError
+      class: Eikogram::Emf::FormatError
       message: truncated EMF header (claimed 59296, got 1444)
-  elapsed_seconds: 0.3772188270000072
-  rss_peak_kib: 29924
-  as_peak_kib: 489520
+  elapsed_seconds: 0.613402619999988
+  rss_peak_kib: 51492
+  as_peak_kib: 513128
   exitstatus: 0
   signal:
   safe: true
@@ -674,11 +674,11 @@ samples:
     class: Eikogram::Emfsvg::ParseError
     message: truncated EMF header (claimed 59296, got 1444)
     cause:
-      class: Emf::FormatError
+      class: Eikogram::Emf::FormatError
       message: truncated EMF header (claimed 59296, got 1444)
-  elapsed_seconds: 0.37725957600000015
-  rss_peak_kib: 29892
-  as_peak_kib: 489524
+  elapsed_seconds: 0.622937018000016
+  rss_peak_kib: 50952
+  as_peak_kib: 512988
   exitstatus: 0
   signal:
   safe: true
@@ -695,11 +695,11 @@ samples:
     class: Eikogram::Emfsvg::ParseError
     message: truncated EMF header (claimed 59296, got 1444)
     cause:
-      class: Emf::FormatError
+      class: Eikogram::Emf::FormatError
       message: truncated EMF header (claimed 59296, got 1444)
-  elapsed_seconds: 0.3875510069999848
-  rss_peak_kib: 30448
-  as_peak_kib: 489792
+  elapsed_seconds: 0.6122940199999789
+  rss_peak_kib: 50836
+  as_peak_kib: 512908
   exitstatus: 0
   signal:
   safe: true
@@ -713,9 +713,9 @@ samples:
   output_bytes: 116191
   warnings: []
   exception:
-  elapsed_seconds: 0.5602951980000057
-  rss_peak_kib: 42240
-  as_peak_kib: 631440
+  elapsed_seconds: 0.817433928000014
+  rss_peak_kib: 61180
+  as_peak_kib: 653008
   exitstatus: 0
   signal:
   safe: true
@@ -729,9 +729,9 @@ samples:
   output_bytes: 116191
   warnings: []
   exception:
-  elapsed_seconds: 0.5607476219999796
-  rss_peak_kib: 42600
-  as_peak_kib: 631440
+  elapsed_seconds: 0.8279848500000071
+  rss_peak_kib: 63056
+  as_peak_kib: 652964
   exitstatus: 0
   signal:
   safe: true
@@ -745,9 +745,9 @@ samples:
   output_bytes: 116191
   warnings: []
   exception:
-  elapsed_seconds: 0.561001143999988
-  rss_peak_kib: 42420
-  as_peak_kib: 631440
+  elapsed_seconds: 0.8169925239999998
+  rss_peak_kib: 61336
+  as_peak_kib: 653064
   exitstatus: 0
   signal:
   safe: true
@@ -761,9 +761,9 @@ samples:
   output_bytes: 198813
   warnings: []
   exception:
-  elapsed_seconds: 0.46856952600001023
-  rss_peak_kib: 34208
-  as_peak_kib: 493544
+  elapsed_seconds: 0.7354166220000025
+  rss_peak_kib: 55984
+  as_peak_kib: 517644
   exitstatus: 0
   signal:
   safe: true
@@ -777,9 +777,9 @@ samples:
   output_bytes: 198813
   warnings: []
   exception:
-  elapsed_seconds: 0.47909040700000105
-  rss_peak_kib: 34504
-  as_peak_kib: 493800
+  elapsed_seconds: 0.7452918469999759
+  rss_peak_kib: 54940
+  as_peak_kib: 516296
   exitstatus: 0
   signal:
   safe: true
@@ -793,9 +793,9 @@ samples:
   output_bytes: 198813
   warnings: []
   exception:
-  elapsed_seconds: 0.4787960769999984
-  rss_peak_kib: 34636
-  as_peak_kib: 493800
+  elapsed_seconds: 0.7353288809999867
+  rss_peak_kib: 54320
+  as_peak_kib: 515984
   exitstatus: 0
   signal:
   safe: true
@@ -809,9 +809,9 @@ samples:
   output_bytes: 2452
   warnings: []
   exception:
-  elapsed_seconds: 0.42780281000000286
-  rss_peak_kib: 32320
-  as_peak_kib: 491612
+  elapsed_seconds: 0.6636262330000022
+  rss_peak_kib: 52388
+  as_peak_kib: 514016
   exitstatus: 0
   signal:
   safe: true
@@ -825,9 +825,9 @@ samples:
   output_bytes: 2452
   warnings: []
   exception:
-  elapsed_seconds: 0.41827946099999735
-  rss_peak_kib: 32328
-  as_peak_kib: 491608
+  elapsed_seconds: 0.6641020939999862
+  rss_peak_kib: 52996
+  as_peak_kib: 514592
   exitstatus: 0
   signal:
   safe: true
@@ -841,9 +841,9 @@ samples:
   output_bytes: 2452
   warnings: []
   exception:
-  elapsed_seconds: 0.418144763000015
-  rss_peak_kib: 32380
-  as_peak_kib: 491608
+  elapsed_seconds: 0.6643617429999722
+  rss_peak_kib: 52240
+  as_peak_kib: 513892
   exitstatus: 0
   signal:
   safe: true
@@ -857,9 +857,9 @@ samples:
   output_bytes: 5535
   warnings: []
   exception:
-  elapsed_seconds: 0.41797191899999575
-  rss_peak_kib: 32296
-  as_peak_kib: 491580
+  elapsed_seconds: 0.6653740959999936
+  rss_peak_kib: 52804
+  as_peak_kib: 514320
   exitstatus: 0
   signal:
   safe: true
@@ -873,9 +873,9 @@ samples:
   output_bytes: 5535
   warnings: []
   exception:
-  elapsed_seconds: 0.4279879929999879
-  rss_peak_kib: 32316
-  as_peak_kib: 491604
+  elapsed_seconds: 0.663821066999958
+  rss_peak_kib: 52756
+  as_peak_kib: 514220
   exitstatus: 0
   signal:
   safe: true
@@ -889,9 +889,9 @@ samples:
   output_bytes: 5535
   warnings: []
   exception:
-  elapsed_seconds: 0.41796803799999793
-  rss_peak_kib: 32416
-  as_peak_kib: 491580
+  elapsed_seconds: 0.6740024590000075
+  rss_peak_kib: 52904
+  as_peak_kib: 514328
   exitstatus: 0
   signal:
   safe: true
@@ -908,11 +908,11 @@ samples:
     class: Eikogram::Emfsvg::ParseError
     message: unrecognised format (first uint32=0x00000073)
     cause:
-      class: Emf::FormatError
+      class: Eikogram::Emf::FormatError
       message: unrecognised format (first uint32=0x00000073)
-  elapsed_seconds: 0.37678172599999016
-  rss_peak_kib: 30012
-  as_peak_kib: 489664
+  elapsed_seconds: 0.6129406020000374
+  rss_peak_kib: 51032
+  as_peak_kib: 513132
   exitstatus: 0
   signal:
   safe: true
@@ -929,11 +929,11 @@ samples:
     class: Eikogram::Emfsvg::ParseError
     message: unrecognised format (first uint32=0x00000073)
     cause:
-      class: Emf::FormatError
+      class: Eikogram::Emf::FormatError
       message: unrecognised format (first uint32=0x00000073)
-  elapsed_seconds: 0.38743849399998
-  rss_peak_kib: 30160
-  as_peak_kib: 489788
+  elapsed_seconds: 0.6134749429999715
+  rss_peak_kib: 50992
+  as_peak_kib: 513116
   exitstatus: 0
   signal:
   safe: true
@@ -950,11 +950,11 @@ samples:
     class: Eikogram::Emfsvg::ParseError
     message: unrecognised format (first uint32=0x00000073)
     cause:
-      class: Emf::FormatError
+      class: Eikogram::Emf::FormatError
       message: unrecognised format (first uint32=0x00000073)
-  elapsed_seconds: 0.3869682540000099
-  rss_peak_kib: 30136
-  as_peak_kib: 489788
+  elapsed_seconds: 0.6116433440000151
+  rss_peak_kib: 51044
+  as_peak_kib: 513104
   exitstatus: 0
   signal:
   safe: true
@@ -968,9 +968,9 @@ samples:
   output_bytes: 22210
   warnings: []
   exception:
-  elapsed_seconds: 0.438833633999991
-  rss_peak_kib: 33016
-  as_peak_kib: 492224
+  elapsed_seconds: 0.6943822470000214
+  rss_peak_kib: 52040
+  as_peak_kib: 513584
   exitstatus: 0
   signal:
   safe: true
@@ -984,9 +984,9 @@ samples:
   output_bytes: 22210
   warnings: []
   exception:
-  elapsed_seconds: 0.4378489590000072
-  rss_peak_kib: 33036
-  as_peak_kib: 492292
+  elapsed_seconds: 0.7046835760000363
+  rss_peak_kib: 52040
+  as_peak_kib: 513584
   exitstatus: 0
   signal:
   safe: true
@@ -1000,9 +1000,9 @@ samples:
   output_bytes: 22210
   warnings: []
   exception:
-  elapsed_seconds: 0.43790570699999876
-  rss_peak_kib: 33140
-  as_peak_kib: 492232
+  elapsed_seconds: 0.6951620070000217
+  rss_peak_kib: 52544
+  as_peak_kib: 514012
   exitstatus: 0
   signal:
   safe: true
@@ -1016,9 +1016,9 @@ samples:
   output_bytes: 141447
   warnings: []
   exception:
-  elapsed_seconds: 0.5804270640000198
-  rss_peak_kib: 49768
-  as_peak_kib: 632996
+  elapsed_seconds: 0.8287941699999806
+  rss_peak_kib: 69816
+  as_peak_kib: 655920
   exitstatus: 0
   signal:
   safe: true
@@ -1032,9 +1032,9 @@ samples:
   output_bytes: 141447
   warnings: []
   exception:
-  elapsed_seconds: 0.5843550230000005
-  rss_peak_kib: 50240
-  as_peak_kib: 633000
+  elapsed_seconds: 0.8368995380000115
+  rss_peak_kib: 69668
+  as_peak_kib: 655924
   exitstatus: 0
   signal:
   safe: true
@@ -1048,9 +1048,9 @@ samples:
   output_bytes: 141447
   warnings: []
   exception:
-  elapsed_seconds: 0.6009024939999961
-  rss_peak_kib: 50076
-  as_peak_kib: 632860
+  elapsed_seconds: 0.8284389789999977
+  rss_peak_kib: 69504
+  as_peak_kib: 655748
   exitstatus: 0
   signal:
   safe: true
@@ -1064,9 +1064,9 @@ samples:
   output_bytes: 248
   warnings: []
   exception:
-  elapsed_seconds: 0.5415149439999993
-  rss_peak_kib: 36836
-  as_peak_kib: 495784
+  elapsed_seconds: 0.7980375710000089
+  rss_peak_kib: 58592
+  as_peak_kib: 520196
   exitstatus: 0
   signal:
   safe: true
@@ -1080,9 +1080,9 @@ samples:
   output_bytes: 248
   warnings: []
   exception:
-  elapsed_seconds: 0.540072084000002
-  rss_peak_kib: 36564
-  as_peak_kib: 495648
+  elapsed_seconds: 0.816582239000013
+  rss_peak_kib: 58116
+  as_peak_kib: 519692
   exitstatus: 0
   signal:
   safe: true
@@ -1096,9 +1096,9 @@ samples:
   output_bytes: 248
   warnings: []
   exception:
-  elapsed_seconds: 0.5302615599999854
-  rss_peak_kib: 36404
-  as_peak_kib: 495476
+  elapsed_seconds: 0.8175445820000391
+  rss_peak_kib: 58152
+  as_peak_kib: 519748
   exitstatus: 0
   signal:
   safe: true
@@ -1112,9 +1112,9 @@ samples:
   output_bytes: 540711
   warnings: []
   exception:
-  elapsed_seconds: 0.489049112999993
-  rss_peak_kib: 36192
-  as_peak_kib: 496392
+  elapsed_seconds: 0.7555472129999998
+  rss_peak_kib: 57204
+  as_peak_kib: 519668
   exitstatus: 0
   signal:
   safe: true
@@ -1128,9 +1128,9 @@ samples:
   output_bytes: 540711
   warnings: []
   exception:
-  elapsed_seconds: 0.49939724099999694
-  rss_peak_kib: 36200
-  as_peak_kib: 496412
+  elapsed_seconds: 0.7762067730000126
+  rss_peak_kib: 55792
+  as_peak_kib: 518640
   exitstatus: 0
   signal:
   safe: true
@@ -1144,9 +1144,9 @@ samples:
   output_bytes: 540711
   warnings: []
   exception:
-  elapsed_seconds: 0.5000574150000148
-  rss_peak_kib: 36220
-  as_peak_kib: 496412
+  elapsed_seconds: 0.7755963070000007
+  rss_peak_kib: 55780
+  as_peak_kib: 518656
   exitstatus: 0
   signal:
   safe: true
@@ -1160,9 +1160,9 @@ samples:
   output_bytes: 3510057
   warnings: []
   exception:
-  elapsed_seconds: 1.233878309000005
-  rss_peak_kib: 86332
-  as_peak_kib: 658668
+  elapsed_seconds: 1.5945133299999839
+  rss_peak_kib: 110880
+  as_peak_kib: 679696
   exitstatus: 0
   signal:
   safe: true
@@ -1176,9 +1176,9 @@ samples:
   output_bytes: 3510057
   warnings: []
   exception:
-  elapsed_seconds: 1.2438345370000263
-  rss_peak_kib: 86200
-  as_peak_kib: 658672
+  elapsed_seconds: 1.5826706070000114
+  rss_peak_kib: 111200
+  as_peak_kib: 680220
   exitstatus: 0
   signal:
   safe: true
@@ -1192,9 +1192,9 @@ samples:
   output_bytes: 3510057
   warnings: []
   exception:
-  elapsed_seconds: 1.2472377639999763
-  rss_peak_kib: 86116
-  as_peak_kib: 658668
+  elapsed_seconds: 1.5938809909999918
+  rss_peak_kib: 110828
+  as_peak_kib: 679708
   exitstatus: 0
   signal:
   safe: true
@@ -1208,9 +1208,9 @@ samples:
   output_bytes: 141139
   warnings: []
   exception:
-  elapsed_seconds: 0.5911101599999995
-  rss_peak_kib: 49248
-  as_peak_kib: 632220
+  elapsed_seconds: 0.8475949450000257
+  rss_peak_kib: 70824
+  as_peak_kib: 654324
   exitstatus: 0
   signal:
   safe: true
@@ -1224,9 +1224,9 @@ samples:
   output_bytes: 141139
   warnings: []
   exception:
-  elapsed_seconds: 0.6015611699999965
-  rss_peak_kib: 48920
-  as_peak_kib: 632308
+  elapsed_seconds: 0.8581902999999897
+  rss_peak_kib: 70944
+  as_peak_kib: 654236
   exitstatus: 0
   signal:
   safe: true
@@ -1240,9 +1240,9 @@ samples:
   output_bytes: 141139
   warnings: []
   exception:
-  elapsed_seconds: 0.5909322880000047
-  rss_peak_kib: 50100
-  as_peak_kib: 632376
+  elapsed_seconds: 0.8469991619999746
+  rss_peak_kib: 70932
+  as_peak_kib: 654368
   exitstatus: 0
   signal:
   safe: true
@@ -1259,9 +1259,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 0.46893256900000324
-  rss_peak_kib: 33204
-  as_peak_kib: 492284
+  elapsed_seconds: 0.7160396220000393
+  rss_peak_kib: 52940
+  as_peak_kib: 514400
   exitstatus: 0
   signal:
   safe: true
@@ -1278,9 +1278,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 0.4586905619999868
-  rss_peak_kib: 33148
-  as_peak_kib: 492284
+  elapsed_seconds: 0.7144755879999707
+  rss_peak_kib: 52984
+  as_peak_kib: 514384
   exitstatus: 0
   signal:
   safe: true
@@ -1297,9 +1297,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 0.45838301500000966
-  rss_peak_kib: 33196
-  as_peak_kib: 492288
+  elapsed_seconds: 0.7249001370000201
+  rss_peak_kib: 53036
+  as_peak_kib: 514376
   exitstatus: 0
   signal:
   safe: true
@@ -1313,9 +1313,9 @@ samples:
   output_bytes: 638656
   warnings: []
   exception:
-  elapsed_seconds: 0.56049655999999
-  rss_peak_kib: 42532
-  as_peak_kib: 632036
+  elapsed_seconds: 0.8175362530000143
+  rss_peak_kib: 63788
+  as_peak_kib: 654892
   exitstatus: 0
   signal:
   safe: true
@@ -1329,9 +1329,9 @@ samples:
   output_bytes: 638656
   warnings: []
   exception:
-  elapsed_seconds: 0.5604994199999851
-  rss_peak_kib: 43116
-  as_peak_kib: 631644
+  elapsed_seconds: 0.8076171380000119
+  rss_peak_kib: 64876
+  as_peak_kib: 655244
   exitstatus: 0
   signal:
   safe: true
@@ -1345,9 +1345,9 @@ samples:
   output_bytes: 638656
   warnings: []
   exception:
-  elapsed_seconds: 0.5608660659999885
-  rss_peak_kib: 42560
-  as_peak_kib: 632040
+  elapsed_seconds: 0.8174102890000086
+  rss_peak_kib: 63812
+  as_peak_kib: 654900
   exitstatus: 0
   signal:
   safe: true
@@ -1361,9 +1361,9 @@ samples:
   output_bytes: 7901
   warnings: []
   exception:
-  elapsed_seconds: 0.41797014300001933
-  rss_peak_kib: 32364
-  as_peak_kib: 491612
+  elapsed_seconds: 0.674388184999998
+  rss_peak_kib: 52576
+  as_peak_kib: 514020
   exitstatus: 0
   signal:
   safe: true
@@ -1377,9 +1377,9 @@ samples:
   output_bytes: 7901
   warnings: []
   exception:
-  elapsed_seconds: 0.4177266480000128
-  rss_peak_kib: 32392
-  as_peak_kib: 491620
+  elapsed_seconds: 0.6731583270000101
+  rss_peak_kib: 52492
+  as_peak_kib: 513912
   exitstatus: 0
   signal:
   safe: true
@@ -1393,9 +1393,9 @@ samples:
   output_bytes: 7901
   warnings: []
   exception:
-  elapsed_seconds: 0.418170559999993
-  rss_peak_kib: 32360
-  as_peak_kib: 491612
+  elapsed_seconds: 0.6629014700000084
+  rss_peak_kib: 52584
+  as_peak_kib: 514028
   exitstatus: 0
   signal:
   safe: true
@@ -1409,9 +1409,9 @@ samples:
   output_bytes: 391207
   warnings: []
   exception:
-  elapsed_seconds: 0.49898308600000973
-  rss_peak_kib: 35984
-  as_peak_kib: 628000
+  elapsed_seconds: 0.7467528109999648
+  rss_peak_kib: 54776
+  as_peak_kib: 649260
   exitstatus: 0
   signal:
   safe: true
@@ -1425,9 +1425,9 @@ samples:
   output_bytes: 391207
   warnings: []
   exception:
-  elapsed_seconds: 0.4996932239999978
-  rss_peak_kib: 35872
-  as_peak_kib: 627944
+  elapsed_seconds: 0.7563404900000137
+  rss_peak_kib: 54800
+  as_peak_kib: 649268
   exitstatus: 0
   signal:
   safe: true
@@ -1441,9 +1441,9 @@ samples:
   output_bytes: 391207
   warnings: []
   exception:
-  elapsed_seconds: 0.48927645499998107
-  rss_peak_kib: 36044
-  as_peak_kib: 627992
+  elapsed_seconds: 0.7552275599999803
+  rss_peak_kib: 55728
+  as_peak_kib: 649260
   exitstatus: 0
   signal:
   safe: true
@@ -1460,9 +1460,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 0.4789310769999986
-  rss_peak_kib: 37788
-  as_peak_kib: 629440
+  elapsed_seconds: 0.7151638330000196
+  rss_peak_kib: 57344
+  as_peak_kib: 651672
   exitstatus: 0
   signal:
   safe: true
@@ -1479,9 +1479,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 0.47920599200000424
-  rss_peak_kib: 37780
-  as_peak_kib: 629444
+  elapsed_seconds: 0.7237049290000073
+  rss_peak_kib: 58456
+  as_peak_kib: 652580
   exitstatus: 0
   signal:
   safe: true
@@ -1498,9 +1498,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 0.4807735679999894
-  rss_peak_kib: 37776
-  as_peak_kib: 629440
+  elapsed_seconds: 0.7344851219999669
+  rss_peak_kib: 57268
+  as_peak_kib: 651668
   exitstatus: 0
   signal:
   safe: true
@@ -1517,9 +1517,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 0.49942758999998205
-  rss_peak_kib: 38532
-  as_peak_kib: 628096
+  elapsed_seconds: 0.7464509980000003
+  rss_peak_kib: 59716
+  as_peak_kib: 652512
   exitstatus: 0
   signal:
   safe: true
@@ -1536,9 +1536,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 0.4992907609999975
-  rss_peak_kib: 38592
-  as_peak_kib: 628112
+  elapsed_seconds: 0.7476079449999702
+  rss_peak_kib: 58716
+  as_peak_kib: 651684
   exitstatus: 0
   signal:
   safe: true
@@ -1555,9 +1555,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 0.4994797290000008
-  rss_peak_kib: 38592
-  as_peak_kib: 628104
+  elapsed_seconds: 0.7466288609999765
+  rss_peak_kib: 59704
+  as_peak_kib: 652504
   exitstatus: 0
   signal:
   safe: true
@@ -1574,9 +1574,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 0.4592153920000044
-  rss_peak_kib: 33352
-  as_peak_kib: 492480
+  elapsed_seconds: 0.7163603489999559
+  rss_peak_kib: 53188
+  as_peak_kib: 514768
   exitstatus: 0
   signal:
   safe: true
@@ -1593,9 +1593,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 0.4591355329999942
-  rss_peak_kib: 33252
-  as_peak_kib: 492436
+  elapsed_seconds: 0.7252716120000287
+  rss_peak_kib: 53148
+  as_peak_kib: 514620
   exitstatus: 0
   signal:
   safe: true
@@ -1612,9 +1612,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 0.4586187550000034
-  rss_peak_kib: 33384
-  as_peak_kib: 492480
+  elapsed_seconds: 0.7051171819999809
+  rss_peak_kib: 53212
+  as_peak_kib: 514756
   exitstatus: 0
   signal:
   safe: true
@@ -1628,9 +1628,9 @@ samples:
   output_bytes: 17093
   warnings: []
   exception:
-  elapsed_seconds: 0.5296364550000021
-  rss_peak_kib: 38596
-  as_peak_kib: 628996
+  elapsed_seconds: 0.7862953169999969
+  rss_peak_kib: 59388
+  as_peak_kib: 652780
   exitstatus: 0
   signal:
   safe: true
@@ -1644,9 +1644,9 @@ samples:
   output_bytes: 17093
   warnings: []
   exception:
-  elapsed_seconds: 0.5396842719999881
-  rss_peak_kib: 38752
-  as_peak_kib: 629028
+  elapsed_seconds: 0.7871704640000416
+  rss_peak_kib: 59364
+  as_peak_kib: 652768
   exitstatus: 0
   signal:
   safe: true
@@ -1660,9 +1660,9 @@ samples:
   output_bytes: 17093
   warnings: []
   exception:
-  elapsed_seconds: 0.5403788739999982
-  rss_peak_kib: 38656
-  as_peak_kib: 628988
+  elapsed_seconds: 0.7872052719999942
+  rss_peak_kib: 59384
+  as_peak_kib: 652772
   exitstatus: 0
   signal:
   safe: true
@@ -1676,9 +1676,9 @@ samples:
   output_bytes: 5797
   warnings: []
   exception:
-  elapsed_seconds: 0.4383457920000069
-  rss_peak_kib: 33284
-  as_peak_kib: 492456
+  elapsed_seconds: 0.7038676480000277
+  rss_peak_kib: 53156
+  as_peak_kib: 514680
   exitstatus: 0
   signal:
   safe: true
@@ -1692,9 +1692,9 @@ samples:
   output_bytes: 5797
   warnings: []
   exception:
-  elapsed_seconds: 0.43813622199999713
-  rss_peak_kib: 33148
-  as_peak_kib: 492428
+  elapsed_seconds: 0.7047570519999908
+  rss_peak_kib: 53180
+  as_peak_kib: 514528
   exitstatus: 0
   signal:
   safe: true
@@ -1708,9 +1708,9 @@ samples:
   output_bytes: 5797
   warnings: []
   exception:
-  elapsed_seconds: 0.43848586699999714
-  rss_peak_kib: 33292
-  as_peak_kib: 492452
+  elapsed_seconds: 0.7064174070000035
+  rss_peak_kib: 52984
+  as_peak_kib: 514532
   exitstatus: 0
   signal:
   safe: true
@@ -1719,6 +1719,6 @@ samples:
     time: monotonic parent watchdog
     address_space: child RLIMIT_AS
 derived_limits:
-  timeout_seconds: 5
-  rss_cap_mib: 233
-  as_cap_mib: 1415
+  timeout_seconds: 7
+  rss_cap_mib: 282
+  as_cap_mib: 1457

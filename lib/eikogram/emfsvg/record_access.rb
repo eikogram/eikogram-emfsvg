@@ -22,7 +22,7 @@ module Eikogram
         IntersectClipRect ExcludeClipRect BeginPath EndPath CloseFigure FillPath StrokePath
         StrokeAndFillPath Polygon Polyline PolyBezier PolyBezierTo PolylineTo Polygon16 Polyline16
         PolyBezier16 PolyBezierTo16 PolylineTo16
-      ].to_h { |name| [Emf::Emr::Binary::Records.const_get(name), true] }.compare_by_identity.freeze
+      ].to_h { |name| [Eikogram::Emf::Emr::Binary::Records.const_get(name), true] }.compare_by_identity.freeze
 
       module_function
 

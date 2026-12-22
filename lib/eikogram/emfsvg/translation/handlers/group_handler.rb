@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "emf"
+require "eikogram-emf"
 
 module Eikogram
   module Emfsvg
@@ -10,14 +10,14 @@ module Eikogram
         # children + RestoreDC. Matches EMF→SVG's reverse transform_group
         # emission.
         class GroupHandler
-          include Emf::Emr::Binary::TypeCodes
+          include Eikogram::Emf::Emr::Binary::TypeCodes
 
           def self.call(element, context)
             new.translate(element, context)
           end
 
           def translate(element, context)
-            context.emit(Emf::Emr::Binary::Records::SaveDc, i_type: SAVEDC)
+            context.emit(Eikogram::Emf::Emr::Binary::Records::SaveDc, i_type: SAVEDC)
             # Always emit SetWorldTransform — emfsvg's EMF→SVG renderer
             # emits `<g transform="matrix(...)">` for every SetWorldTransform
             # record, regardless of whether the matrix is identity. Skipping
@@ -25,7 +25,7 @@ module Eikogram
             emit_world_transform(element.transform_matrix, context)
             context.begin_selected_clip(element)
             element.children.each { |child| context.dispatch(child) }
-            context.emit(Emf::Emr::Binary::Records::RestoreDc,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::RestoreDc,
                          i_type: RESTOREDC, saved_dc: -1)
             context.finish_selected_clip(element)
             context.finish_carried_clip(element)
@@ -38,7 +38,7 @@ module Eikogram
           private
 
           def emit_world_transform(matrix, context)
-            context.emit(Emf::Emr::Binary::Records::SetWorldTransform,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::SetWorldTransform,
                          i_type: SETWORLDTRANSFORM,
                          xform: context.xform_wire_from(matrix))
           end
