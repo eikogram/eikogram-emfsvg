@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "emf"
+require "eikogram-emf"
 
 module Eikogram
   module Emfsvg
@@ -9,7 +9,7 @@ module Eikogram
         # Translate <ellipse> to EMR_ELLIPSE.
         class EllipseHandler
           include SharedGdi
-          include Emf::Emr::Binary::TypeCodes
+          include Eikogram::Emf::Emr::Binary::TypeCodes
 
           def self.call(element, context)
             new.translate(element, context)
@@ -19,7 +19,7 @@ module Eikogram
             with_gdi_state(element, context) do
               box = context.rect_attrs(element.cx - element.rx, element.cy - element.ry,
                                        element.cx + element.rx, element.cy + element.ry)
-              context.emit(Emf::Emr::Binary::Records::Ellipse,
+              context.emit(Eikogram::Emf::Emr::Binary::Records::Ellipse,
                            i_type: ELLIPSE, rcl_box: box)
             end
           end

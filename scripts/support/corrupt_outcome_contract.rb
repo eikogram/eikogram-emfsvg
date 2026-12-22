@@ -204,7 +204,8 @@ module Eikogram
       end
 
       def resource_cause?(cause)
-        exact_keys?(cause, %w[actual class limit message resource]) && cause["class"] == "Emf::ResourceLimitError" &&
+        exact_keys?(cause,
+                    %w[actual class limit message resource]) && cause["class"] == "Eikogram::Emf::ResourceLimitError" &&
           cause["message"].is_a?(String) && resource_metadata?(cause)
       end
 

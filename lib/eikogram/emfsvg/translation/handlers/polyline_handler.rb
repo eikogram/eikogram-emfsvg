@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "emf"
+require "eikogram-emf"
 
 module Eikogram
   module Emfsvg
@@ -9,7 +9,7 @@ module Eikogram
         # Translate <polyline> to EMR_POLYLINE.
         class PolylineHandler
           include SharedGdi
-          include Emf::Emr::Binary::TypeCodes
+          include Eikogram::Emf::Emr::Binary::TypeCodes
 
           def self.call(element, context)
             new.translate(element, context)
@@ -29,9 +29,9 @@ module Eikogram
             bounds = bounding_box(points, context)
             wire_points = points.map { |x, y| context.point_attrs(x, y) }
             record_class = if element.is_a?(Svg::Elements::Polygon)
-                             Emf::Emr::Binary::Records::Polygon
+                             Eikogram::Emf::Emr::Binary::Records::Polygon
                            else
-                             Emf::Emr::Binary::Records::Polyline
+                             Eikogram::Emf::Emr::Binary::Records::Polyline
                            end
             i_type = element.is_a?(Svg::Elements::Polygon) ? POLYGON : POLYLINE
             context.emit(record_class,

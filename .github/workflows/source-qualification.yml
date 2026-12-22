@@ -32,11 +32,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y fontconfig p7zip-full
-          runtime_root="$(bundle show emf)"
+          runtime_root="$(bundle show eikogram-emf)"
           runtime_revision="$(ruby -ryaml -e 'puts YAML.safe_load_file("spec/fixtures/parity_manifest.yml").dig("provenance", "runtime", "source_revision")')"
           test "$(git -C "$runtime_root" rev-parse HEAD)" = "$runtime_revision"
           # Bundler serializes this file when installing a Git dependency.
-          git -C "$runtime_root" restore --source HEAD -- emf.gemspec
+          git -C "$runtime_root" restore --source HEAD -- eikogram-emf.gemspec
           git -C "$runtime_root" diff --exit-code HEAD
           corpus_revision="$(ruby -ryaml -e 'puts YAML.safe_load_file("spec/fixtures/parity_manifest.yml").dig("provenance", "corpus", "revision")')"
           corpus_root="$RUNNER_TEMP/emfsvg-parity-corpus"
@@ -67,7 +67,7 @@ jobs:
           mkdir -p "$installed"
           # Run outside Bundler and the runtime checkout; dependencies remain available.
           env -u RUBYOPT -u RUBYLIB -u BUNDLE_GEMFILE GEM_HOME="$installed" \
-            gem install "$SOURCE_EVIDENCE"/package/emf-*.gem --no-document
+            gem install "$SOURCE_EVIDENCE"/package/eikogram-emf-*.gem --no-document
           probe="$GITHUB_WORKSPACE/scripts/support/installed_source_contract_probe.rb"
           fixture="$GITHUB_WORKSPACE/spec/fixtures/image1.emf"
           cd "$RUNNER_TEMP"

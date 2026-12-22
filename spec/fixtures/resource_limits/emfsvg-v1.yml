@@ -85,7 +85,7 @@ inputs:
       class: Eikogram::Emfsvg::ParseError
       message: truncated EMF header (claimed 59296, got 1444)
       cause:
-        class: Emf::FormatError
+        class: Eikogram::Emf::FormatError
         message: truncated EMF header (claimed 59296, got 1444)
 - name: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215339.emf
   sha256: 4817e49ba45ad8009926e3c8831fca360731b7cee8524db892db34e1190fc884
@@ -116,7 +116,7 @@ inputs:
       class: Eikogram::Emfsvg::ParseError
       message: unrecognised format (first uint32=0x00000073)
       cause:
-        class: Emf::FormatError
+        class: Eikogram::Emf::FormatError
         message: unrecognised format (first uint32=0x00000073)
 - name: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-140817.emf
   sha256: a13446c89e802378dc3fe4dc78ab500090aa70b861544ecb7d1e50be72dbfaff
@@ -653,7 +653,7 @@ samples:
     class: Eikogram::Emfsvg::ParseError
     message: truncated EMF header (claimed 59296, got 1444)
     cause:
-      class: Emf::FormatError
+      class: Eikogram::Emf::FormatError
       message: truncated EMF header (claimed 59296, got 1444)
   elapsed_seconds: 0.3772188270000072
   rss_peak_kib: 29924
@@ -674,7 +674,7 @@ samples:
     class: Eikogram::Emfsvg::ParseError
     message: truncated EMF header (claimed 59296, got 1444)
     cause:
-      class: Emf::FormatError
+      class: Eikogram::Emf::FormatError
       message: truncated EMF header (claimed 59296, got 1444)
   elapsed_seconds: 0.37725957600000015
   rss_peak_kib: 29892
@@ -695,7 +695,7 @@ samples:
     class: Eikogram::Emfsvg::ParseError
     message: truncated EMF header (claimed 59296, got 1444)
     cause:
-      class: Emf::FormatError
+      class: Eikogram::Emf::FormatError
       message: truncated EMF header (claimed 59296, got 1444)
   elapsed_seconds: 0.3875510069999848
   rss_peak_kib: 30448
@@ -908,7 +908,7 @@ samples:
     class: Eikogram::Emfsvg::ParseError
     message: unrecognised format (first uint32=0x00000073)
     cause:
-      class: Emf::FormatError
+      class: Eikogram::Emf::FormatError
       message: unrecognised format (first uint32=0x00000073)
   elapsed_seconds: 0.37678172599999016
   rss_peak_kib: 30012
@@ -929,7 +929,7 @@ samples:
     class: Eikogram::Emfsvg::ParseError
     message: unrecognised format (first uint32=0x00000073)
     cause:
-      class: Emf::FormatError
+      class: Eikogram::Emf::FormatError
       message: unrecognised format (first uint32=0x00000073)
   elapsed_seconds: 0.38743849399998
   rss_peak_kib: 30160
@@ -950,7 +950,7 @@ samples:
     class: Eikogram::Emfsvg::ParseError
     message: unrecognised format (first uint32=0x00000073)
     cause:
-      class: Emf::FormatError
+      class: Eikogram::Emf::FormatError
       message: unrecognised format (first uint32=0x00000073)
   elapsed_seconds: 0.3869682540000099
   rss_peak_kib: 30136

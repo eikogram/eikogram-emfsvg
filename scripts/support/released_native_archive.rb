@@ -9,7 +9,7 @@ module Eikogram
     # Verifies the registry archive before exporting its Linux library and attestation.
     module ReleasedNativeArchive
       PLATFORM = "x86_64-linux-gnu"
-      ROOT = "lib/emf/native"
+      ROOT = "lib/eikogram/emf/native"
 
       def self.extract!(manifest_path, package_path, library_path, provenance_path)
         manifest = YAML.safe_load_file(manifest_path).fetch("provenance")
@@ -20,7 +20,8 @@ module Eikogram
         end
         package = Gem::Package.new(package_path)
         spec = package.spec
-        valid = spec.name == "emf" && spec.version.to_s == runtime.fetch("version") && spec.platform.to_s == PLATFORM
+        valid = spec.name == "eikogram-emf" && spec.version.to_s == runtime.fetch("version") &&
+                spec.platform.to_s == PLATFORM
         reject!("native package name, version or platform mismatch") unless valid
 
         Dir.mktmpdir("released-native-") do |directory|

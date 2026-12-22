@@ -8,16 +8,16 @@ RSpec.describe Eikogram::Emfsvg::DeviceContext do
     expect(dc.pen).to be_a(Eikogram::Emfsvg::Pen)
     expect(dc.brush).to be_a(Eikogram::Emfsvg::Brush)
     expect(dc.world_transform).to be_identity
-    expect(dc.text_color).to eq(Emf::Model::Geometry::Color.black)
+    expect(dc.text_color).to eq(Eikogram::Emf::Model::Geometry::Color.black)
   end
 
   it "dup produces an independent copy" do
     dc = described_class.new
-    dc.text_color = Emf::Model::Geometry::Color.white
+    dc.text_color = Eikogram::Emf::Model::Geometry::Color.white
     other = dc.dup
-    other.text_color = Emf::Model::Geometry::Color.black
-    expect(dc.text_color).to eq(Emf::Model::Geometry::Color.white)
-    expect(other.text_color).to eq(Emf::Model::Geometry::Color.black)
+    other.text_color = Eikogram::Emf::Model::Geometry::Color.black
+    expect(dc.text_color).to eq(Eikogram::Emf::Model::Geometry::Color.white)
+    expect(other.text_color).to eq(Eikogram::Emf::Model::Geometry::Color.black)
   end
 
   it "dup shares the immutable pen, brush and font and keeps selection independent" do
@@ -78,15 +78,15 @@ RSpec.describe Eikogram::Emfsvg::TransformStack do
   it "pushes snapshots and restores by negative offset" do
     stack = described_class.new
     dc1 = Eikogram::Emfsvg::DeviceContext.new
-    dc1.text_color = Emf::Model::Geometry::Color.white
+    dc1.text_color = Eikogram::Emf::Model::Geometry::Color.white
     dc2 = Eikogram::Emfsvg::DeviceContext.new
-    dc2.text_color = Emf::Model::Geometry::Color.new(red: 255, green: 0, blue: 0)
+    dc2.text_color = Eikogram::Emf::Model::Geometry::Color.new(red: 255, green: 0, blue: 0)
     stack.push(dc1)
     stack.push(dc2)
     # RestoreDC(-1) restores the most recently saved state (top of stack).
     # This mirrors libemf2svg's restoreDeviceContext which walks the stack
     # starting at the top for negative indices.
     restored = stack.restore(-1)
-    expect(restored.text_color).to eq(Emf::Model::Geometry::Color.new(red: 255, green: 0, blue: 0))
+    expect(restored.text_color).to eq(Eikogram::Emf::Model::Geometry::Color.new(red: 255, green: 0, blue: 0))
   end
 end

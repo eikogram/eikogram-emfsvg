@@ -26,7 +26,7 @@ RSpec.describe Eikogram::Emfsvg::InstalledSourceContractProbe do
       home, = installed_source_fixture(directory, revision: "0" * 40)
       expect do
         described_class.call(home, InstalledSourceContractFixture::REVISION, "/missing/image.emf")
-      end.to raise_error("installed emf source revision mismatch")
+      end.to raise_error("installed eikogram-emf source revision mismatch")
     end
   end
 
@@ -35,7 +35,7 @@ RSpec.describe Eikogram::Emfsvg::InstalledSourceContractProbe do
       home, = installed_source_fixture(directory, metadata_revision: "1" * 40)
       expect do
         described_class.call(home, InstalledSourceContractFixture::REVISION, "/missing/image.emf")
-      end.to raise_error("installed emf provenance revision mismatch")
+      end.to raise_error("installed eikogram-emf provenance revision mismatch")
     end
   end
 
@@ -50,7 +50,7 @@ RSpec.describe Eikogram::Emfsvg::InstalledSourceContractProbe do
   end
 
   context "when checking the installed wrapper's resource decoder" do
-    let(:failure) { Emf::ResourceLimitError.new(resource: :input_bytes, limit: 87, actual: 88) }
+    let(:failure) { Eikogram::Emf::ResourceLimitError.new(resource: :input_bytes, limit: 87, actual: 88) }
     let(:freed) { [] }
     let(:loader) { InstalledResourceProbeFixture::Loader.new(failure, 42, freed) }
 
@@ -60,7 +60,7 @@ RSpec.describe Eikogram::Emfsvg::InstalledSourceContractProbe do
     end
 
     it "rejects stale native limit metadata while freeing the handle" do
-      loader.failure = Emf::ResourceLimitError.new(resource: :input_bytes, limit: 86, actual: 88)
+      loader.failure = Eikogram::Emf::ResourceLimitError.new(resource: :input_bytes, limit: 86, actual: 88)
       expect { loader.verify_input_limit }.to raise_error("native resource metadata mismatch")
       expect(freed).to eq([[:emf_document_free, 42]])
     end

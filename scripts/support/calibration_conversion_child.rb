@@ -20,14 +20,14 @@ module Eikogram
         end
 
         def self.selection
-          { "selected" => Emf.backend.to_s, "method" => "Emf.backend", "public_contract" => true }
+          { "selected" => Eikogram::Emf.backend.to_s, "method" => "Eikogram::Emf.backend", "public_contract" => true }
         end
 
         def self.call(request)
           require "eikogram/emfsvg"
-          path = $LOADED_FEATURES.find { |feature| feature.end_with?("/emf.rb") }
+          path = $LOADED_FEATURES.find { |feature| feature.end_with?("/eikogram-emf.rb") }
           runtime = { "entrypoint" => File.realpath(path), "sha256" => Digest::SHA256.file(path).hexdigest,
-                      "version" => Emf::VERSION }
+                      "version" => Eikogram::Emf::VERSION }
           before = selection
           bytes = File.binread(request.fetch("path"))
           digest = Digest::SHA256.hexdigest(bytes)

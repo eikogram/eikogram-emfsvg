@@ -13,8 +13,8 @@ RSpec.describe "canonical open path paint provenance" do
       path = source_lines.fetch(line - 1).strip
       records, output = convert(path)
 
-      expect(records.grep(Emf::Emr::Binary::Records::StrokeAndFillPath).size).to eq(1)
-      expect(records.grep(Emf::Emr::Binary::Records::CloseFigure)).to be_empty
+      expect(records.grep(Eikogram::Emf::Emr::Binary::Records::StrokeAndFillPath).size).to eq(1)
+      expect(records.grep(Eikogram::Emf::Emr::Binary::Records::CloseFigure)).to be_empty
       expect(output.lines.find { |item| item.start_with?("<path ") }.strip).to eq(path)
     end
   end
@@ -23,7 +23,7 @@ RSpec.describe "canonical open path paint provenance" do
     path = source_lines.fetch(27).strip
     records, output = convert(path)
 
-    expect(records.grep(Emf::Emr::Binary::Records::PolyBezierTo).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::PolyBezierTo).size).to eq(1)
     expect(output).to include(path)
   end
 
@@ -31,7 +31,7 @@ RSpec.describe "canonical open path paint provenance" do
     path = source_lines.fetch(24).strip
     records, output = convert(path)
 
-    expect(records.grep(Emf::Emr::Binary::Records::PolyBezier).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::PolyBezier).size).to eq(1)
     expect(output).to include(path)
   end
 
@@ -39,8 +39,8 @@ RSpec.describe "canonical open path paint provenance" do
     path = source_lines.fetch(17).strip.sub("  fill=", " fill=")
     records, = convert(path)
 
-    expect(records.grep(Emf::Emr::Binary::Records::Polyline).size).to eq(1)
-    expect(records.grep(Emf::Emr::Binary::Records::StrokeAndFillPath)).to be_empty
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::Polyline).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::StrokeAndFillPath)).to be_empty
   end
 
   it "preserves the following unfilled drawing and its independent style" do
@@ -49,7 +49,7 @@ RSpec.describe "canonical open path paint provenance" do
     records, output = convert(first + following)
     paths = Leptris::XML.parse(output).xpath("//*[local-name()='path']")
 
-    expect(records.grep(Emf::Emr::Binary::Records::StrokeAndFillPath).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::StrokeAndFillPath).size).to eq(1)
     expect(paths.size).to eq(2)
     expect(paths.first["fill"]).to eq("#808080")
     expect(paths.last["d"]).to eq("M 1.0000,2.0000 L 3.0000,4.0000 ")
@@ -60,7 +60,7 @@ RSpec.describe "canonical open path paint provenance" do
   it "keeps ordinary SVG on its existing record strategy" do
     records, = convert('<path d="M 1,2 C 3,4 5,6 7,8" fill="none" stroke="black"/>')
 
-    expect(records.grep(Emf::Emr::Binary::Records::PolyBezier).size).to eq(1)
-    expect(records.grep(Emf::Emr::Binary::Records::StrokePath)).to be_empty
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::PolyBezier).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::StrokePath)).to be_empty
   end
 end

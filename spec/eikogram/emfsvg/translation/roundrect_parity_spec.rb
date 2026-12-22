@@ -13,7 +13,7 @@ RSpec.describe "rounded rectangle parity" do
 
   it "preserves unequal corner radii through the public roundtrip" do
     bytes = Eikogram::Emfsvg.from_svg(svg)
-    corners = Emf.parse(bytes).records.map(&:wire).grep(Emf::Emr::Binary::Records::RoundRect).first.szl_corner
+    corners = Eikogram::Emf.parse(bytes).records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::RoundRect).first.szl_corner
 
     expect([corners.cx.to_i, corners.cy.to_i]).to eq([5, 8])
     expect(Eikogram::Emfsvg.from_bytes(bytes)).to include('rx="5.0000" ry="8.0000"')
@@ -21,10 +21,10 @@ RSpec.describe "rounded rectangle parity" do
 
   it "preserves stroked rectangle record selection and geometry" do
     bytes = Eikogram::Emfsvg.from_svg(svg.sub(' rx="5" ry="8"', ' stroke="blue"'))
-    records = Emf.parse(bytes).records.map(&:wire)
+    records = Eikogram::Emf.parse(bytes).records.map(&:wire)
 
-    expect(records.grep(Emf::Emr::Binary::Records::RoundRect)).to be_empty
-    expect(records.grep(Emf::Emr::Binary::Records::Rectangle).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::RoundRect)).to be_empty
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::Rectangle).size).to eq(1)
     expect(Eikogram::Emfsvg.from_bytes(bytes)).to include('x="10.0000" y="20.0000" width="100.0000" height="50.0000"')
   end
 

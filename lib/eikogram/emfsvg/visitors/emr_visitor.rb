@@ -1,132 +1,132 @@
 # frozen_string_literal: true
 
 require "bigdecimal"
-require "emf"
+require "eikogram-emf"
 
 module Eikogram
   module Emfsvg
     module Visitors
-      # Walks Emf::Model::Emr::Records::WireAdapter records and dispatches
+      # Walks Eikogram::Emf::Model::Emr::Records::WireAdapter records and dispatches
       # by underlying wire class to handler methods.
       #
       # WireAdapter is emf's catch-all. Each wire class corresponds to a
       # visit_<class_name_in_snake_case> method here. Adding a handler:
       # 1. Write the method (e.g. `visit_polygon`).
       # 2. Register it in HANDLERS map keyed by the wire class.
-      class EmrVisitor < Emf::Model::Visitor
+      class EmrVisitor < Eikogram::Emf::Model::Visitor
         # Maps wire class -> handler method name (as symbol).
         HANDLERS = {
-          Emf::Emr::Binary::Records::Eof => :visit_eof,
-          Emf::Emr::Binary::Records::SetTextColor => :visit_set_text_color,
-          Emf::Emr::Binary::Records::SetBkColor => :visit_set_bk_color,
-          Emf::Emr::Binary::Records::SetBkMode => :visit_set_bk_mode,
-          Emf::Emr::Binary::Records::SetMapMode => :visit_set_map_mode,
-          Emf::Emr::Binary::Records::SetRop2 => :visit_set_rop2,
-          Emf::Emr::Binary::Records::SetPolyFillMode => :visit_set_poly_fill_mode,
-          Emf::Emr::Binary::Records::SetTextAlign => :visit_set_text_align,
-          Emf::Emr::Binary::Records::SetStretchBltMode => :visit_set_stretch_blt_mode,
-          Emf::Emr::Binary::Records::SaveDc => :visit_save_dc,
-          Emf::Emr::Binary::Records::RestoreDc => :visit_restore_dc,
-          Emf::Emr::Binary::Records::SelectObject => :visit_select_object,
-          Emf::Emr::Binary::Records::DeleteObject => :visit_delete_object,
-          Emf::Emr::Binary::Records::CreatePen => :visit_create_pen,
-          Emf::Emr::Binary::Records::CreateBrushIndirect => :visit_create_brush_indirect,
-          Emf::Emr::Binary::Records::SetWindowOrgEx => :visit_set_window_org_ex,
-          Emf::Emr::Binary::Records::SetWindowExtEx => :visit_set_window_ext_ex,
-          Emf::Emr::Binary::Records::SetViewportOrgEx => :visit_set_viewport_org_ex,
-          Emf::Emr::Binary::Records::SetViewportExtEx => :visit_set_viewport_ext_ex,
-          Emf::Emr::Binary::Records::MoveToEx => :visit_move_to_ex,
-          Emf::Emr::Binary::Records::LineTo => :visit_line_to,
-          Emf::Emr::Binary::Records::Rectangle => :visit_rectangle,
-          Emf::Emr::Binary::Records::Ellipse => :visit_ellipse,
-          Emf::Emr::Binary::Records::RoundRect => :visit_round_rect,
-          Emf::Emr::Binary::Records::Arc => :visit_arc,
-          Emf::Emr::Binary::Records::ArcTo => :visit_arc_to,
-          Emf::Emr::Binary::Records::Chord => :visit_chord,
-          Emf::Emr::Binary::Records::Pie => :visit_pie,
-          Emf::Emr::Binary::Records::Polygon => :visit_polygon,
-          Emf::Emr::Binary::Records::Polyline => :visit_polyline,
-          Emf::Emr::Binary::Records::Polygon16 => :visit_polygon16,
-          Emf::Emr::Binary::Records::Polyline16 => :visit_polyline16,
-          Emf::Emr::Binary::Records::PolyBezier => :visit_poly_bezier,
-          Emf::Emr::Binary::Records::PolyBezier16 => :visit_poly_bezier16,
-          Emf::Emr::Binary::Records::PolyBezierTo => :visit_poly_bezier_to,
-          Emf::Emr::Binary::Records::PolyBezierTo16 => :visit_poly_bezier_to16,
-          Emf::Emr::Binary::Records::PolylineTo => :visit_polyline_to,
-          Emf::Emr::Binary::Records::PolylineTo16 => :visit_polyline_to16,
-          Emf::Emr::Binary::Records::BeginPath => :visit_begin_path,
-          Emf::Emr::Binary::Records::EndPath => :visit_end_path,
-          Emf::Emr::Binary::Records::CloseFigure => :visit_close_figure,
-          Emf::Emr::Binary::Records::FillPath => :visit_fill_path,
-          Emf::Emr::Binary::Records::StrokePath => :visit_stroke_path,
-          Emf::Emr::Binary::Records::StrokeAndFillPath => :visit_stroke_and_fill_path,
-          Emf::Emr::Binary::Records::AbortPath => :visit_abort_path,
-          Emf::Emr::Binary::Records::SetWorldTransform => :visit_set_world_transform,
-          Emf::Emr::Binary::Records::ModifyWorldTransform => :visit_modify_world_transform,
-          Emf::Emr::Binary::Records::SetMiterLimit => :visit_set_miter_limit,
-          Emf::Emr::Binary::Records::Comment => :visit_comment,
-          Emf::Emr::Binary::Records::SetPixelV => :visit_set_pixel_v,
-          Emf::Emr::Binary::Records::CreateFontIndirectW => :visit_create_font_indirect_w,
-          Emf::Emr::Binary::Records::ExtTextOutW => :visit_ext_text_out_w,
-          Emf::Emr::Binary::Records::ExtTextOutA => :visit_ext_text_out_a,
-          Emf::Emr::Binary::Records::SmallTextOut => :visit_small_text_out,
-          Emf::Emr::Binary::Records::IntersectClipRect => :visit_intersect_clip_rect,
-          Emf::Emr::Binary::Records::ExcludeClipRect => :visit_exclude_clip_rect,
-          Emf::Emr::Binary::Records::SetBrushOrgEx => :visit_set_brush_org_ex,
-          Emf::Emr::Binary::Records::SetMetArgn => :visit_set_metargn,
-          Emf::Emr::Binary::Records::OffsetClipRgn => :visit_offset_clip_rgn,
-          Emf::Emr::Binary::Records::SetIcmMode => :visit_set_icm_mode,
-          Emf::Emr::Binary::Records::SetLayout => :visit_set_layout,
-          Emf::Emr::Binary::Records::ScaleViewportExtEx => :visit_scale_viewport_ext_ex,
-          Emf::Emr::Binary::Records::ScaleWindowExtEx => :visit_scale_window_ext_ex,
-          Emf::Emr::Binary::Records::SetMapperFlags => :visit_set_mapper_flags,
-          Emf::Emr::Binary::Records::SetArcDirection => :visit_set_arc_direction,
-          Emf::Emr::Binary::Records::RealizePalette => :visit_realize_palette,
-          Emf::Emr::Binary::Records::SelectPalette => :visit_select_palette,
-          Emf::Emr::Binary::Records::CreatePalette => :visit_create_palette,
-          Emf::Emr::Binary::Records::ResizePalette => :visit_resize_palette,
-          Emf::Emr::Binary::Records::SetPaletteEntries => :visit_set_palette_entries,
-          Emf::Emr::Binary::Records::PolyPolygon => :visit_poly_polygon,
-          Emf::Emr::Binary::Records::PolyPolygon16 => :visit_poly_polygon16,
-          Emf::Emr::Binary::Records::PolyPolyline => :visit_poly_polyline,
-          Emf::Emr::Binary::Records::PolyPolyline16 => :visit_poly_polyline16,
-          Emf::Emr::Binary::Records::PolyDraw => :visit_poly_draw,
-          Emf::Emr::Binary::Records::PolyDraw16 => :visit_poly_draw16,
-          Emf::Emr::Binary::Records::AngleArc => :visit_angle_arc,
-          Emf::Emr::Binary::Records::DrawEscape => :visit_draw_escape,
-          Emf::Emr::Binary::Records::ExtEscape => :visit_ext_escape,
-          Emf::Emr::Binary::Records::NamedEscape => :visit_named_escape,
-          Emf::Emr::Binary::Records::SetLinkedUfis => :visit_set_linked_ufis,
-          Emf::Emr::Binary::Records::ForceUfiMapping => :visit_force_ufi_mapping,
-          Emf::Emr::Binary::Records::ColorCorrectPalette => :visit_color_correct_palette,
-          Emf::Emr::Binary::Records::SetIcmProfileA => :visit_set_icm_profile_a,
-          Emf::Emr::Binary::Records::SetIcmProfileW => :visit_set_icm_profile_w,
-          Emf::Emr::Binary::Records::ColorMatchToTargetW => :visit_color_match_to_target_w,
-          Emf::Emr::Binary::Records::CreateColorspace => :visit_create_colorspace,
-          Emf::Emr::Binary::Records::CreateColorspaceW => :visit_create_colorspace_w,
-          Emf::Emr::Binary::Records::SetColorspace => :visit_set_colorspace,
-          Emf::Emr::Binary::Records::DeleteColorspace => :visit_delete_colorspace,
-          Emf::Emr::Binary::Records::GlsRecord => :visit_gls_record,
-          Emf::Emr::Binary::Records::GlsBoundedRecord => :visit_gls_bounded_record,
-          Emf::Emr::Binary::Records::PixelFormat => :visit_pixel_format,
-          Emf::Emr::Binary::Records::PolyTextOutA => :visit_poly_text_out_a,
-          Emf::Emr::Binary::Records::PolyTextOutW => :visit_poly_text_out_w,
-          Emf::Emr::Binary::Records::SetTextJustification => :visit_set_text_justification,
-          Emf::Emr::Binary::Records::CreateMonoBrush => :visit_create_mono_brush,
-          Emf::Emr::Binary::Records::CreateDibPatternBrushPt => :visit_create_dib_pattern_brush_pt,
-          Emf::Emr::Binary::Records::ExtCreatePen => :visit_ext_create_pen,
-          Emf::Emr::Binary::Records::StretchDIBits => :visit_stretch_dibits,
-          Emf::Emr::Binary::Records::AlphaBlend => :visit_alpha_blend,
-          Emf::Emr::Binary::Records::TransparentBlt => :visit_transparent_blt,
-          Emf::Emr::Binary::Records::BitBlt => :visit_bit_blt,
-          Emf::Emr::Binary::Records::StretchBlt => :visit_stretch_blt,
-          Emf::Emr::Binary::Records::ExtSelectClipRgn => :visit_ext_select_clip_rgn,
-          Emf::Emr::Binary::Records::SelectClipPath => :visit_select_clip_path,
-          Emf::Emr::Binary::Records::GradientFill => :visit_gradient_fill,
-          Emf::Emr::Binary::Records::FillRgn => :visit_fill_rgn,
-          Emf::Emr::Binary::Records::FrameRgn => :visit_frame_rgn,
-          Emf::Emr::Binary::Records::InvertRgn => :visit_invert_rgn,
-          Emf::Emr::Binary::Records::PaintRgn => :visit_paint_rgn
+          Eikogram::Emf::Emr::Binary::Records::Eof => :visit_eof,
+          Eikogram::Emf::Emr::Binary::Records::SetTextColor => :visit_set_text_color,
+          Eikogram::Emf::Emr::Binary::Records::SetBkColor => :visit_set_bk_color,
+          Eikogram::Emf::Emr::Binary::Records::SetBkMode => :visit_set_bk_mode,
+          Eikogram::Emf::Emr::Binary::Records::SetMapMode => :visit_set_map_mode,
+          Eikogram::Emf::Emr::Binary::Records::SetRop2 => :visit_set_rop2,
+          Eikogram::Emf::Emr::Binary::Records::SetPolyFillMode => :visit_set_poly_fill_mode,
+          Eikogram::Emf::Emr::Binary::Records::SetTextAlign => :visit_set_text_align,
+          Eikogram::Emf::Emr::Binary::Records::SetStretchBltMode => :visit_set_stretch_blt_mode,
+          Eikogram::Emf::Emr::Binary::Records::SaveDc => :visit_save_dc,
+          Eikogram::Emf::Emr::Binary::Records::RestoreDc => :visit_restore_dc,
+          Eikogram::Emf::Emr::Binary::Records::SelectObject => :visit_select_object,
+          Eikogram::Emf::Emr::Binary::Records::DeleteObject => :visit_delete_object,
+          Eikogram::Emf::Emr::Binary::Records::CreatePen => :visit_create_pen,
+          Eikogram::Emf::Emr::Binary::Records::CreateBrushIndirect => :visit_create_brush_indirect,
+          Eikogram::Emf::Emr::Binary::Records::SetWindowOrgEx => :visit_set_window_org_ex,
+          Eikogram::Emf::Emr::Binary::Records::SetWindowExtEx => :visit_set_window_ext_ex,
+          Eikogram::Emf::Emr::Binary::Records::SetViewportOrgEx => :visit_set_viewport_org_ex,
+          Eikogram::Emf::Emr::Binary::Records::SetViewportExtEx => :visit_set_viewport_ext_ex,
+          Eikogram::Emf::Emr::Binary::Records::MoveToEx => :visit_move_to_ex,
+          Eikogram::Emf::Emr::Binary::Records::LineTo => :visit_line_to,
+          Eikogram::Emf::Emr::Binary::Records::Rectangle => :visit_rectangle,
+          Eikogram::Emf::Emr::Binary::Records::Ellipse => :visit_ellipse,
+          Eikogram::Emf::Emr::Binary::Records::RoundRect => :visit_round_rect,
+          Eikogram::Emf::Emr::Binary::Records::Arc => :visit_arc,
+          Eikogram::Emf::Emr::Binary::Records::ArcTo => :visit_arc_to,
+          Eikogram::Emf::Emr::Binary::Records::Chord => :visit_chord,
+          Eikogram::Emf::Emr::Binary::Records::Pie => :visit_pie,
+          Eikogram::Emf::Emr::Binary::Records::Polygon => :visit_polygon,
+          Eikogram::Emf::Emr::Binary::Records::Polyline => :visit_polyline,
+          Eikogram::Emf::Emr::Binary::Records::Polygon16 => :visit_polygon16,
+          Eikogram::Emf::Emr::Binary::Records::Polyline16 => :visit_polyline16,
+          Eikogram::Emf::Emr::Binary::Records::PolyBezier => :visit_poly_bezier,
+          Eikogram::Emf::Emr::Binary::Records::PolyBezier16 => :visit_poly_bezier16,
+          Eikogram::Emf::Emr::Binary::Records::PolyBezierTo => :visit_poly_bezier_to,
+          Eikogram::Emf::Emr::Binary::Records::PolyBezierTo16 => :visit_poly_bezier_to16,
+          Eikogram::Emf::Emr::Binary::Records::PolylineTo => :visit_polyline_to,
+          Eikogram::Emf::Emr::Binary::Records::PolylineTo16 => :visit_polyline_to16,
+          Eikogram::Emf::Emr::Binary::Records::BeginPath => :visit_begin_path,
+          Eikogram::Emf::Emr::Binary::Records::EndPath => :visit_end_path,
+          Eikogram::Emf::Emr::Binary::Records::CloseFigure => :visit_close_figure,
+          Eikogram::Emf::Emr::Binary::Records::FillPath => :visit_fill_path,
+          Eikogram::Emf::Emr::Binary::Records::StrokePath => :visit_stroke_path,
+          Eikogram::Emf::Emr::Binary::Records::StrokeAndFillPath => :visit_stroke_and_fill_path,
+          Eikogram::Emf::Emr::Binary::Records::AbortPath => :visit_abort_path,
+          Eikogram::Emf::Emr::Binary::Records::SetWorldTransform => :visit_set_world_transform,
+          Eikogram::Emf::Emr::Binary::Records::ModifyWorldTransform => :visit_modify_world_transform,
+          Eikogram::Emf::Emr::Binary::Records::SetMiterLimit => :visit_set_miter_limit,
+          Eikogram::Emf::Emr::Binary::Records::Comment => :visit_comment,
+          Eikogram::Emf::Emr::Binary::Records::SetPixelV => :visit_set_pixel_v,
+          Eikogram::Emf::Emr::Binary::Records::CreateFontIndirectW => :visit_create_font_indirect_w,
+          Eikogram::Emf::Emr::Binary::Records::ExtTextOutW => :visit_ext_text_out_w,
+          Eikogram::Emf::Emr::Binary::Records::ExtTextOutA => :visit_ext_text_out_a,
+          Eikogram::Emf::Emr::Binary::Records::SmallTextOut => :visit_small_text_out,
+          Eikogram::Emf::Emr::Binary::Records::IntersectClipRect => :visit_intersect_clip_rect,
+          Eikogram::Emf::Emr::Binary::Records::ExcludeClipRect => :visit_exclude_clip_rect,
+          Eikogram::Emf::Emr::Binary::Records::SetBrushOrgEx => :visit_set_brush_org_ex,
+          Eikogram::Emf::Emr::Binary::Records::SetMetArgn => :visit_set_metargn,
+          Eikogram::Emf::Emr::Binary::Records::OffsetClipRgn => :visit_offset_clip_rgn,
+          Eikogram::Emf::Emr::Binary::Records::SetIcmMode => :visit_set_icm_mode,
+          Eikogram::Emf::Emr::Binary::Records::SetLayout => :visit_set_layout,
+          Eikogram::Emf::Emr::Binary::Records::ScaleViewportExtEx => :visit_scale_viewport_ext_ex,
+          Eikogram::Emf::Emr::Binary::Records::ScaleWindowExtEx => :visit_scale_window_ext_ex,
+          Eikogram::Emf::Emr::Binary::Records::SetMapperFlags => :visit_set_mapper_flags,
+          Eikogram::Emf::Emr::Binary::Records::SetArcDirection => :visit_set_arc_direction,
+          Eikogram::Emf::Emr::Binary::Records::RealizePalette => :visit_realize_palette,
+          Eikogram::Emf::Emr::Binary::Records::SelectPalette => :visit_select_palette,
+          Eikogram::Emf::Emr::Binary::Records::CreatePalette => :visit_create_palette,
+          Eikogram::Emf::Emr::Binary::Records::ResizePalette => :visit_resize_palette,
+          Eikogram::Emf::Emr::Binary::Records::SetPaletteEntries => :visit_set_palette_entries,
+          Eikogram::Emf::Emr::Binary::Records::PolyPolygon => :visit_poly_polygon,
+          Eikogram::Emf::Emr::Binary::Records::PolyPolygon16 => :visit_poly_polygon16,
+          Eikogram::Emf::Emr::Binary::Records::PolyPolyline => :visit_poly_polyline,
+          Eikogram::Emf::Emr::Binary::Records::PolyPolyline16 => :visit_poly_polyline16,
+          Eikogram::Emf::Emr::Binary::Records::PolyDraw => :visit_poly_draw,
+          Eikogram::Emf::Emr::Binary::Records::PolyDraw16 => :visit_poly_draw16,
+          Eikogram::Emf::Emr::Binary::Records::AngleArc => :visit_angle_arc,
+          Eikogram::Emf::Emr::Binary::Records::DrawEscape => :visit_draw_escape,
+          Eikogram::Emf::Emr::Binary::Records::ExtEscape => :visit_ext_escape,
+          Eikogram::Emf::Emr::Binary::Records::NamedEscape => :visit_named_escape,
+          Eikogram::Emf::Emr::Binary::Records::SetLinkedUfis => :visit_set_linked_ufis,
+          Eikogram::Emf::Emr::Binary::Records::ForceUfiMapping => :visit_force_ufi_mapping,
+          Eikogram::Emf::Emr::Binary::Records::ColorCorrectPalette => :visit_color_correct_palette,
+          Eikogram::Emf::Emr::Binary::Records::SetIcmProfileA => :visit_set_icm_profile_a,
+          Eikogram::Emf::Emr::Binary::Records::SetIcmProfileW => :visit_set_icm_profile_w,
+          Eikogram::Emf::Emr::Binary::Records::ColorMatchToTargetW => :visit_color_match_to_target_w,
+          Eikogram::Emf::Emr::Binary::Records::CreateColorspace => :visit_create_colorspace,
+          Eikogram::Emf::Emr::Binary::Records::CreateColorspaceW => :visit_create_colorspace_w,
+          Eikogram::Emf::Emr::Binary::Records::SetColorspace => :visit_set_colorspace,
+          Eikogram::Emf::Emr::Binary::Records::DeleteColorspace => :visit_delete_colorspace,
+          Eikogram::Emf::Emr::Binary::Records::GlsRecord => :visit_gls_record,
+          Eikogram::Emf::Emr::Binary::Records::GlsBoundedRecord => :visit_gls_bounded_record,
+          Eikogram::Emf::Emr::Binary::Records::PixelFormat => :visit_pixel_format,
+          Eikogram::Emf::Emr::Binary::Records::PolyTextOutA => :visit_poly_text_out_a,
+          Eikogram::Emf::Emr::Binary::Records::PolyTextOutW => :visit_poly_text_out_w,
+          Eikogram::Emf::Emr::Binary::Records::SetTextJustification => :visit_set_text_justification,
+          Eikogram::Emf::Emr::Binary::Records::CreateMonoBrush => :visit_create_mono_brush,
+          Eikogram::Emf::Emr::Binary::Records::CreateDibPatternBrushPt => :visit_create_dib_pattern_brush_pt,
+          Eikogram::Emf::Emr::Binary::Records::ExtCreatePen => :visit_ext_create_pen,
+          Eikogram::Emf::Emr::Binary::Records::StretchDIBits => :visit_stretch_dibits,
+          Eikogram::Emf::Emr::Binary::Records::AlphaBlend => :visit_alpha_blend,
+          Eikogram::Emf::Emr::Binary::Records::TransparentBlt => :visit_transparent_blt,
+          Eikogram::Emf::Emr::Binary::Records::BitBlt => :visit_bit_blt,
+          Eikogram::Emf::Emr::Binary::Records::StretchBlt => :visit_stretch_blt,
+          Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn => :visit_ext_select_clip_rgn,
+          Eikogram::Emf::Emr::Binary::Records::SelectClipPath => :visit_select_clip_path,
+          Eikogram::Emf::Emr::Binary::Records::GradientFill => :visit_gradient_fill,
+          Eikogram::Emf::Emr::Binary::Records::FillRgn => :visit_fill_rgn,
+          Eikogram::Emf::Emr::Binary::Records::FrameRgn => :visit_frame_rgn,
+          Eikogram::Emf::Emr::Binary::Records::InvertRgn => :visit_invert_rgn,
+          Eikogram::Emf::Emr::Binary::Records::PaintRgn => :visit_paint_rgn
         }.freeze
 
         # Output-space mapping shared by every record: the bounds-to-image
@@ -176,7 +176,7 @@ module Eikogram
           @open_groups
         end
 
-        # The Emf wire-record-adapter calls this. Dispatch by wire class.
+        # The Eikogram::Emf wire-record-adapter calls this. Dispatch by wire class.
         def visit_emr_wire_record(adapter)
           pending_hint = @pending_drawing_hint
           @pending_drawing_hint = nil
@@ -272,11 +272,11 @@ module Eikogram
         def visit_eof(_wire); end
 
         def visit_set_text_color(wire)
-          @dc.text_color = Emf::Model::Geometry::Color.from_wire(wire.color)
+          @dc.text_color = Eikogram::Emf::Model::Geometry::Color.from_wire(wire.color)
         end
 
         def visit_set_bk_color(wire)
-          @dc.bk_color = Emf::Model::Geometry::Color.from_wire(wire.color)
+          @dc.bk_color = Eikogram::Emf::Model::Geometry::Color.from_wire(wire.color)
         end
 
         def visit_set_bk_mode(wire)
@@ -314,7 +314,7 @@ module Eikogram
 
         ColorRGB = Struct.new(:r, :g, :b) do
           def to_color
-            Emf::Model::Geometry::Color.new(red: r, green: g, blue: b)
+            Eikogram::Emf::Model::Geometry::Color.new(red: r, green: g, blue: b)
           end
         end
 
@@ -369,7 +369,7 @@ module Eikogram
           when :brush
             @dc.brush = if variant == :null
                           Brush.new(style: Brush::NULL,
-                                    color: Emf::Model::Geometry::Color.white)
+                                    color: Eikogram::Emf::Model::Geometry::Color.white)
                         else
                           Brush.new(style: Brush::SOLID,
                                     color: STOCK_BRUSH_COLORS[variant].to_color)
@@ -377,7 +377,7 @@ module Eikogram
           when :pen
             @dc.pen = if variant == :null
                         Pen.new(style: Pen::NULL, width: 1,
-                                color: Emf::Model::Geometry::Color.black)
+                                color: Eikogram::Emf::Model::Geometry::Color.black)
                       else
                         Pen.new(style: Pen::SOLID, width: 1,
                                 color: STOCK_BRUSH_COLORS[variant].to_color)
@@ -393,7 +393,7 @@ module Eikogram
           pen = Pen.new(
             style: int(wire.pen_style),
             width: int(wire.width.x),
-            color: Emf::Model::Geometry::Color.from_wire(wire.color)
+            color: Eikogram::Emf::Model::Geometry::Color.from_wire(wire.color)
           )
           @object_table.store(int(wire.ih_pen), :pen, pen)
         end
@@ -401,7 +401,7 @@ module Eikogram
         def visit_create_brush_indirect(wire)
           brush = Brush.new(
             style: int(wire.brush_style),
-            color: Emf::Model::Geometry::Color.from_wire(wire.color),
+            color: Eikogram::Emf::Model::Geometry::Color.from_wire(wire.color),
             hatch: int(wire.brush_hatch)
           )
           @object_table.store(int(wire.ih_brush), :brush, brush)
@@ -743,15 +743,15 @@ module Eikogram
         end
 
         def visit_set_world_transform(wire)
-          @dc.world_transform = Emf::Model::Geometry::Matrix.from_wire(wire.xform)
+          @dc.world_transform = Eikogram::Emf::Model::Geometry::Matrix.from_wire(wire.xform)
           emit_transform_group(@dc.world_transform)
         end
 
         def visit_modify_world_transform(wire)
-          xform = Emf::Model::Geometry::Matrix.from_wire(wire.xform)
+          xform = Eikogram::Emf::Model::Geometry::Matrix.from_wire(wire.xform)
           @dc.world_transform = case wire.modify_mode
                                 when 1 # MWT_IDENTITY
-                                  Emf::Model::Geometry::Matrix.identity
+                                  Eikogram::Emf::Model::Geometry::Matrix.identity
                                 when 2 # MWT_LEFT_MULTIPLY
                                   multiply_matrix(xform, @dc.world_transform)
                                 when 3 # MWT_RIGHT_MULTIPLY
@@ -776,7 +776,7 @@ module Eikogram
                                   pt.matrix
                                 else
                                   case pt.mode
-                                  when 1 then Emf::Model::Geometry::Matrix.identity
+                                  when 1 then Eikogram::Emf::Model::Geometry::Matrix.identity
                                   when 2 then multiply_matrix(pt.matrix, @dc.world_transform)
                                   when 3 then multiply_matrix(@dc.world_transform, pt.matrix)
                                   else pt.matrix
@@ -905,12 +905,12 @@ module Eikogram
         def visit_intersect_clip_rect(wire)
           # libemf2svg's clip_rgn_mix ignores the mode and REPLACES the clip
           # region with the new rect. We replicate that.
-          @dc.clip_region = ClipRegion.new(bounds: Emf::Model::Geometry::Rect.from_wire(wire.rcl_clip))
+          @dc.clip_region = ClipRegion.new(bounds: Eikogram::Emf::Model::Geometry::Rect.from_wire(wire.rcl_clip))
           emit_clip_def(@dc.clip_region)
         end
 
         def visit_exclude_clip_rect(wire)
-          @dc.clip_region = ClipRegion.new(bounds: Emf::Model::Geometry::Rect.from_wire(wire.rcl_clip))
+          @dc.clip_region = ClipRegion.new(bounds: Eikogram::Emf::Model::Geometry::Rect.from_wire(wire.rcl_clip))
           emit_clip_def(@dc.clip_region)
         end
 
@@ -936,7 +936,7 @@ module Eikogram
           if region.bounds
             b = region.bounds
             @dc.clip_region = ClipRegion.new(
-              bounds: Emf::Model::Geometry::Rect.new(
+              bounds: Eikogram::Emf::Model::Geometry::Rect.new(
                 left: b.left + dx, top: b.top + dy,
                 right: b.right + dx, bottom: b.bottom + dy
               )
@@ -1191,7 +1191,7 @@ module Eikogram
             pen = Pen.new(
               style: pen_style,
               width: width,
-              color: Emf::Model::Geometry::Color.new(red: r, green: g, blue: b)
+              color: Eikogram::Emf::Model::Geometry::Color.new(red: r, green: g, blue: b)
             )
             @object_table.store(int(wire.ih_pen), :pen, pen)
           else
@@ -1352,7 +1352,7 @@ module Eikogram
                   (rgn_data.getbyte(26) << 16) | (rgn_data.getbyte(27) << 24)
           bottom = rgn_data.getbyte(28) | (rgn_data.getbyte(29) << 8) |
                    (rgn_data.getbyte(30) << 16) | (rgn_data.getbyte(31) << 24)
-          Emf::Model::Geometry::Rect.new(left: left, top: top, right: right, bottom: bottom)
+          Eikogram::Emf::Model::Geometry::Rect.new(left: left, top: top, right: right, bottom: bottom)
         end
 
         # Region ops (FillRgn etc.) carry ih_brush then cbRgnData then
@@ -1370,7 +1370,7 @@ module Eikogram
                   (body.getbyte(30) << 16) | (body.getbyte(31) << 24)
           bottom = body.getbyte(32) | (body.getbyte(33) << 8) |
                    (body.getbyte(34) << 16) | (body.getbyte(35) << 24)
-          Emf::Model::Geometry::Rect.new(left: left, top: top, right: right, bottom: bottom)
+          Eikogram::Emf::Model::Geometry::Rect.new(left: left, top: top, right: right, bottom: bottom)
         end
 
         def emit_clip_def(region)
@@ -1806,7 +1806,7 @@ module Eikogram
         def emit_image_from_body(wire, x, y, width, height)
           # For wire classes where we haven't decoded the BMI offsets:
           # try to find the bitmap data in the trailing body.
-          body = if wire.is_a?(Emf::Emr::Binary::Records::StretchDIBits)
+          body = if wire.is_a?(Eikogram::Emf::Emr::Binary::Records::StretchDIBits)
                    wire.trailing.to_s
                  else
                    wire.body.to_s
@@ -2277,7 +2277,7 @@ module Eikogram
         end
 
         def multiply_matrix(a, b)
-          Emf::Model::Geometry::Matrix.new(
+          Eikogram::Emf::Model::Geometry::Matrix.new(
             m11: (a.m11 * b.m11) + (a.m12 * b.m21),
             m12: (a.m11 * b.m12) + (a.m12 * b.m22),
             m21: (a.m21 * b.m11) + (a.m22 * b.m21),

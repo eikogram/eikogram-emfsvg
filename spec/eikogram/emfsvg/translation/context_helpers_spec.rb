@@ -47,7 +47,7 @@ RSpec.describe Eikogram::Emfsvg::Translation::Context do
     end
 
     it "serialize identically when used as record fields" do
-      klass = Emf::Emr::Binary::Records::Polygon
+      klass = Eikogram::Emf::Emr::Binary::Records::Polygon
       common = { i_type: 3, cptl: 2 }
       from_objects = klass.new(**common, rcl_bounds: context.rect_l(0, 0, 9, 9),
                                          aptl: [context.point_l(1, 2), context.point_l(3, 4)])
@@ -59,7 +59,7 @@ RSpec.describe Eikogram::Emfsvg::Translation::Context do
 
   describe "#xform_wire_from" do
     it "returns the matrix wire form unchanged for Identity scaler" do
-      matrix = Emf::Model::Geometry::Matrix.identity
+      matrix = Eikogram::Emf::Model::Geometry::Matrix.identity
       wire = context.xform_wire_from(matrix)
       expect(wire.m11).to eq(1.0)
       expect(wire.dx).to eq(0.0)
@@ -83,7 +83,7 @@ RSpec.describe Eikogram::Emfsvg::Translation::Context do
     end
 
     it "scales xform dx/dy by factor but leaves m11/m22 unchanged" do
-      matrix = Emf::Model::Geometry::Matrix.new(
+      matrix = Eikogram::Emf::Model::Geometry::Matrix.new(
         m11: 2.0, m12: 0.0, m21: 0.0, m22: 3.0,
         dx: 10.5, dy: 20.25
       )

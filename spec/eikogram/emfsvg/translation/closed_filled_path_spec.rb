@@ -23,11 +23,11 @@ RSpec.describe "closed filled SVG paths" do
     expect(canonical_poly_polygon_path).to eq(fixture_path)
 
     bytes = Eikogram::Emfsvg.from_svg(svg_with(canonical_poly_polygon_path))
-    records = Emf.parse(bytes).records.map(&:wire)
+    records = Eikogram::Emf.parse(bytes).records.map(&:wire)
     rendered_path = Eikogram::Emfsvg.from_bytes(bytes).lines.find { |line| line.start_with?("<path ") }.strip
 
-    expect(records.grep(Emf::Emr::Binary::Records::PolyPolygon).size).to eq(1)
-    expect(records.grep(Emf::Emr::Binary::Records::Polygon)).to be_empty
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::PolyPolygon).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::Polygon)).to be_empty
     expect(rendered_path).to eq(canonical_poly_polygon_path)
   end
 
@@ -38,14 +38,14 @@ RSpec.describe "closed filled SVG paths" do
       %( stroke-miterlimit="8.0000" fill="#C47FFF" />)
     ].join
     bytes = Eikogram::Emfsvg.from_svg(svg_with(polygon_path))
-    records = Emf.parse(bytes).records.map(&:wire)
+    records = Eikogram::Emf.parse(bytes).records.map(&:wire)
     polygon_render = [
       %(<path d="#{path_data.delete_suffix(' ')}" stroke="#7FFFC4" stroke-width="50.0000"  ),
       %(stroke-linecap="square"  stroke-linejoin="miter"  stroke-miterlimit="8.0000"  fill="#C47FFF" />)
     ].join
 
-    expect(records.grep(Emf::Emr::Binary::Records::Polygon).size).to eq(1)
-    expect(records.grep(Emf::Emr::Binary::Records::PolyPolygon)).to be_empty
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::Polygon).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::PolyPolygon)).to be_empty
     expect(Eikogram::Emfsvg.from_bytes(bytes)).to include(polygon_render)
   end
 end

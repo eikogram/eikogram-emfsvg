@@ -15,16 +15,16 @@ RSpec.describe "serialized EMF handle table capacity" do
   end
 
   it "includes reserved zero and every allocated pen, brush and font after deletion" do
-    parsed = Emf.parse(Eikogram::Emfsvg.from_svg(svg))
+    parsed = Eikogram::Emf.parse(Eikogram::Emfsvg.from_svg(svg))
     expect(parsed.errors).to be_empty
     handles = parsed.records.filter_map do |record|
       wire = record.wire
       case wire
-      when Emf::Emr::Binary::Records::CreatePen then wire.ih_pen.to_i
-      when Emf::Emr::Binary::Records::CreateBrushIndirect then wire.ih_brush.to_i
-      when Emf::Emr::Binary::Records::CreateFontIndirectW,
-           Emf::Emr::Binary::Records::SelectObject,
-           Emf::Emr::Binary::Records::DeleteObject then wire.ih_object.to_i
+      when Eikogram::Emf::Emr::Binary::Records::CreatePen then wire.ih_pen.to_i
+      when Eikogram::Emf::Emr::Binary::Records::CreateBrushIndirect then wire.ih_brush.to_i
+      when Eikogram::Emf::Emr::Binary::Records::CreateFontIndirectW,
+           Eikogram::Emf::Emr::Binary::Records::SelectObject,
+           Eikogram::Emf::Emr::Binary::Records::DeleteObject then wire.ih_object.to_i
       end
     end
 
@@ -34,7 +34,8 @@ RSpec.describe "serialized EMF handle table capacity" do
   end
 
   it "retains the reserved zero slot when no objects are created" do
-    parsed = Emf.parse(Eikogram::Emfsvg.from_svg('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"/>'))
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"/>'
+    parsed = Eikogram::Emf.parse(Eikogram::Emfsvg.from_svg(svg))
 
     expect(parsed.errors).to be_empty
     expect(parsed.header.n_handles).to eq(1)

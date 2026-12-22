@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "emf"
+require "eikogram-emf"
 
 module Eikogram
   module Emfsvg
@@ -16,7 +16,7 @@ module Eikogram
         #   * LOGFONT built with default OutPrecision/ClipPrecision/Quality.
         class TextHandler
           include SharedGdi
-          include Emf::Emr::Binary::TypeCodes
+          include Eikogram::Emf::Emr::Binary::TypeCodes
 
           LOGFONT_SIZE = 92
           EXTTEXTOUTW_FIXED_SIZE = 76
@@ -37,12 +37,12 @@ module Eikogram
             reuse_clip = context.reuse_clip_scope?(signature)
             emit_save_dc(context) if (wrap_with_clip || transformed) && !reuse_clip
             if transformed
-              context.emit(Emf::Emr::Binary::Records::SetWorldTransform,
+              context.emit(Eikogram::Emf::Emr::Binary::Records::SetWorldTransform,
                            i_type: SETWORLDTRANSFORM,
                            xform: context.xform_wire_from(element.transform_matrix))
             end
             if wrap_with_clip && !reuse_clip
-              context.emit(Emf::Emr::Binary::Records::IntersectClipRect,
+              context.emit(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect,
                            i_type: INTERSECTCLIPRECT,
                            rcl_clip: context.rect_attrs(*clip_bounds))
             end
@@ -67,11 +67,11 @@ module Eikogram
             return emit_text(element, context, reuse: reuse) if @text_scaler.equal?(context.scaler)
 
             emit_save_dc(context)
-            context.emit(Emf::Emr::Binary::Records::SetWindowExtEx,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::SetWindowExtEx,
                          i_type: SETWINDOWEXTEX, extent: { cx: @text_scaler.factor, cy: @text_scaler.factor })
             emit_text(element, context, reuse: false)
             # Both renderers keep mapping extents outside the saved drawing state.
-            context.emit(Emf::Emr::Binary::Records::SetWindowExtEx,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::SetWindowExtEx,
                          i_type: SETWINDOWEXTEX, extent: { cx: context.scaler.factor, cy: context.scaler.factor })
             emit_restore_dc(context)
           end
@@ -94,11 +94,11 @@ module Eikogram
           def emit_create_font(element, context)
             handle = context.allocate_handle
             logfont_bytes = build_logfont(element, context)
-            context.emit(Emf::Emr::Binary::Records::CreateFontIndirectW,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::CreateFontIndirectW,
                          i_type: EXTCREATEFONTINDIRECTW,
                          ih_object: handle,
                          body: logfont_bytes)
-            context.emit(Emf::Emr::Binary::Records::SelectObject,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::SelectObject,
                          i_type: SELECTOBJECT,
                          ih_object: handle)
             handle
@@ -106,7 +106,7 @@ module Eikogram
 
           def emit_set_text_color(element, context)
             color = element.fill.color.wire_attrs
-            context.emit(Emf::Emr::Binary::Records::SetTextColor,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::SetTextColor,
                          i_type: SETTEXTCOLOR,
                          color: color)
           end
@@ -122,7 +122,7 @@ module Eikogram
           end
 
           def emit_set_text_align(element, context)
-            context.emit(Emf::Emr::Binary::Records::SetTextAlign,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::SetTextAlign,
                          i_type: SETTEXTALIGN,
                          text_align_mode: text_align(element))
           end
@@ -136,7 +136,7 @@ module Eikogram
             dx_bytes = ("\x00" * 4) * n_chars # zero Dx — natural advance
 
             bounds = text_bounds(element, context)
-            context.emit(Emf::Emr::Binary::Records::ExtTextOutW,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::ExtTextOutW,
                          i_type: EXTTEXTOUTW,
                          rcl_bounds: bounds,
                          i_graphics_mode: 2, # GM_COMPATIBLE

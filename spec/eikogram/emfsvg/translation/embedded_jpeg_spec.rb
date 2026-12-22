@@ -31,7 +31,7 @@ RSpec.describe "Embedded JPEG image roundtrip" do
 
   it "preserves the JPEG payload and destination alongside the following shape" do
     expect(output.lines.grep(/<image /).size).to eq(1)
-    image = Emf.parse(bytes).records.map(&:wire).grep(Emf::Emr::Binary::Records::StretchDIBits).first
+    image = Eikogram::Emf.parse(bytes).records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::StretchDIBits).first
     expect([image.cx_src.to_i, image.cy_src.to_i]).to eq([10, 10])
     expect(rendered_jpeg).to eq(jpeg_bytes)
     expect(output).to include('width="30.0000" height="40.0000" x="12.0000" y="13.0000"',

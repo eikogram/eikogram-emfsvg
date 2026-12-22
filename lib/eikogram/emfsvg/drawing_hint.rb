@@ -12,7 +12,7 @@ module Eikogram
       MAGIC = "emfsvg-draw:1:"
       MAX_BYTES = 512
       DRAW_TYPES = %i[BITBLT POLYLINE POLYLINE16 STRETCHDIBITS].map do |name|
-        Emf::Emr::Binary::TypeCodes.const_get(name)
+        Eikogram::Emf::Emr::Binary::TypeCodes.const_get(name)
       end.freeze
 
       module_function

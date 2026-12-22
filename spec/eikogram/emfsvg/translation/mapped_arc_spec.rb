@@ -7,9 +7,9 @@ RSpec.describe "Mapped canonical Arc translation" do
 
   it "preserves the full frozen SVG and both native Arc records" do
     bytes = Eikogram::Emfsvg.from_svg(source)
-    parsed = Emf.parse(bytes)
+    parsed = Eikogram::Emf.parse(bytes)
     expect(parsed.errors).to be_empty
-    expect(parsed.records.map(&:wire).grep(Emf::Emr::Binary::Records::Arc).size).to eq(2)
+    expect(parsed.records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::Arc).size).to eq(2)
     expect(Eikogram::Emfsvg.from_bytes(bytes).b).to eq(source)
   end
 

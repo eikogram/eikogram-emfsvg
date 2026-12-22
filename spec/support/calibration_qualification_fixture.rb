@@ -16,8 +16,8 @@ module Eikogram
           directory = @directory
           @runtime_root = File.join(directory, "installed")
           FileUtils.mkdir_p(File.join(@runtime_root, "lib"))
-          File.write(File.join(@runtime_root, "lib/emf.rb"), "# controlled release fixture\n")
-          @package_path = File.join(directory, "emf.gem")
+          File.write(File.join(@runtime_root, "lib/eikogram-emf.rb"), "# controlled release fixture\n")
+          @package_path = File.join(directory, "eikogram-emf.gem")
           build_controlled_package
           @native_path = File.join(directory, "native.so")
           File.write(@native_path, "controlled native artifact; never loaded")
@@ -41,11 +41,11 @@ module Eikogram
 
         def build_controlled_package
           spec = Gem::Specification.new do |value|
-            value.name = "emf"
+            value.name = "eikogram-emf"
             value.version = "1.2.3"
             value.summary = "controlled qualification fixture"
             value.authors = ["Fixture"]
-            value.files = ["lib/emf.rb"]
+            value.files = ["lib/eikogram-emf.rb"]
             value.metadata["emf_revision"] = REVISION
           end
           capture = StringIO.new
@@ -117,15 +117,16 @@ module Eikogram
         end
 
         def controlled_qualification_report(request)
-          identity = { "root" => @runtime_root, "entrypoint" => File.join(@runtime_root, "lib/emf.rb"),
-                       "sha256" => sha(File.join(@runtime_root, "lib/emf.rb")), "version" => "1.2.3", "abi" => "1" }
+          entrypoint = File.join(@runtime_root, "lib/eikogram-emf.rb")
+          identity = { "root" => @runtime_root, "entrypoint" => entrypoint,
+                       "sha256" => sha(entrypoint), "version" => "1.2.3", "abi" => "1" }
           return identity if request.fetch(:basename) == "runtime-identity"
 
           command = request.fetch(:command)
           backend = command[-4]
           input = JSON.parse(command.last)
           name = File.basename(input.fetch("path"), ".emf")
-          selection = { "selected" => backend == "ruby" ? "ruby" : "native", "method" => "Emf.backend",
+          selection = { "selected" => backend == "ruby" ? "ruby" : "native", "method" => "Eikogram::Emf.backend",
                         "public_contract" => true }
           valid = name.start_with?("valid")
           { "schema_version" => 1, "input_sha256" => input.fetch("sha256"),
@@ -138,7 +139,7 @@ module Eikogram
 
         def controlled_exception(name)
           { "class" => "Eikogram::Emfsvg::ParseError", "message" => "independent refusal #{name}",
-            "cause" => { "class" => "Emf::FormatError", "message" => "independent refusal #{name}" } }
+            "cause" => { "class" => "Eikogram::Emf::FormatError", "message" => "independent refusal #{name}" } }
         end
 
         def sha(path)

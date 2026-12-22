@@ -7,7 +7,7 @@ module Eikogram
         # Recover only circles whose integer radial points reproduce the source.
         # Native Arc/Chord/Pie do not update the current point; SVG closure does.
         class CircularArc
-          include Emf::Emr::Binary::TypeCodes
+          include Eikogram::Emf::Emr::Binary::TypeCodes
 
           def self.from_commands(commands, kind: :arc)
             return unless supported_commands?(commands, kind)
@@ -79,7 +79,7 @@ module Eikogram
           end
 
           def emit(context)
-            records = Emf::Emr::Binary::Records
+            records = Eikogram::Emf::Emr::Binary::Records
             move(context, @prefix)
             context.emit(records::SetArcDirection, i_type: SETARCDIRECTION, arc_direction: @sweep.zero? ? 1 : 2)
             x, y = @center
@@ -96,7 +96,8 @@ module Eikogram
           private
 
           def move(context, point)
-            context.emit(Emf::Emr::Binary::Records::MoveToEx, i_type: MOVETOEX, origin: context.point_attrs(*point))
+            context.emit(Eikogram::Emf::Emr::Binary::Records::MoveToEx, i_type: MOVETOEX,
+                                                                        origin: context.point_attrs(*point))
           end
         end
       end

@@ -12,7 +12,7 @@ RSpec.describe "SVG text alignment roundtrip" do
         <text x="150" y="524" font-family="Arial" font-size="16" text-anchor="#{anchor}">10</text>
       SVG
 
-      align = parsed.records.map(&:wire).grep(Emf::Emr::Binary::Records::SetTextAlign)
+      align = parsed.records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::SetTextAlign)
       expect(align.map(&:text_align_mode)).to eq([mode])
       expect(texts.map { |text| [text["text-anchor"], text["x"], text["y"], text.text] })
         .to eq([[anchor, "150.0000", "524.0000", "10"]])
@@ -56,11 +56,11 @@ RSpec.describe "SVG text alignment roundtrip" do
       <text x="40" y="50" font-size="10">default</text>
     SVG
 
-    align = parsed.records.map(&:wire).grep(Emf::Emr::Binary::Records::SetTextAlign)
+    align = parsed.records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::SetTextAlign)
     expect(align.map(&:text_align_mode)).to eq([0x1E, 0x18, 0x1A, 0x18])
     expect(texts.map { |text| [text["text-anchor"], text["y"]] })
       .to eq([["middle", "20.0000"], ["start", "30.0000"], ["end", "40.0000"], ["start", "50.0000"]])
-    references = parsed.records.map(&:wire).grep(Emf::Emr::Binary::Records::ExtTextOutW)
+    references = parsed.records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::ExtTextOutW)
     expect(references.map { |text| text.ptl_reference.y }).to eq([20, 30, 40, 50])
   end
   { "start" => ["18.0000", "283.0000", "297.4000"],

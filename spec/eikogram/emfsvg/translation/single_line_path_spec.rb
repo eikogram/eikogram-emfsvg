@@ -16,12 +16,12 @@ RSpec.describe "single-line SVG paths" do
 
   it "round-trips exact LineTo SVG formatting and preserves record kinds" do
     bytes = Eikogram::Emfsvg.from_svg(svg)
-    records = Emf.parse(bytes).records.map(&:wire)
+    records = Eikogram::Emf.parse(bytes).records.map(&:wire)
     rendered = Eikogram::Emfsvg.from_bytes(bytes)
 
-    expect(records.grep(Emf::Emr::Binary::Records::MoveToEx).size).to eq(1)
-    expect(records.grep(Emf::Emr::Binary::Records::LineTo).size).to eq(1)
-    expect(records.grep(Emf::Emr::Binary::Records::Polyline)).to be_empty
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::MoveToEx).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::LineTo).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::Polyline)).to be_empty
     expected_path = [
       %(<path d="M 0.0000,0.0000 L 100.0000,0.0000 " ),
       %(stroke="#000000" stroke-width="1.0000"  stroke-linecap="round" ),
@@ -33,12 +33,12 @@ RSpec.describe "single-line SVG paths" do
   it "preserves the distinct canonical Polyline spacing and record kind" do
     source = svg.sub('stroke-linejoin="round"  fill=', 'stroke-linejoin="round" fill=')
     bytes = Eikogram::Emfsvg.from_svg(source)
-    parsed = Emf.parse(bytes)
+    parsed = Eikogram::Emf.parse(bytes)
     expect(parsed.errors).to be_empty
     records = parsed.records.map(&:wire)
 
-    expect(records.grep(Emf::Emr::Binary::Records::Polyline).size).to eq(1)
-    expect(records.grep(Emf::Emr::Binary::Records::LineTo)).to be_empty
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::Polyline).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::LineTo)).to be_empty
     expect(Eikogram::Emfsvg.from_bytes(bytes).lines.grep(/<path /)).to eq(source.lines.grep(/<path /))
   end
 
@@ -47,10 +47,10 @@ RSpec.describe "single-line SVG paths" do
                 .sub("<path ", "<desc>שלום</desc><g><g><path ")
                 .sub('fill="none" />', 'fill="none" /></g></g>')
     bytes = Eikogram::Emfsvg.from_svg(source)
-    parsed = Emf.parse(bytes)
+    parsed = Eikogram::Emf.parse(bytes)
     expect(parsed.errors).to be_empty
 
-    expect(parsed.records.map(&:wire).grep(Emf::Emr::Binary::Records::Polyline).size).to eq(1)
+    expect(parsed.records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::Polyline).size).to eq(1)
     expect(Eikogram::Emfsvg.from_bytes(bytes)).to include('stroke-linejoin="round" fill="none" />')
   end
 
@@ -63,20 +63,20 @@ RSpec.describe "single-line SVG paths" do
     it "retains ordinary line behavior for noncanonical spelling #{after.inspect}" do
       source = svg.sub('stroke-linejoin="round"  fill=', 'stroke-linejoin="round" fill=')
       source = source.sub(before.sub("  fill=", " fill="), after)
-      parsed = Emf.parse(Eikogram::Emfsvg.from_svg(source))
+      parsed = Eikogram::Emf.parse(Eikogram::Emfsvg.from_svg(source))
       expect(parsed.errors).to be_empty
 
-      expect(parsed.records.map(&:wire).grep(Emf::Emr::Binary::Records::LineTo).size).to eq(1)
-      expect(parsed.records.map(&:wire).grep(Emf::Emr::Binary::Records::Polyline)).to be_empty
+      expect(parsed.records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::LineTo).size).to eq(1)
+      expect(parsed.records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::Polyline)).to be_empty
     end
   end
 
   it "keeps canonical multi-segment open paths as PolylineTo records" do
     multi_line_svg = svg.sub("L 100.0000,0.0000 ", "L 100.0000,0.0000 L 100.0000,50.0000 ")
-    records = Emf.parse(Eikogram::Emfsvg.from_svg(multi_line_svg)).records.map(&:wire)
+    records = Eikogram::Emf.parse(Eikogram::Emfsvg.from_svg(multi_line_svg)).records.map(&:wire)
 
-    expect(records.grep(Emf::Emr::Binary::Records::PolylineTo).size).to eq(1)
-    expect(records.grep(Emf::Emr::Binary::Records::Polyline)).to be_empty
-    expect(records.grep(Emf::Emr::Binary::Records::LineTo)).to be_empty
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::PolylineTo).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::Polyline)).to be_empty
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::LineTo)).to be_empty
   end
 end

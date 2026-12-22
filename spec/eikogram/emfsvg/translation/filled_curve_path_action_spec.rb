@@ -16,8 +16,8 @@ RSpec.describe "SVG path draw action selection" do
 
     records = records_for(path.strip)
 
-    expect(records.grep(Emf::Emr::Binary::Records::FillPath).size).to eq(1)
-    expect(records.grep(Emf::Emr::Binary::Records::StrokeAndFillPath)).to be_empty
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::FillPath).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::StrokeAndFillPath)).to be_empty
     bytes = Eikogram::Emfsvg.from_svg(
       %(<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20">#{path.strip}</svg>)
     )
@@ -28,8 +28,8 @@ RSpec.describe "SVG path draw action selection" do
     stroke_only = records_for(%(<path d="#{curve}" fill="none" stroke="#336699"/>))
     combined = records_for(%(<path d="#{curve}" fill="#C47FFF" stroke="#336699"/>))
 
-    expect(stroke_only.grep(Emf::Emr::Binary::Records::StrokePath).size).to eq(1)
-    expect(stroke_only.grep(Emf::Emr::Binary::Records::StrokeAndFillPath)).to be_empty
-    expect(combined.grep(Emf::Emr::Binary::Records::StrokeAndFillPath).size).to eq(1)
+    expect(stroke_only.grep(Eikogram::Emf::Emr::Binary::Records::StrokePath).size).to eq(1)
+    expect(stroke_only.grep(Eikogram::Emf::Emr::Binary::Records::StrokeAndFillPath)).to be_empty
+    expect(combined.grep(Eikogram::Emf::Emr::Binary::Records::StrokeAndFillPath).size).to eq(1)
   end
 end

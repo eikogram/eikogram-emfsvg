@@ -19,7 +19,7 @@ RSpec.describe Eikogram::Emfsvg::CorruptOutcomeContract do
     { "source" => source, "warnings" => expected["warnings"], "svg" => svg, "output_bytes" => svg.bytesize,
       "exception" => nil }
   end
-  let(:failure) { { "class" => "Eikogram::Emfsvg::ParseError", "message" => "invalid header", "cause" => { "class" => "Emf::FormatError", "message" => "short header" } } }
+  let(:failure) { { "class" => "Eikogram::Emfsvg::ParseError", "message" => "invalid header", "cause" => { "class" => "Eikogram::Emf::FormatError", "message" => "short header" } } }
 
   it "reports every actual corrupted input unresolved without changing the manifest or trusting snapshots" do
     path = File.expand_path("fixtures/parity_manifest.yml", __dir__)
@@ -177,7 +177,8 @@ RSpec.describe Eikogram::Emfsvg::CorruptOutcomeContract do
     let(:metadata) { { "resource" => "input_bytes", "limit" => 8, "actual" => 9 } }
     let(:failure) do
       metadata.merge("class" => "Eikogram::Emfsvg::ResourceLimitError", "message" => "over budget",
-                     "cause" => metadata.merge("class" => "Emf::ResourceLimitError", "message" => "over budget"))
+                     "cause" => metadata.merge("class" => "Eikogram::Emf::ResourceLimitError",
+                                               "message" => "over budget"))
     end
     let(:expected) { { "kind" => "resource", "warnings" => [], "exception" => failure } }
     let(:observation) do

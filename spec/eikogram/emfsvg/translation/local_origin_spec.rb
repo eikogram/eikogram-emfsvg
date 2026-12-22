@@ -15,16 +15,16 @@ RSpec.describe "Scoped line origins" do
     SVG
   end
   let(:bytes) { Eikogram::Emfsvg.from_svg(source) }
-  let(:parsed) { Emf.parse(bytes) }
+  let(:parsed) { Eikogram::Emf.parse(bytes) }
   let(:wires) { parsed.records.map(&:wire) }
   let(:output) { Eikogram::Emfsvg.from_bytes(bytes) }
 
   it "preserves the overflowing line and subsequent decimals through serialized EMF" do
     expect(parsed.errors).to be_empty
     expect(output).to include("180662.7273,165544.1138", "180662.7273,227868.5690", "1.2345,2.3456", "3.4567,4.5678")
-    origins = wires.grep(Emf::Emr::Binary::Records::SetViewportOrgEx).map { |wire| [wire.origin.x.to_i, wire.origin.y.to_i] }
+    origins = wires.grep(Eikogram::Emf::Emr::Binary::Records::SetViewportOrgEx).map { |wire| [wire.origin.x.to_i, wire.origin.y.to_i] }
     expect(origins).to eq([[0, 196_706], [0, 0]])
-    expect(wires.grep(Emf::Emr::Binary::Records::CreatePen).first.width.x.to_i).to eq(2_954_545)
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::CreatePen).first.width.x.to_i).to eq(2_954_545)
   end
 
   context "when both axes need a local origin" do
@@ -40,7 +40,7 @@ RSpec.describe "Scoped line origins" do
     let(:line) { '<path d="M 1.2345,2.3456 L 3.4567,4.5678" stroke="#000000" fill="none"/>' }
 
     it "keeps the ordinary zero origin without extra mapping records" do
-      expect(wires.grep(Emf::Emr::Binary::Records::SetViewportOrgEx)).to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SetViewportOrgEx)).to be_empty
       expect(output).to include("1.2345,2.3456")
     end
   end
@@ -49,8 +49,8 @@ RSpec.describe "Scoped line origins" do
     let(:line) { '<path d="M 180662.7273,165544.1138 l 0,62324.4552" stroke="#000000" fill="none"/>' }
 
     it "retains the existing conservative fallback" do
-      expect(wires.grep(Emf::Emr::Binary::Records::SetViewportOrgEx)).to be_empty
-      expect(wires.grep(Emf::Emr::Binary::Records::SetMapMode)).to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SetViewportOrgEx)).to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SetMapMode)).to be_empty
     end
   end
 
@@ -58,8 +58,8 @@ RSpec.describe "Scoped line origins" do
     let(:line) { '<path d="M -227868.5690,0 L 227868.5690,0" stroke="#000000" fill="none"/>' }
 
     it "retains the existing conservative fallback" do
-      expect(wires.grep(Emf::Emr::Binary::Records::SetViewportOrgEx)).to be_empty
-      expect(wires.grep(Emf::Emr::Binary::Records::SetMapMode)).to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SetViewportOrgEx)).to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SetMapMode)).to be_empty
     end
   end
 
@@ -71,7 +71,7 @@ RSpec.describe "Scoped line origins" do
     end
 
     it "does not move clip coordinates into the line's local origin" do
-      expect(wires.grep(Emf::Emr::Binary::Records::SetViewportOrgEx)).to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SetViewportOrgEx)).to be_empty
       expect(parsed.errors).to be_empty
     end
   end

@@ -132,7 +132,7 @@ module Eikogram
 
         # Lazy-load — only needed when both sides actually have
         # transforms (rare path).
-        require "emf"
+        require "eikogram-emf"
         outer_matrix = Svg::TransformParser.parse(outer)
         inner_matrix = Svg::TransformParser.parse(inner)
         composed = Svg::TransformParser.multiply(outer_matrix, inner_matrix)

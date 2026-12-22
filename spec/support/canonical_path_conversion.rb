@@ -7,7 +7,7 @@ module Eikogram
         def convert(path)
           svg = %(<svg xmlns="http://www.w3.org/2000/svg" width="14030" height="9920">#{path}</svg>)
           bytes = Eikogram::Emfsvg.from_svg(svg)
-          [Emf.parse(bytes).records.map(&:wire), Eikogram::Emfsvg.from_bytes(bytes)]
+          [Eikogram::Emf.parse(bytes).records.map(&:wire), Eikogram::Emfsvg.from_bytes(bytes)]
         end
       end
     end

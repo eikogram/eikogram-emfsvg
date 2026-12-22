@@ -160,8 +160,8 @@ RSpec.describe Eikogram::Emfsvg::GlyphIndexMapper do
           <text x="1" y="20" font-family="Pinned Test" font-size="12">abc</text>
         </svg>
       SVG
-      metafile = Emf.parse(Eikogram::Emfsvg.from_svg(svg))
-      record = metafile.records.map(&:wire).grep(Emf::Emr::Binary::Records::ExtTextOutW).first
+      metafile = Eikogram::Emf.parse(Eikogram::Emfsvg.from_svg(svg))
+      record = metafile.records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::ExtTextOutW).first
       record.f_options = described_class::ETO_GLYPH_INDEX
       record.trailing = [3, 9, 20].pack("v*") + record.trailing.to_s.byteslice(6..)
 

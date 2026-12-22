@@ -18,12 +18,13 @@ RSpec.describe "Canonical independently rounded text pivots" do
           <text x="20" y="30" font-family="Arial" font-size="10">control</text>
         </svg>
       SVG
-      expect(Emf.parse(bytes).errors).to be_empty
+      expect(Eikogram::Emf.parse(bytes).errors).to be_empty
       texts = Leptris::XML.parse(Eikogram::Emfsvg.from_bytes(bytes)).xpath("//*[local-name()='text']")
       expect(texts.map { |text| [text["x"], text["y"], text["font-size"], text["transform"], text.text] })
         .to eq([[x, y, height, transform, "pivot"], ["20.0000", "30.0000", "10.0000", nil, "control"]])
       expect(texts.first.parent).to eq(texts.last.parent)
-      expect(Emf.parse(bytes).records.map(&:wire).grep(Emf::Emr::Binary::Records::SetWorldTransform)).to be_empty
+      records = Eikogram::Emf.parse(bytes).records.map(&:wire)
+      expect(records.grep(Eikogram::Emf::Emr::Binary::Records::SetWorldTransform)).to be_empty
     end
   end
 end

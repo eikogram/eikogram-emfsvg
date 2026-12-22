@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-require "emf"
+require "eikogram-emf"
 
 module Eikogram
   module Emfsvg
     module Translation
       # Top-level orchestrator: takes an Svg::Document, walks its element
-      # tree via a HandlerRegistry, and produces an Emf::Model::Metafile
-      # whose serialized bytes can be re-parsed by Emf.parse and
+      # tree via a HandlerRegistry, and produces an Eikogram::Emf::Model::Metafile
+      # whose serialized bytes can be re-parsed by Eikogram::Emf.parse and
       # re-rendered by Eikogram::Emfsvg.from_bytes.
       #
       # The default registry maps the supported SVG element vocabulary
@@ -63,7 +63,7 @@ module Eikogram
           header = HeaderBuilder.build(@document,
                                        n_records: @context.records.size + 1,
                                        n_handles: @context.handle_table_size)
-          Emf::Model::Metafile.new(
+          Eikogram::Emf::Model::Metafile.new(
             format: :emf,
             header: header,
             records: @context.records.freeze
@@ -88,15 +88,15 @@ module Eikogram
         # divides our scaled int coords back to the original decimal.
         def emit_scaling_prelude
           factor = @scaler.factor
-          @context.emit(Emf::Emr::Binary::Records::SetMapMode,
-                        i_type: Emf::Emr::Binary::TypeCodes::SETMAPMODE,
+          @context.emit(Eikogram::Emf::Emr::Binary::Records::SetMapMode,
+                        i_type: Eikogram::Emf::Emr::Binary::TypeCodes::SETMAPMODE,
                         map_mode: 8) # MM_ANISOTROPIC
-          @context.emit(Emf::Emr::Binary::Records::SetWindowExtEx,
-                        i_type: Emf::Emr::Binary::TypeCodes::SETWINDOWEXTEX,
-                        extent: Emf::Binary::Types::SizeL.new(cx: factor, cy: factor))
-          @context.emit(Emf::Emr::Binary::Records::SetViewportExtEx,
-                        i_type: Emf::Emr::Binary::TypeCodes::SETVIEWPORTEXTEX,
-                        extent: Emf::Binary::Types::SizeL.new(cx: 1, cy: 1))
+          @context.emit(Eikogram::Emf::Emr::Binary::Records::SetWindowExtEx,
+                        i_type: Eikogram::Emf::Emr::Binary::TypeCodes::SETWINDOWEXTEX,
+                        extent: Eikogram::Emf::Binary::Types::SizeL.new(cx: factor, cy: factor))
+          @context.emit(Eikogram::Emf::Emr::Binary::Records::SetViewportExtEx,
+                        i_type: Eikogram::Emf::Emr::Binary::TypeCodes::SETVIEWPORTEXTEX,
+                        extent: Eikogram::Emf::Binary::Types::SizeL.new(cx: 1, cy: 1))
         end
 
         def dispatch_root(root)
@@ -136,8 +136,8 @@ module Eikogram
         end
 
         def emit_eof
-          @context.emit(Emf::Emr::Binary::Records::Eof,
-                        i_type: Emf::Emr::Binary::TypeCodes::EOF,
+          @context.emit(Eikogram::Emf::Emr::Binary::Records::Eof,
+                        i_type: Eikogram::Emf::Emr::Binary::TypeCodes::EOF,
                         n_size: 20,
                         n_pal_entries: 0,
                         off_pal_entries: 16,

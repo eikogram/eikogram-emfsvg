@@ -21,7 +21,7 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration::ProductionAdapter do
       report = production_report(adapter, input)
       observation = JSON.parse(report.fetch(:stdout))
       %w[selection_before selection_after].each do |phase|
-        expect(observation.fetch(phase)).to eq("selected" => "native", "method" => "Emf.backend",
+        expect(observation.fetch(phase)).to eq("selected" => "native", "method" => "Eikogram::Emf.backend",
                                                "public_contract" => true)
       end
       expect(adapter.validate_report!(input, report)).to eq(
@@ -57,26 +57,30 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration::ProductionAdapter do
 
   it "validates actual upstream admission metadata and cause with a test-only lowered real parser limit" do
     wmf = [1, 9, 0x300, 12, 0, 3, 0].pack("vvvVvVv") + [3, 0].pack("Vv")
-    stub_const("Emf::Wmf::Binary::MAX_INPUT_BYTES", wmf.bytesize - 1)
+    stub_const("Eikogram::Emf::Wmf::Binary::MAX_INPUT_BYTES", wmf.bytesize - 1)
     Dir.mktmpdir do |directory|
       preload = File.join(directory, "test_limit.rb")
-      File.write(preload, "require 'emf'; Emf::Wmf::Binary.module_eval { remove_const(:MAX_INPUT_BYTES); " \
-                          "const_set(:MAX_INPUT_BYTES, #{wmf.bytesize - 1}) }\n")
+      File.write(preload,
+                 "require 'eikogram-emf'; " \
+                 "Eikogram::Emf::Wmf::Binary.module_eval { remove_const(:MAX_INPUT_BYTES); " \
+                 "const_set(:MAX_INPUT_BYTES, #{wmf.bytesize - 1}) }\n")
       input = production_input(directory, "resource.wmf", wmf, production_failure_outcome(wmf, "resource"))
       adapter = production_adapter(directory, [input])
       result = adapter.validate_report!(input, production_report(adapter, input, preload: preload))
       expect(result.fetch("exception")).to include("resource" => "input_bytes", "limit" => wmf.bytesize - 1,
                                                    "actual" => wmf.bytesize)
-      expect(result.dig("exception", "cause", "class")).to eq("Emf::ResourceLimitError")
+      expect(result.dig("exception", "cause", "class")).to eq("Eikogram::Emf::ResourceLimitError")
     end
   end
 
   it "preserves an actual downstream admission refusal without inventing an upstream cause" do
-    stub_const("Emf::Emr::Parser::MAX_INPUT_BYTES", bytes.bytesize - 1)
+    stub_const("Eikogram::Emf::Emr::Parser::MAX_INPUT_BYTES", bytes.bytesize - 1)
     Dir.mktmpdir do |directory|
       preload = File.join(directory, "test_local_limit.rb")
-      File.write(preload, "require 'emf'; Emf::Emr::Parser.module_eval { remove_const(:MAX_INPUT_BYTES); " \
-                          "const_set(:MAX_INPUT_BYTES, #{bytes.bytesize - 1}) }\n")
+      File.write(preload,
+                 "require 'eikogram-emf'; " \
+                 "Eikogram::Emf::Emr::Parser.module_eval { remove_const(:MAX_INPUT_BYTES); " \
+                 "const_set(:MAX_INPUT_BYTES, #{bytes.bytesize - 1}) }\n")
       input = production_input(directory, "local-resource.emf", bytes, production_failure_outcome(bytes, "resource"))
       adapter = production_adapter(directory, [input])
       report = production_report(adapter, input, preload: preload)
@@ -84,7 +88,7 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration::ProductionAdapter do
       expect(result.dig("exception", "cause")).to be_nil
       expect(result.dig("exception", "actual")).to eq(bytes.bytesize)
       value = JSON.parse(report.fetch(:stdout))
-      value.fetch("exception")["cause"] = { "class" => "Emf::ParseError" }
+      value.fetch("exception")["cause"] = { "class" => "Eikogram::Emf::ParseError" }
       expect do
         adapter.validate_report!(input, report.merge(stdout: JSON.generate(value)))
       end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /exception mismatch/)
@@ -111,7 +115,7 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration::ProductionAdapter do
       report = production_report(adapter, input)
       value = JSON.parse(report.fetch(:stdout))
       changes = [{ "warnings" => ["unexpected\n"] }, { "svg" => "<svg/>" }, { "runtime" => {} },
-                 { "exception" => { "class" => "Emf::Native::Unavailable", "message" => "backend failed" } }]
+                 { "exception" => { "class" => "Eikogram::Emf::Native::Unavailable", "message" => "backend failed" } }]
       changes.each do |change|
         invalid = report.merge(stdout: JSON.generate(value.merge(change)))
         expect { adapter.validate_report!(input, invalid) }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected)
@@ -129,12 +133,13 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration::ProductionAdapter do
       report = production_report(adapter, input)
       value = JSON.parse(report.fetch(:stdout))
       invalid_selections = [
-        { "selected" => "ruby", "method" => "Emf.backend", "public_contract" => true },
-        { "selected" => "Emf::Native::Adapter", "method" => "Emf::Backend.send(:selected)",
+        { "selected" => "ruby", "method" => "Eikogram::Emf.backend", "public_contract" => true },
+        { "selected" => "Eikogram::Emf::Native::Adapter", "method" => "Eikogram::Emf::Backend.send(:selected)",
           "public_contract" => false },
-        { "selected" => "Emf::Native::Adapter", "method" => "Emf::Backend.send(:selected)", "public_contract" => true },
-        { "selected" => "native", "method" => "Emf::Backend.send(:selected)", "public_contract" => true },
-        { "selected" => "native", "method" => "Emf.backend", "public_contract" => false },
+        { "selected" => "Eikogram::Emf::Native::Adapter", "method" => "Eikogram::Emf::Backend.send(:selected)",
+          "public_contract" => true },
+        { "selected" => "native", "method" => "Eikogram::Emf::Backend.send(:selected)", "public_contract" => true },
+        { "selected" => "native", "method" => "Eikogram::Emf.backend", "public_contract" => false },
         { "selected" => "native", "public_contract" => true }
       ]
       aggregate_failures do
@@ -159,7 +164,7 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration::ProductionAdapter do
       report = production_report(adapter, input)
       observation = JSON.parse(report.fetch(:stdout))
       %w[selection_before selection_after].each do |phase|
-        expect(observation.fetch(phase)).to eq("selected" => "ruby", "method" => "Emf.backend",
+        expect(observation.fetch(phase)).to eq("selected" => "ruby", "method" => "Eikogram::Emf.backend",
                                                "public_contract" => true)
       end
       expect { adapter.validate_report!(input, report) }.to raise_error(
@@ -203,11 +208,11 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration::ProductionAdapter, "synthe
   let(:library) { File.join(@directory, input.fetch("name")) }
   let(:adapter) { production_adapter(@directory, [input], library: library) }
   let(:observation) do
-    entrypoint = $LOADED_FEATURES.find { |path| path.end_with?("/emf.rb") }
-    selection = { "selected" => "native", "method" => "Emf.backend", "public_contract" => true }
+    entrypoint = $LOADED_FEATURES.find { |path| path.end_with?("/eikogram-emf.rb") }
+    selection = { "selected" => "native", "method" => "Eikogram::Emf.backend", "public_contract" => true }
     { "schema_version" => 1, "input_sha256" => input.fetch("sha256"), "input_bytes" => File.size(library),
       "runtime" => { "entrypoint" => entrypoint, "sha256" => Digest::SHA256.file(entrypoint).hexdigest,
-                     "version" => Emf::VERSION },
+                     "version" => Eikogram::Emf::VERSION },
       "backend" => "auto", "native_sha256" => Digest::SHA256.file(library).hexdigest,
       "selection_before" => selection, "selection_after" => selection,
       "svg" => svg, "output_bytes" => svg.bytesize, "warnings" => warnings, "exception" => nil }

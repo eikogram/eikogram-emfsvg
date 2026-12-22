@@ -13,7 +13,7 @@ module Eikogram
         end
 
         def records(bytes)
-          parsed = Emf.parse(bytes)
+          parsed = Eikogram::Emf.parse(bytes)
           expect(parsed.errors).to be_empty
           parsed.records
         end

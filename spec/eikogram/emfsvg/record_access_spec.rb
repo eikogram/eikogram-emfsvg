@@ -3,9 +3,9 @@
 require "spec_helper"
 
 RSpec.describe Eikogram::Emfsvg::RecordAccess do
-  let(:records) { Emf::Emr::Binary::Records }
+  let(:records) { Eikogram::Emf::Emr::Binary::Records }
   let(:bytes) { File.binread(File.expand_path("../../fixtures/image1.emf", __dir__)) }
-  let(:adapters) { Emf.parse(bytes).to_a }
+  let(:adapters) { Eikogram::Emf.parse(bytes).to_a }
 
   # A record of an emf without the value API: the wire only.
   let(:legacy) do

@@ -8,9 +8,9 @@ RSpec.describe "cosmetic dash round-trip parity" do
 
   it "keeps dotted cosmetic pixels in device units while scaling geometry" do
     bytes = Eikogram::Emfsvg.from_svg(ellipse_svg(width: "1px", dash: "1,1", coordinate: "10.25"))
-    parsed = Emf.parse(bytes)
+    parsed = Eikogram::Emf.parse(bytes)
     expect(parsed.errors).to be_empty
-    pen = parsed.records.map(&:wire).find { |wire| wire.is_a?(Emf::Emr::Binary::Records::CreatePen) }
+    pen = parsed.records.map(&:wire).find { |wire| wire.is_a?(Eikogram::Emf::Emr::Binary::Records::CreatePen) }
 
     expect(pen.width.x.to_i).to eq(1)
     expect(pen.pen_style.to_i & 0x1000F).to eq(2)
@@ -35,8 +35,8 @@ RSpec.describe "cosmetic dash round-trip parity" do
 
   it "preserves geometric pen widths and their standard dashed pattern" do
     bytes = Eikogram::Emfsvg.from_svg(ellipse_svg(width: "2", dash: "10,10"))
-    parsed = Emf.parse(bytes)
-    pen = parsed.records.map(&:wire).find { |wire| wire.is_a?(Emf::Emr::Binary::Records::CreatePen) }
+    parsed = Eikogram::Emf.parse(bytes)
+    pen = parsed.records.map(&:wire).find { |wire| wire.is_a?(Eikogram::Emf::Emr::Binary::Records::CreatePen) }
 
     expect(pen.width.x.to_i).to eq(2)
     expect(pen.pen_style.to_i & 0x1000F).to eq(0x10001)

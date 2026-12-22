@@ -23,7 +23,7 @@ RSpec.describe "Production conversion isolation" do
         else
           expect(@observation.fetch("error_class")).to eq("Eikogram::Emfsvg::ResourceLimitError")
           expect(@observation.fetch("metadata")).to eq(["input_bytes", 23, 24])
-          expect(@observation.fetch("cause_class")).to eq("Emf::ResourceLimitError")
+          expect(@observation.fetch("cause_class")).to eq("Eikogram::Emf::ResourceLimitError")
           expect(@observation.fetch("cause_metadata")).to eq(["input_bytes", 23, 24])
           expect(@observation).not_to have_key("svg")
         end

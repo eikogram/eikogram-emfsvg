@@ -8,37 +8,37 @@ RSpec.describe "canonical orphan and empty stroked paths" do
   it "preserves an initial LineTo and separate figures through real EMF records" do
     original = path("L 2.0000,3.0000 M 4.0000,5.0000 L 6.0000,7.0000 ")
     bytes = Eikogram::Emfsvg.from_svg(source(original))
-    parsed = Emf.parse(bytes)
+    parsed = Eikogram::Emf.parse(bytes)
     expect(parsed.errors).to be_empty
     records = parsed.records.map(&:wire)
     drawing = records.select do |record|
-      [Emf::Emr::Binary::Records::MoveToEx, Emf::Emr::Binary::Records::LineTo].any? { |type| record.is_a?(type) }
+      [Eikogram::Emf::Emr::Binary::Records::MoveToEx, Eikogram::Emf::Emr::Binary::Records::LineTo].any? { |type| record.is_a?(type) }
     end
 
-    expected = [Emf::Emr::Binary::Records::LineTo, Emf::Emr::Binary::Records::MoveToEx,
-                Emf::Emr::Binary::Records::LineTo]
+    expected = [Eikogram::Emf::Emr::Binary::Records::LineTo, Eikogram::Emf::Emr::Binary::Records::MoveToEx,
+                Eikogram::Emf::Emr::Binary::Records::LineTo]
     expect(drawing.map(&:class)).to eq(expected)
-    expect(records.grep(Emf::Emr::Binary::Records::StrokePath).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::StrokePath).size).to eq(1)
     expect(Eikogram::Emfsvg.from_bytes(bytes)).to include(original)
   end
 
   it "retains a canonical empty stroked path" do
     original = path("")
     bytes = Eikogram::Emfsvg.from_svg(source(original))
-    parsed = Emf.parse(bytes)
+    parsed = Eikogram::Emf.parse(bytes)
     expect(parsed.errors).to be_empty
     records = parsed.records.map(&:wire)
 
-    expect(records.grep(Emf::Emr::Binary::Records::BeginPath).size).to eq(1)
-    expect(records.grep(Emf::Emr::Binary::Records::EndPath).size).to eq(1)
-    expect(records.grep(Emf::Emr::Binary::Records::StrokePath).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::BeginPath).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::EndPath).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::StrokePath).size).to eq(1)
     expect(Eikogram::Emfsvg.from_bytes(bytes)).to include(original)
   end
 
   it "keeps ordinary noncanonical orphan paths normalized from the origin" do
     original = path("L 2,3 M 4,5 L 6,7 ")
     bytes = Eikogram::Emfsvg.from_svg(source(original))
-    expect(Emf.parse(bytes).errors).to be_empty
+    expect(Eikogram::Emf.parse(bytes).errors).to be_empty
     expect(Eikogram::Emfsvg.from_bytes(bytes)).to include('d="M 0.0000,0.0000 L 2.0000,3.0000 ')
   end
 
@@ -46,14 +46,14 @@ RSpec.describe "canonical orphan and empty stroked paths" do
     original = path("L 2.0000,3.0000 M 4.0000,5.0000 L 6.0000,7.0000 ")
                .sub('fill="none" />', 'fill="none"/>')
     bytes = Eikogram::Emfsvg.from_svg(source(original))
-    expect(Emf.parse(bytes).errors).to be_empty
+    expect(Eikogram::Emf.parse(bytes).errors).to be_empty
     expect(Eikogram::Emfsvg.from_bytes(bytes)).to include('d="M 0.0000,0.0000 L 2.0000,3.0000 ')
   end
 
   it "keeps ordinary empty paths omitted when attribute spelling differs" do
     original = path("").sub('fill="none" />', 'fill="none"/>')
     bytes = Eikogram::Emfsvg.from_svg(source(original))
-    expect(Emf.parse(bytes).errors).to be_empty
+    expect(Eikogram::Emf.parse(bytes).errors).to be_empty
     expect(Eikogram::Emfsvg.from_bytes(bytes)).not_to include("<path ")
   end
 end

@@ -3,7 +3,7 @@
 require "spec_helper"
 
 RSpec.describe Eikogram::Emfsvg::Svg::TransformParser do
-  let(:identity) { Emf::Model::Geometry::Matrix.identity }
+  let(:identity) { Eikogram::Emf::Model::Geometry::Matrix.identity }
 
   describe ".parse" do
     it "returns identity for nil/empty" do

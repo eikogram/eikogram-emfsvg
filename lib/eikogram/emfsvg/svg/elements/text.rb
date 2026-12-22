@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "emf"
+require "eikogram-emf"
 
 module Eikogram
   module Emfsvg
@@ -23,7 +23,7 @@ module Eikogram
                       :clip_path, :transform_matrix, :empty_cdata_content, :canonical_text_rotation
 
           def initialize(x:, y:, content:, font:, text_anchor:, fill:, stroke:, clip_path: nil,
-                         transform_matrix: Emf::Model::Geometry::Matrix.identity,
+                         transform_matrix: Eikogram::Emf::Model::Geometry::Matrix.identity,
                          empty_cdata_content: false, canonical_text_rotation: nil)
             @x = x
             @y = y

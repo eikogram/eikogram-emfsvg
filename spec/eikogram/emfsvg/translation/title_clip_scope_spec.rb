@@ -6,7 +6,7 @@ RSpec.describe "Canonical title clip scopes" do
   it "preserves every byte of test-056 including intermediate viewport definitions" do
     source = File.binread(File.expand_path("../../../fixtures/emfsvg_golden/test-056.svg", __dir__))
     bytes = Eikogram::Emfsvg.from_svg(source)
-    expect(Emf.parse(bytes).errors).to be_empty
+    expect(Eikogram::Emf.parse(bytes).errors).to be_empty
     expect(Eikogram::Emfsvg.from_bytes(bytes).b).to eq(source)
   end
 
@@ -18,20 +18,20 @@ RSpec.describe "Canonical title clip scopes" do
 
   it "restores the empty native clip before preserving unused definitions" do
     source = File.binread(File.expand_path("../../../fixtures/emfsvg_golden/test-056.svg", __dir__))
-    records = Emf.parse(Eikogram::Emfsvg.from_svg(source)).records.map(&:wire)
+    records = Eikogram::Emf.parse(Eikogram::Emfsvg.from_svg(source)).records.map(&:wire)
     stack = []
     clip = nil
     text_clips = []
     records.each do |wire|
       case wire
-      when Emf::Emr::Binary::Records::SaveDc then stack << clip
-      when Emf::Emr::Binary::Records::RestoreDc then clip = stack.pop
-      when Emf::Emr::Binary::Records::IntersectClipRect then clip = wire.rcl_clip.snapshot
-      when Emf::Emr::Binary::Records::ExtSelectClipRgn
+      when Eikogram::Emf::Emr::Binary::Records::SaveDc then stack << clip
+      when Eikogram::Emf::Emr::Binary::Records::RestoreDc then clip = stack.pop
+      when Eikogram::Emf::Emr::Binary::Records::IntersectClipRect then clip = wire.rcl_clip.snapshot
+      when Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn
         expect([wire.cb_rgn_data.to_i, wire.dw_mode.to_i]).to eq([0, 5])
         expect(stack.size).to eq(0)
         clip = nil
-      when Emf::Emr::Binary::Records::ExtTextOutW then text_clips << clip
+      when Eikogram::Emf::Emr::Binary::Records::ExtTextOutW then text_clips << clip
       end
     end
     expect(stack).to be_empty
@@ -40,15 +40,15 @@ RSpec.describe "Canonical title clip scopes" do
                                         { left: 1_460_000, top: 80_000, right: 4_790_000, bottom: 250_000 },
                                         { left: 1_390_000, top: 270_000, right: 4_860_000, bottom: 440_000 }
                                       ])
-    expect(records.grep(Emf::Emr::Binary::Records::ExtSelectClipRgn).size).to eq(2)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn).size).to eq(2)
   end
 
   [[:ordinary_id, ->(source) { source.sub("clip-16807", "ordinary").sub("url(#clip-16807)", "url(#ordinary)") }],
    [:ordinary_spelling, ->(source) { source.sub('Z Z" />', 'Z Z"/>') }]].each do |name, change|
     it "keeps the conservative guard for #{name} referenced clips" do
       source = File.binread(File.expand_path("../../../fixtures/emfsvg_golden/test-056.svg", __dir__))
-      records = Emf.parse(Eikogram::Emfsvg.from_svg(change.call(source))).records.map(&:wire)
-      expect(records.grep(Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
+      records = Eikogram::Emf.parse(Eikogram::Emfsvg.from_svg(change.call(source))).records.map(&:wire)
+      expect(records.grep(Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
     end
   end
 end

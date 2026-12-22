@@ -34,14 +34,14 @@ module Eikogram
         @pen = Pen.default
         @brush = Brush.default
         @font = Font.default
-        @text_color = Emf::Model::Geometry::Color.black
-        @bk_color = Emf::Model::Geometry::Color.white
+        @text_color = Eikogram::Emf::Model::Geometry::Color.black
+        @bk_color = Eikogram::Emf::Model::Geometry::Color.white
         @bk_mode = 1 # TRANSPARENT
         @poly_fill_mode = 1 # ALTERNATE (evenodd)
         @text_align = 0
         @stretch_mode = 1
         @miter_limit = 10.0
-        @world_transform = Emf::Model::Geometry::Matrix.identity
+        @world_transform = Eikogram::Emf::Model::Geometry::Matrix.identity
         @brush_origin = [0, 0]
         @icm_mode = 0
         @layout = 0
@@ -154,7 +154,7 @@ module Eikogram
       NULL = 5
       INSIDEFRAME = 6
 
-      def initialize(style: SOLID, width: 1, color: Emf::Model::Geometry::Color.black)
+      def initialize(style: SOLID, width: 1, color: Eikogram::Emf::Model::Geometry::Color.black)
         @style = style
         @width = width
         @color = color
@@ -186,7 +186,7 @@ module Eikogram
       # `url(#img-N-ref)`. brush.image_id is the N.
       MONOPATTERN = 8
 
-      def initialize(style: SOLID, color: Emf::Model::Geometry::Color.black, hatch: 0, image_id: nil)
+      def initialize(style: SOLID, color: Eikogram::Emf::Model::Geometry::Color.black, hatch: 0, image_id: nil)
         @style = style
         @color = color
         @hatch = hatch

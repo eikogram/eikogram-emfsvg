@@ -24,7 +24,7 @@ RSpec.describe "Invalid UTF-16 text encoding" do
   shared_examples "a recoverable damaged text record" do
     [false, true].product(%i[from_bytes to_svg]).each do |verbose, boundary|
       it "recovers through #{boundary} with verbose=#{verbose} and preserves following text" do
-        input = boundary == :from_bytes ? bytes : Emf.parse(bytes)
+        input = boundary == :from_bytes ? bytes : Eikogram::Emf.parse(bytes)
         rendered = nil
         expect { rendered = Eikogram::Emfsvg.public_send(boundary, input, verbose: verbose) }
           .not_to output.to_stderr

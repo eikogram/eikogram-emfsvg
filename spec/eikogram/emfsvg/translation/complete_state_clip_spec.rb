@@ -21,12 +21,12 @@ RSpec.describe "Adjacent complete clipped drawings" do
     SVG
   end
   let(:bytes) { Eikogram::Emfsvg.from_svg(svg) }
-  let(:wires) { Emf.parse(bytes).records.map(&:wire) }
+  let(:wires) { Eikogram::Emf.parse(bytes).records.map(&:wire) }
   let(:output) { Eikogram::Emfsvg.from_bytes(bytes) }
 
   it "shares one native scope while preserving each draw's complete style and unclipped successor" do
-    expect(wires.grep(Emf::Emr::Binary::Records::SaveDc).size).to eq(1)
-    expect(wires.grep(Emf::Emr::Binary::Records::RestoreDc).map { |wire| wire.saved_dc.to_i }).to eq([-1])
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SaveDc).size).to eq(1)
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::RestoreDc).map { |wire| wire.saved_dc.to_i }).to eq([-1])
     expect(output.scan("<clipPath ").size).to eq(1)
     expect(output).to include('stroke="#FF0000"', 'fill="#00FF00"', 'stroke="#0000FF"',
                               'stroke-width="3.0000"', 'stroke-miterlimit="5.0000"',
@@ -43,14 +43,14 @@ RSpec.describe "Adjacent complete clipped drawings" do
     draws = []
     wires.each do |wire|
       case wire
-      when Emf::Emr::Binary::Records::SaveDc then stack << clip
-      when Emf::Emr::Binary::Records::RestoreDc
+      when Eikogram::Emf::Emr::Binary::Records::SaveDc then stack << clip
+      when Eikogram::Emf::Emr::Binary::Records::RestoreDc
         expect(wire.saved_dc.to_i).to eq(-1)
         expect(stack).not_to be_empty
         clip = stack.pop
-      when Emf::Emr::Binary::Records::IntersectClipRect then clip = wire.rcl_clip.snapshot
-      when Emf::Emr::Binary::Records::Polygon, Emf::Emr::Binary::Records::Polyline,
-           Emf::Emr::Binary::Records::LineTo, Emf::Emr::Binary::Records::ExtTextOutW
+      when Eikogram::Emf::Emr::Binary::Records::IntersectClipRect then clip = wire.rcl_clip.snapshot
+      when Eikogram::Emf::Emr::Binary::Records::Polygon, Eikogram::Emf::Emr::Binary::Records::Polyline,
+           Eikogram::Emf::Emr::Binary::Records::LineTo, Eikogram::Emf::Emr::Binary::Records::ExtTextOutW
         draws << clip
       end
     end
@@ -72,7 +72,7 @@ RSpec.describe "Adjacent complete clipped drawings" do
     end
 
     it "retains absolute geometry and independent styles inside one scope" do
-      expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(1)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(1)
       expect(output).to include('x="1.0000"', 'width="3.0000"', 'cx="10.0000"',
                                 "20.0000,21.0000", "22.0000,23.0000", "30.0000,31.0000",
                                 "40.0000,41.0000", "#FF0000", "#00FF00", "#0000FF", "#FF00FF", "#00FFFF")
@@ -85,12 +85,12 @@ RSpec.describe "Adjacent complete clipped drawings" do
       registry.register(Eikogram::Emfsvg::Svg::Elements::Path, Eikogram::Emfsvg::Translation::Handlers::PathHandler)
       registry.register(Eikogram::Emfsvg::Svg::Elements::Text, Class.new(Eikogram::Emfsvg::Translation::Handlers::TextHandler))
       document = Eikogram::Emfsvg::Svg::Parser.call(svg)
-      Emf.serialize(Eikogram::Emfsvg::Translation::EmfRenderer.call(document, registry: registry))
+      Eikogram::Emf.serialize(Eikogram::Emfsvg::Translation::EmfRenderer.call(document, registry: registry))
     end
 
     it "isolates unknown custom state" do
-      expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(4)
-      expect(wires.grep(Emf::Emr::Binary::Records::SaveDc).size).to eq(4)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(4)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SaveDc).size).to eq(4)
     end
   end
 
@@ -98,9 +98,9 @@ RSpec.describe "Adjacent complete clipped drawings" do
     let(:body) { super().sub('x="10"', 'transform="translate(2,3)" x="10"') }
 
     it "retains an isolated transform scope between the shape runs" do
-      expect(wires.grep(Emf::Emr::Binary::Records::SaveDc).size).to eq(3)
-      expect(wires.grep(Emf::Emr::Binary::Records::RestoreDc).size).to eq(3)
-      expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(3)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SaveDc).size).to eq(3)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::RestoreDc).size).to eq(3)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(3)
     end
   end
 end
