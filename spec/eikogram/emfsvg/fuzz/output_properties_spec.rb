@@ -21,7 +21,7 @@ RSpec.describe "Bounded SVG output properties" do
     before = GC.stat(:total_allocated_objects)
     result = Timeout.timeout(5) do
       yield
-    rescue Eikogram::Emfsvg::Error, Emf::Error => e
+    rescue Eikogram::Emfsvg::Error, Eikogram::Emf::Error => e
       e
     end
     expect(GC.stat(:total_allocated_objects) - before).to be < 250_000, label

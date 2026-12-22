@@ -34,7 +34,7 @@ RSpec.describe "Seeded EMF fixture mutations" do
       Timeout.timeout(5) do
         svg = begin
           Eikogram::Emfsvg.from_bytes(bytes)
-        rescue Eikogram::Emfsvg::Error, Emf::Error
+        rescue Eikogram::Emfsvg::Error, Eikogram::Emf::Error
           next
         end
         expect(svg).to be_a(String), label

@@ -16,19 +16,19 @@ module Eikogram
         raise "expected revision must be a full lowercase Git SHA" unless expected_revision.match?(/\A[0-9a-f]{40}\z/)
 
         require "bundler/setup"
-        require "emf"
-        locked = Bundler::LockfileParser.new(Bundler.read_file(lockfile)).specs.select { |spec| spec.name == "emf" }
-        loaded = Gem.loaded_specs.fetch("emf")
+        require "eikogram-emf"
+        locked = Bundler::LockfileParser.new(Bundler.read_file(lockfile)).specs.select { |spec| spec.name == "eikogram-emf" }
+        loaded = Gem.loaded_specs.fetch("eikogram-emf")
         unless locked.one? && git_source?(locked.first.source, expected_revision) &&
                loaded.source.is_a?(Bundler::Source::Git) && git_source?(loaded.source, expected_revision)
-          raise "locked and loaded emf must use the expected Git source revision"
+          raise "locked and loaded eikogram-emf must use the expected Git source revision"
         end
 
         root = File.realpath(loaded.full_gem_path)
-        entrypoint = File.realpath($LOADED_FEATURES.find { |path| path.end_with?("/emf.rb") })
-        raise "shadowed emf entrypoint" unless entrypoint == File.join(root, "lib/emf.rb")
-        raise "loaded emf root revision mismatch" unless git_revision(root) == expected_revision
-        raise "loaded emf tracked tree is dirty" unless clean_tracked_tree?(root)
+        entrypoint = File.realpath($LOADED_FEATURES.find { |path| path.end_with?("/eikogram-emf.rb") })
+        raise "shadowed eikogram-emf entrypoint" unless entrypoint == File.join(root, "lib/eikogram-emf.rb")
+        raise "loaded eikogram-emf root revision mismatch" unless git_revision(root) == expected_revision
+        raise "loaded eikogram-emf tracked tree is dirty" unless clean_tracked_tree?(root)
 
         library = Fiddle.dlopen(native_library)
         abi = Fiddle::Function.new(library["emf_abi_version"], [], Fiddle::TYPE_INT).call
@@ -48,7 +48,7 @@ module Eikogram
 
       def self.git_revision(root)
         revision, status = Open3.capture2("git", "-C", root, "rev-parse", "HEAD")
-        raise "unable to read loaded emf Git revision" unless status.success?
+        raise "unable to read loaded eikogram-emf Git revision" unless status.success?
 
         revision.strip
       end

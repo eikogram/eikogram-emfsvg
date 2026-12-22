@@ -8,7 +8,7 @@ RSpec.describe "Canonical clip definitions across sibling groups" do
   let(:output) { Eikogram::Emfsvg.from_bytes(bytes) }
 
   it "preserves EA102 definitions in their original groups and every drawing" do
-    expect(Emf.parse(bytes).errors).to be_empty
+    expect(Eikogram::Emf.parse(bytes).errors).to be_empty
     expect(output).to eq(fixture)
   end
 
@@ -16,19 +16,19 @@ RSpec.describe "Canonical clip definitions across sibling groups" do
     stack = []
     clip = nil
     clipped_draws = 0
-    records = Emf.parse(bytes).records.map(&:wire)
+    records = Eikogram::Emf.parse(bytes).records.map(&:wire)
     records.each do |wire|
       case wire
-      when Emf::Emr::Binary::Records::SaveDc then stack << clip
-      when Emf::Emr::Binary::Records::RestoreDc
+      when Eikogram::Emf::Emr::Binary::Records::SaveDc then stack << clip
+      when Eikogram::Emf::Emr::Binary::Records::RestoreDc
         expect(stack).not_to be_empty
         clip = stack.pop
-      when Emf::Emr::Binary::Records::IntersectClipRect then clip = wire.rcl_clip.snapshot
-      when Emf::Emr::Binary::Records::ExtSelectClipRgn
+      when Eikogram::Emf::Emr::Binary::Records::IntersectClipRect then clip = wire.rcl_clip.snapshot
+      when Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn
         expect([wire.cb_rgn_data.to_i, wire.dw_mode.to_i]).to eq([0, 5])
         clip = nil
-      when Emf::Emr::Binary::Records::Polygon, Emf::Emr::Binary::Records::PolyPolygon,
-           Emf::Emr::Binary::Records::FillPath, Emf::Emr::Binary::Records::StrokeAndFillPath
+      when Eikogram::Emf::Emr::Binary::Records::Polygon, Eikogram::Emf::Emr::Binary::Records::PolyPolygon,
+           Eikogram::Emf::Emr::Binary::Records::FillPath, Eikogram::Emf::Emr::Binary::Records::StrokeAndFillPath
         clipped_draws += 1 if clip
       end
     end
@@ -89,7 +89,8 @@ RSpec.describe "Canonical clip definitions across sibling groups" do
     emitted = Eikogram::Emfsvg.from_svg(source)
     result = Eikogram::Emfsvg.from_bytes(emitted)
     expect(result.rindex("<defs>")).to be > result.index(%(<g transform="#{scaled}">))
-    expect(Emf.parse(emitted).records.map(&:wire).grep(Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
+    records = Eikogram::Emf.parse(emitted).records.map(&:wire)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
     expect(result.lines.grep(/<rect /).last).not_to include("clip-path")
   end
 end

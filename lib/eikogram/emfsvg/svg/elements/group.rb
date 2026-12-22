@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "emf"
+require "eikogram-emf"
 
 module Eikogram
   module Emfsvg
@@ -18,7 +18,7 @@ module Eikogram
 
           attr_reader :children, :transform_matrix
 
-          def initialize(children:, transform_matrix: Emf::Model::Geometry::Matrix.identity,
+          def initialize(children:, transform_matrix: Eikogram::Emf::Model::Geometry::Matrix.identity,
                          legacy_broken_y: false, canonical_matrix: false)
             @children = children
             @transform_matrix = transform_matrix

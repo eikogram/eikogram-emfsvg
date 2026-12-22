@@ -4,7 +4,7 @@ require "spec_helper"
 
 RSpec.describe "Renderer resource guards" do
   let(:bytes) { Eikogram::Emfsvg::SpecSupport::FixturePath.read_fixture("image1.emf") }
-  let(:model) { Emf.parse(bytes) }
+  let(:model) { Eikogram::Emf.parse(bytes) }
 
   it "rejects invalid output dimensions before builder allocation or record materialization" do
     dimensions = %i[width height]
@@ -35,7 +35,7 @@ RSpec.describe "Renderer resource guards" do
     [[0, 0, 0, 100], [0, 0, 100, 0]].each do |bounds|
       malformed = bytes.dup
       malformed[8, 16] = bounds.pack("l<4")
-      metafile = Emf.parse(malformed)
+      metafile = Eikogram::Emf.parse(malformed)
       expect(Eikogram::Emfsvg::SvgBuilder).not_to receive(:new)
       expect(metafile).not_to receive(:each)
       expect do
@@ -93,7 +93,7 @@ RSpec.describe "Renderer resource guards" do
         yielder << record
       end
     end
-    metafile = Emf::Model::Metafile.new(format: model.format, header: model.header, records: records)
+    metafile = Eikogram::Emf::Model::Metafile.new(format: model.format, header: model.header, records: records)
     expect do
       Eikogram::Emfsvg.to_svg(metafile)
     end.to raise_error(Eikogram::Emfsvg::ResourceLimitError) { |error|

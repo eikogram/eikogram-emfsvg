@@ -56,7 +56,7 @@ RSpec.describe "private drawing hint compatibility" do
   it "keeps generated provenance bounded for unusually long numeric spelling" do
     rectangle = legacy_rectangle.sub('x="10.25"', %(x="#{'0' * 400}10.25"))
     bytes = Eikogram::Emfsvg.from_svg(%(<svg width="100" height="100">#{rectangle}</svg>))
-    comments = Emf.parse(bytes).records.map(&:wire).grep(Emf::Emr::Binary::Records::Comment)
+    comments = Eikogram::Emf.parse(bytes).records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::Comment)
 
     expect(comments).to be_empty
     expect(Eikogram::Emfsvg.from_bytes(bytes)).to include("#aabbcc")
@@ -78,7 +78,7 @@ RSpec.describe "private drawing hint compatibility" do
     let(:rectangle_svg) do
       '<svg width="100" height="100"><rect x="10.25" y="20.50" width="30.75" height="40.125" fill="#AABBCC"/></svg>'
     end
-    let(:comment_record_type) { Emf::Emr::Binary::TypeCodes::COMMENT }
+    let(:comment_record_type) { Eikogram::Emf::Emr::Binary::TypeCodes::COMMENT }
     it "rejects a valid hint when its following draw record has changed" do
       bytes = Eikogram::Emfsvg.from_svg(rectangle_svg).dup
       comment = record_spans(bytes).find { |_, _, type| type == comment_record_type }

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "emf"
+require "eikogram-emf"
 require "base64"
 
 module Eikogram
@@ -15,7 +15,7 @@ module Eikogram
         #   * No aspect-ratio handling (uses width/height verbatim).
         class ImageHandler
           include SharedGdi
-          include Emf::Emr::Binary::TypeCodes
+          include Eikogram::Emf::Emr::Binary::TypeCodes
 
           # Fixed portion of StretchDIBits record: 8 (emr) + 16 (bounds) +
           # 6*4 (int32 src/dest dims) + 6*4 (off/cb/i_usage/dw_rop/cx/cy)
@@ -107,7 +107,7 @@ module Eikogram
             cx_dest = context.scaler.to_int(element.width)
             cy_dest = context.scaler.to_int(element.height)
 
-            context.emit(Emf::Emr::Binary::Records::StretchDIBits,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::StretchDIBits,
                          i_type: STRETCHDIBITS,
                          rcl_bounds: bounds,
                          x_dest: x_dest,

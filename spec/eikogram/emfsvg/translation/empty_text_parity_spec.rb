@@ -10,11 +10,13 @@ RSpec.describe "empty text round-trip parity" do
     SVG
 
     bytes = Eikogram::Emfsvg.from_svg(svg)
-    parsed = Emf.parse(bytes)
+    parsed = Eikogram::Emf.parse(bytes)
     output = Eikogram::Emfsvg.from_bytes(bytes)
 
     expect(parsed.errors).to be_empty
-    expect(parsed.records.map(&:wire).count { |record| record.is_a?(Emf::Emr::Binary::Records::ExtTextOutW) }).to eq(2)
+    expect(parsed.records.map(&:wire).count do |record|
+      record.is_a?(Eikogram::Emf::Emr::Binary::Records::ExtTextOutW)
+    end).to eq(2)
     expect(output.scan("<![CDATA[]]>").length).to eq(1)
     expect(output).to include("<![CDATA[visible]]>")
   end

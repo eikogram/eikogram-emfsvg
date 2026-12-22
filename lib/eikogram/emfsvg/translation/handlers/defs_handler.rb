@@ -48,8 +48,8 @@ module Eikogram
             return if dib.empty?
 
             handle = context.allocate_handle
-            context.emit(Emf::Emr::Binary::Records::CreateDibPatternBrushPt,
-                         i_type: Emf::Emr::Binary::TypeCodes::CREATEDIBPATTERNBRUSHPT,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::CreateDibPatternBrushPt,
+                         i_type: Eikogram::Emf::Emr::Binary::TypeCodes::CREATEDIBPATTERNBRUSHPT,
                          ih_brush: handle, i_usage: 0,
                          off_bmi: 32, cb_bmi: 40, off_bits: 72, cb_bits: dib.bytesize - 40,
                          body: dib)
@@ -64,8 +64,8 @@ module Eikogram
 
             dib = DibEncoder.encode(decoded.width, decoded.height, decoded.pixels)
             handle = context.allocate_handle
-            context.emit(Emf::Emr::Binary::Records::CreateDibPatternBrushPt,
-                         i_type: Emf::Emr::Binary::TypeCodes::CREATEDIBPATTERNBRUSHPT,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::CreateDibPatternBrushPt,
+                         i_type: Eikogram::Emf::Emr::Binary::TypeCodes::CREATEDIBPATTERNBRUSHPT,
                          ih_brush: handle, i_usage: 0,
                          off_bmi: 32, cb_bmi: 40, off_bits: 72, cb_bits: dib.bytesize - 40,
                          body: dib)

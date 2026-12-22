@@ -3,7 +3,7 @@
 module Eikogram
   module Emfsvg
     # SVG → EMF translation layer. Consumes Svg::* value objects,
-    # produces an Emf::Model::Metafile via wire record construction.
+    # produces an Eikogram::Emf::Model::Metafile via wire record construction.
     module Translation
       autoload :EmfRenderer, "eikogram/emfsvg/translation/emf_renderer"
       autoload :HeaderBuilder, "eikogram/emfsvg/translation/header_builder"

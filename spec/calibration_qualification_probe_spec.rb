@@ -6,10 +6,10 @@ require_relative "../scripts/support/calibration_qualification_probe"
 RSpec.describe Eikogram::Emfsvg::ResourceCalibration::QualificationProbe do
   let(:source) { Bundler::Source::Rubygems.allocate }
   let(:version) { Gem::Version.new("1.2.3") }
-  let(:runtime) { Gem.loaded_specs.fetch("emf") }
+  let(:runtime) { Gem.loaded_specs.fetch("eikogram-emf") }
   let(:root) { runtime.full_gem_path }
   let(:loaded) { Struct.new(:source, :version, :full_gem_path).new(source, version, root) }
-  let(:locked) { Struct.new(:source, :version, :name).new(source, version, "emf") }
+  let(:locked) { Struct.new(:source, :version, :name).new(source, version, "eikogram-emf") }
   let(:function) { instance_double(Fiddle::Function, call: 1) }
 
   before do
@@ -18,7 +18,7 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration::QualificationProbe do
       Struct.new(:specs).new([locked])
     )
     original = Gem.loaded_specs.dup
-    allow(Gem).to receive(:loaded_specs).and_return(original.merge("emf" => loaded))
+    allow(Gem).to receive(:loaded_specs).and_return(original.merge("eikogram-emf" => loaded))
     allow(Fiddle).to receive(:dlopen).with("fixture.so").and_return("emf_abi_version" => 42)
     allow(Fiddle::Function).to receive(:new).with(42, [], Fiddle::TYPE_INT).and_return(function)
   end
@@ -26,7 +26,7 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration::QualificationProbe do
   it "requires a matching released lock and loaded gem and observes the ABI export" do
     value = described_class.call("fixture.lock", "fixture.so")
     expect(value).to include("root" => File.realpath(root), "version" => "1.2.3", "abi" => "1")
-    expect(value.fetch("entrypoint")).to eq(File.realpath(File.join(root, "lib/emf.rb")))
+    expect(value.fetch("entrypoint")).to eq(File.realpath(File.join(root, "lib/eikogram-emf.rb")))
     expect(value.fetch("sha256")).to eq(Digest::SHA256.file(value.fetch("entrypoint")).hexdigest)
     expect(function).to have_received(:call)
   end
@@ -51,7 +51,7 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration::QualificationProbe do
   it "rejects a loaded entrypoint outside the released gem root before probing native code" do
     Dir.mktmpdir do |directory|
       allow(loaded).to receive(:full_gem_path).and_return(directory)
-      expect { described_class.call("fixture.lock", "fixture.so") }.to raise_error(/shadowed emf entrypoint/)
+      expect { described_class.call("fixture.lock", "fixture.so") }.to raise_error(/shadowed eikogram-emf entrypoint/)
     end
     expect(Fiddle).not_to have_received(:dlopen)
   end

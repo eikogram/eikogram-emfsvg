@@ -20,14 +20,14 @@ RSpec.describe Eikogram::Emfsvg::Translation::Handlers::RectHandler do
 
     wire_classes = context.records.map { |r| r.wire.class }
     expect(wire_classes).to eq([
-                                 Emf::Emr::Binary::Records::SetMiterLimit,
-                                 Emf::Emr::Binary::Records::CreatePen,
-                                 Emf::Emr::Binary::Records::SelectObject,
-                                 Emf::Emr::Binary::Records::CreateBrushIndirect,
-                                 Emf::Emr::Binary::Records::SelectObject,
-                                 Emf::Emr::Binary::Records::Rectangle,
-                                 Emf::Emr::Binary::Records::DeleteObject,
-                                 Emf::Emr::Binary::Records::DeleteObject
+                                 Eikogram::Emf::Emr::Binary::Records::SetMiterLimit,
+                                 Eikogram::Emf::Emr::Binary::Records::CreatePen,
+                                 Eikogram::Emf::Emr::Binary::Records::SelectObject,
+                                 Eikogram::Emf::Emr::Binary::Records::CreateBrushIndirect,
+                                 Eikogram::Emf::Emr::Binary::Records::SelectObject,
+                                 Eikogram::Emf::Emr::Binary::Records::Rectangle,
+                                 Eikogram::Emf::Emr::Binary::Records::DeleteObject,
+                                 Eikogram::Emf::Emr::Binary::Records::DeleteObject
                                ])
   end
 
@@ -35,13 +35,13 @@ RSpec.describe Eikogram::Emfsvg::Translation::Handlers::RectHandler do
     element = rect_node("x" => "0", "y" => "0", "width" => "80", "height" => "40",
                         "rx" => "5", "ry" => "5")
     described_class.call(element, context)
-    expect(context.records.map { |r| r.wire.class }).to include(Emf::Emr::Binary::Records::RoundRect)
+    expect(context.records.map { |r| r.wire.class }).to include(Eikogram::Emf::Emr::Binary::Records::RoundRect)
   end
 
   it "emits Rectangle with bounds matching x/y/width/height" do
     element = rect_node("x" => "10", "y" => "20", "width" => "100", "height" => "50")
     described_class.call(element, context)
-    rect_record = context.records.find { |r| r.wire.is_a?(Emf::Emr::Binary::Records::Rectangle) }
+    rect_record = context.records.find { |r| r.wire.is_a?(Eikogram::Emf::Emr::Binary::Records::Rectangle) }
     box = rect_record.wire.rcl_box
     expect([box.left, box.top, box.right, box.bottom]).to eq([10, 20, 110, 70])
   end
@@ -54,7 +54,7 @@ RSpec.describe Eikogram::Emfsvg::Translation::Handlers::EllipseHandler do
       Leptris::XML.parse('<ellipse cx="50" cy="40" rx="20" ry="10"/>').root
     )
     described_class.call(element, context)
-    ellipse = context.records.find { |r| r.wire.is_a?(Emf::Emr::Binary::Records::Ellipse) }
+    ellipse = context.records.find { |r| r.wire.is_a?(Eikogram::Emf::Emr::Binary::Records::Ellipse) }
     box = ellipse.wire.rcl_box
     expect([box.left, box.top, box.right, box.bottom]).to eq([30, 30, 70, 50])
   end
@@ -67,7 +67,7 @@ RSpec.describe Eikogram::Emfsvg::Translation::Handlers::CircleHandler do
       Leptris::XML.parse('<circle cx="50" cy="50" r="25"/>').root
     )
     described_class.call(element, context)
-    ellipse = context.records.find { |r| r.wire.is_a?(Emf::Emr::Binary::Records::Ellipse) }
+    ellipse = context.records.find { |r| r.wire.is_a?(Eikogram::Emf::Emr::Binary::Records::Ellipse) }
     expect(ellipse).not_to be_nil
     box = ellipse.wire.rcl_box
     expect([box.left, box.top, box.right, box.bottom]).to eq([25, 25, 75, 75])
@@ -81,8 +81,8 @@ RSpec.describe Eikogram::Emfsvg::Translation::Handlers::LineHandler do
       Leptris::XML.parse('<line x1="0" y1="0" x2="100" y2="50"/>').root
     )
     described_class.call(element, context)
-    move = context.records.find { |r| r.wire.is_a?(Emf::Emr::Binary::Records::MoveToEx) }
-    line = context.records.find { |r| r.wire.is_a?(Emf::Emr::Binary::Records::LineTo) }
+    move = context.records.find { |r| r.wire.is_a?(Eikogram::Emf::Emr::Binary::Records::MoveToEx) }
+    line = context.records.find { |r| r.wire.is_a?(Eikogram::Emf::Emr::Binary::Records::LineTo) }
     expect([move.wire.origin.x, move.wire.origin.y]).to eq([0, 0])
     expect([line.wire.origin.x, line.wire.origin.y]).to eq([100, 50])
   end
@@ -95,7 +95,7 @@ RSpec.describe Eikogram::Emfsvg::Translation::Handlers::PolylineHandler do
       Leptris::XML.parse('<polyline points="0,0 100,0 100,100"/>').root
     )
     described_class.call(element, context)
-    poly = context.records.find { |r| r.wire.is_a?(Emf::Emr::Binary::Records::Polyline) }
+    poly = context.records.find { |r| r.wire.is_a?(Eikogram::Emf::Emr::Binary::Records::Polyline) }
     expect(poly.wire.cptl).to eq(3)
     expect(poly.wire.aptl.map { |p| [p.x, p.y] }).to eq([[0, 0], [100, 0], [100, 100]])
   end
@@ -108,7 +108,7 @@ RSpec.describe Eikogram::Emfsvg::Translation::Handlers::PolygonHandler do
       Leptris::XML.parse('<polygon points="0,0 100,0 100,100"/>').root
     )
     described_class.call(element, context)
-    poly = context.records.find { |r| r.wire.is_a?(Emf::Emr::Binary::Records::Polygon) }
+    poly = context.records.find { |r| r.wire.is_a?(Eikogram::Emf::Emr::Binary::Records::Polygon) }
     expect(poly.wire.cptl).to eq(3)
   end
 end
@@ -185,7 +185,7 @@ RSpec.describe Eikogram::Emfsvg::Translation::Handlers::PathHandler do
       Leptris::XML.parse(%(<path d="M 0 0 L 100 0 L 100 100 Z M 20 20 L 20 40 L 40 40 Z"/>)).root
     )
     described_class.call(element, context)
-    poly = context.records.find { |record| record.wire.is_a?(Emf::Emr::Binary::Records::PolyPolygon) }.wire
+    poly = context.records.find { |record| record.wire.is_a?(Eikogram::Emf::Emr::Binary::Records::PolyPolygon) }.wire
     expect(poly.n_polys).to eq(2)
     expect(poly.c_ptl_total).to eq(6)
     expect(poly.a_poly_counts.to_a).to eq([3, 3])
@@ -201,7 +201,7 @@ RSpec.describe Eikogram::Emfsvg::Translation::Handlers::PathHandler do
       Leptris::XML.parse(%(<path d="M 0 0 L 100 0 L 100 100"/>)).root
     )
     described_class.call(element, context)
-    poly = context.records.find { |r| r.wire.is_a?(Emf::Emr::Binary::Records::Polyline) }
+    poly = context.records.find { |r| r.wire.is_a?(Eikogram::Emf::Emr::Binary::Records::Polyline) }
     expect(poly).not_to be_nil
     expect(poly.wire.cptl).to eq(3)
     expect(poly.wire.aptl.map { |point| [point.x, point.y] }).to eq([[0, 0], [100, 0], [100, 100]])
@@ -213,7 +213,7 @@ RSpec.describe Eikogram::Emfsvg::Translation::Handlers::PathHandler do
       Leptris::XML.parse(%(<path d="M 0 0 L 100 0 L 100 100 Z"/>)).root
     )
     described_class.call(element, context)
-    poly = context.records.find { |r| r.wire.is_a?(Emf::Emr::Binary::Records::Polygon) }
+    poly = context.records.find { |r| r.wire.is_a?(Eikogram::Emf::Emr::Binary::Records::Polygon) }
     expect(poly).not_to be_nil
     expect(poly.wire.aptl.map { |point| [point.x, point.y] }).to eq([[0, 0], [100, 0], [100, 100]])
   end
@@ -224,7 +224,7 @@ RSpec.describe Eikogram::Emfsvg::Translation::Handlers::PathHandler do
       Leptris::XML.parse(%(<path d="M 0 0 C 10 10 20 20 30 30"/>)).root
     )
     described_class.call(element, context)
-    bezier = context.records.find { |r| r.wire.is_a?(Emf::Emr::Binary::Records::PolyBezier) }
+    bezier = context.records.find { |r| r.wire.is_a?(Eikogram::Emf::Emr::Binary::Records::PolyBezier) }
     expect(bezier).not_to be_nil
     # 4 points: starting + 3 cubic control/end
     expect(bezier.wire.cptl).to eq(4)

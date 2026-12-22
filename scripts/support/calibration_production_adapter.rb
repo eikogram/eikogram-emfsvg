@@ -133,7 +133,7 @@ module Eikogram
 
         def valid_resource_cause?(cause)
           fields = %w[actual class limit message resource]
-          exact_string_keys?(cause, fields) && cause["class"] == "Emf::ResourceLimitError" &&
+          exact_string_keys?(cause, fields) && cause["class"] == "Eikogram::Emf::ResourceLimitError" &&
             cause["message"].is_a?(String) && cause["resource"].is_a?(String) &&
             cause["limit"].is_a?(Integer) && cause["actual"].is_a?(Integer) && cause["actual"] > cause["limit"]
         end
@@ -173,10 +173,10 @@ module Eikogram
                   value.fetch("native_sha256") == provenance.dig("native_library", "artifact_sha256")
           raise Rejected, "child input/runtime/artifact drift" unless valid
 
-          expected = { "selected" => "native", "method" => "Emf.backend", "public_contract" => true }
+          expected = { "selected" => "native", "method" => "Eikogram::Emf.backend", "public_contract" => true }
           return if value.fetch("selection_before") == expected && value.fetch("selection_after") == expected
 
-          raise Rejected, "native-selected auto observation failed (public Emf.backend)"
+          raise Rejected, "native-selected auto observation failed (public Eikogram::Emf.backend)"
         end
 
         def validate_outcome!(expected, value)
@@ -227,7 +227,7 @@ module Eikogram
           # expected outcome equality above preserves that distinction.
           cause = failure.fetch("cause")
           return if cause.nil?
-          return if cause.is_a?(Hash) && cause["class"] == "Emf::ResourceLimitError" &&
+          return if cause.is_a?(Hash) && cause["class"] == "Eikogram::Emf::ResourceLimitError" &&
                     fields.all? { |key| failure.key?(key) && failure[key] == cause[key] }
 
           raise Rejected, "resource metadata/cause mismatch"

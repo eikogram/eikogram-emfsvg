@@ -16,12 +16,14 @@ module Eikogram
         def production_adapter(directory, inputs, library: ENV.fetch("EMF_NATIVE_LIBRARY"))
           Eikogram::Emfsvg::ResourceCalibration::ProductionAdapter.new(
             fixture_root: directory, inputs: inputs, provenance: -> { production_provenance(library) },
-            runtime_entrypoint: $LOADED_FEATURES.find { |path| path.end_with?("/emf.rb") }, native_library: library
+            runtime_entrypoint: $LOADED_FEATURES.find do |path|
+              path.end_with?("/eikogram-emf.rb")
+            end, native_library: library
           )
         end
 
         def production_provenance(library)
-          { "runtime" => { "version" => Emf::VERSION },
+          { "runtime" => { "version" => Eikogram::Emf::VERSION },
             "native_library" => { "artifact_sha256" => Digest::SHA256.file(library).hexdigest } }
         end
 
@@ -44,7 +46,7 @@ module Eikogram
 
         def production_exception(error)
           result = { "class" => error.class.name, "message" => error.message }
-          if error.is_a?(Eikogram::Emfsvg::ResourceLimitError) || error.is_a?(Emf::ResourceLimitError)
+          if error.is_a?(Eikogram::Emfsvg::ResourceLimitError) || error.is_a?(Eikogram::Emf::ResourceLimitError)
             result.merge!("resource" => error.resource.to_s, "limit" => error.limit, "actual" => error.actual)
           end
           result

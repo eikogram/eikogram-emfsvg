@@ -19,7 +19,7 @@ RSpec.describe "canonical cosmetic dash recovery" do
 
         expect(pens.first.width.x.to_i).to eq(width)
         expect(pens.first.pen_style.to_i).to eq(style)
-        polyline = records.grep(Emf::Emr::Binary::Records::Polyline).first
+        polyline = records.grep(Eikogram::Emf::Emr::Binary::Records::Polyline).first
         expect(polyline.aptl.first.x.to_i).to eq((300 + (index * 100)) * (fixed ? 10_000 : 1))
         expect(output).to include(path) unless fixed
         if fixed
@@ -42,8 +42,8 @@ RSpec.describe "canonical cosmetic dash recovery" do
       it "preserves generated cosmetic style #{style} from test-#{fixture_number} on a second conversion" do
         path = File.readlines("spec/fixtures/emfsvg_golden/test-#{fixture_number}.svg")[82 + index].strip
         _first_pens, output, = dash_conversion(path, fixed: true)
-        second_records = Emf.parse(Eikogram::Emfsvg.from_svg(output)).records.map(&:wire)
-        second_pens = second_records.grep(Emf::Emr::Binary::Records::CreatePen)
+        second_records = Eikogram::Emf.parse(Eikogram::Emfsvg.from_svg(output)).records.map(&:wire)
+        second_pens = second_records.grep(Eikogram::Emf::Emr::Binary::Records::CreatePen)
 
         expect(second_pens.first.width.x.to_i).to eq(width)
         expect(second_pens.first.pen_style.to_i).to eq(style)

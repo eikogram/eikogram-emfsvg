@@ -60,7 +60,7 @@ RSpec.describe Eikogram::Emfsvg::Svg::Color do
     ["#FF8800", "#000", "white", "none"].each do |value|
       it "builds the same ColorRef bytes as #to_emf_wire.to_wire for #{value}" do
         color = described_class.parse(value)
-        from_attrs = Emf::Binary::Types::ColorRef.new(**color.wire_attrs)
+        from_attrs = Eikogram::Emf::Binary::Types::ColorRef.new(**color.wire_attrs)
 
         expect(from_attrs.to_binary_s).to eq(color.to_emf_wire.to_wire.to_binary_s)
       end

@@ -4,7 +4,7 @@ require "spec_helper"
 
 RSpec.describe Eikogram::Emfsvg::Renderer do
   let(:renderer) { described_class.allocate }
-  let(:records_module) { Emf::Emr::Binary::Records }
+  let(:records_module) { Eikogram::Emf::Emr::Binary::Records }
 
   def record_for(name)
     Struct.new(:wire).new(records_module.const_get(name).new)

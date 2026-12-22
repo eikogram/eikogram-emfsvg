@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-require "emf"
+require "eikogram-emf"
 
 module Eikogram
   module Emfsvg
     module Translation
-      # Builds and collects Emf::Model::Emr::Records::WireAdapter instances.
-      # Each wire record class (Emf::Emr::Binary::Records::*) is constructed
+      # Builds and collects Eikogram::Emf::Model::Emr::Records::WireAdapter instances.
+      # Each wire record class (Eikogram::Emf::Emr::Binary::Records::*) is constructed
       # via keyword args; the emitter assigns i_type and computes n_size
       # from the resulting binary length.
       #
@@ -28,7 +28,7 @@ module Eikogram
 
         # Construct without appending. Useful for inline inspection in tests.
         def build(wire_class, attrs)
-          adapter = Emf::Model::Emr::Records::WireAdapter
+          adapter = Eikogram::Emf::Model::Emr::Records::WireAdapter
           return adapter.build(wire_class, **attrs) if adapter.respond_to?(:build)
 
           wire = wire_class.new(**attrs)

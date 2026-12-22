@@ -14,7 +14,7 @@ module Eikogram
         end
 
         def header_bounds(svg_string)
-          h = Emf.parse(Eikogram::Emfsvg.from_svg(svg_string)).header.bounds
+          h = Eikogram::Emf.parse(Eikogram::Emfsvg.from_svg(svg_string)).header.bounds
           [h.left, h.top, h.right, h.bottom]
         end
       end

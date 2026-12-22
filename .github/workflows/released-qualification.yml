@@ -31,7 +31,7 @@ jobs:
         shell: bash
         run: |
           evidence="$RUNNER_TEMP/released-qualification"
-          printf 'EVIDENCE=%s\nEMF_RELEASE_PACKAGE=%s/emf.gem\nEMF_NATIVE_LIBRARY=%s/libemf_ffi.so\nEMF_NATIVE_PROVENANCE=%s/native.json\n' \
+          printf 'EVIDENCE=%s\nEMF_RELEASE_PACKAGE=%s/eikogram-emf.gem\nEMF_NATIVE_LIBRARY=%s/libeikogram_emf_ffi.so\nEMF_NATIVE_PROVENANCE=%s/native.json\n' \
             "$evidence" "$evidence" "$evidence" "$evidence" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1

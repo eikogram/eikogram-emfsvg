@@ -16,7 +16,7 @@
       },
       {
         "kind": "reference",
-        "reference": "lib/eikogram/emfsvg.rb:parse_metafile and spec/model_projection_spec.rb: public Emf::FormatError is wrapped as Eikogram::Emfsvg::ParseError preserving exact message and cause. Input spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215338.emf SHA256 88a0066eaa5b30b96137f69312963891154efc13ab0922b7073532aadc7b673a."
+        "reference": "lib/eikogram/emfsvg.rb:parse_metafile and spec/model_projection_spec.rb: public Eikogram::Emf::FormatError is wrapped as Eikogram::Emfsvg::ParseError preserving exact message and cause. Input spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215338.emf SHA256 88a0066eaa5b30b96137f69312963891154efc13ab0922b7073532aadc7b673a."
       }
     ],
     "expected_outcome": {
@@ -26,7 +26,7 @@
         "class": "Eikogram::Emfsvg::ParseError",
         "message": "truncated EMF header (claimed 59296, got 1444)",
         "cause": {
-          "class": "Emf::FormatError",
+          "class": "Eikogram::Emf::FormatError",
           "message": "truncated EMF header (claimed 59296, got 1444)"
         }
       }
@@ -165,7 +165,7 @@
       },
       {
         "kind": "reference",
-        "reference": "lib/eikogram/emfsvg.rb:parse_metafile and spec/model_projection_spec.rb: public Emf::FormatError is wrapped as Eikogram::Emfsvg::ParseError preserving exact message and cause. Input spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215428.emf SHA256 fb2171310a7537165be53ee73a32050c925343bdca7e338ba1fa3337c994cf98."
+        "reference": "lib/eikogram/emfsvg.rb:parse_metafile and spec/model_projection_spec.rb: public Eikogram::Emf::FormatError is wrapped as Eikogram::Emfsvg::ParseError preserving exact message and cause. Input spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215428.emf SHA256 fb2171310a7537165be53ee73a32050c925343bdca7e338ba1fa3337c994cf98."
       }
     ],
     "expected_outcome": {
@@ -175,7 +175,7 @@
         "class": "Eikogram::Emfsvg::ParseError",
         "message": "unrecognised format (first uint32=0x00000073)",
         "cause": {
-          "class": "Emf::FormatError",
+          "class": "Eikogram::Emf::FormatError",
           "message": "unrecognised format (first uint32=0x00000073)"
         }
       }

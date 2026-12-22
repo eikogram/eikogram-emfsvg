@@ -22,8 +22,8 @@ RSpec.describe "Unused canonical clip definitions" do
     expect(output.rindex(rendered_draw)).to be > output.index("</defs>")
     expect(output.scan(rendered_draw).size).to eq(2)
     expect(output).not_to include("clip-path=")
-    expect(wires.grep(Emf::Emr::Binary::Records::SaveDc)).to be_empty
-    resets = wires.grep(Emf::Emr::Binary::Records::ExtSelectClipRgn)
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SaveDc)).to be_empty
+    resets = wires.grep(Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn)
     expect(resets.map { |wire| [wire.cb_rgn_data.to_i, wire.dw_mode.to_i] }).to eq([[0, 5]])
   end
 
@@ -34,16 +34,16 @@ RSpec.describe "Unused canonical clip definitions" do
     draws = []
     wires.each do |wire|
       case wire
-      when Emf::Emr::Binary::Records::SaveDc then stack << clip
-      when Emf::Emr::Binary::Records::RestoreDc
+      when Eikogram::Emf::Emr::Binary::Records::SaveDc then stack << clip
+      when Eikogram::Emf::Emr::Binary::Records::RestoreDc
         expect(wire.saved_dc.to_i).to eq(-1)
         expect(stack.size).to eq(1)
         clip = stack.pop
-      when Emf::Emr::Binary::Records::IntersectClipRect then clip = wire.rcl_clip.snapshot
-      when Emf::Emr::Binary::Records::ExtSelectClipRgn
+      when Eikogram::Emf::Emr::Binary::Records::IntersectClipRect then clip = wire.rcl_clip.snapshot
+      when Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn
         expect([wire.cb_rgn_data.to_i, wire.dw_mode.to_i]).to eq([0, 5])
         clip = nil
-      when Emf::Emr::Binary::Records::BitBlt then draws << clip
+      when Eikogram::Emf::Emr::Binary::Records::BitBlt then draws << clip
       end
     end
     expect(stack).to be_empty
@@ -62,7 +62,7 @@ RSpec.describe "Unused canonical clip definitions" do
     output, wires = convert(definition + draw.sub("<rect ", '<rect clip-path="url(#clip-16807)" '))
     expect(output.scan("<clipPath ").size).to eq(1)
     expect(output).to include('clip-path="url(#clip-16807)"')
-    expect(wires.grep(Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
   end
 
   it "keeps unused definitions after a real clip mutation untouched" do
@@ -70,14 +70,14 @@ RSpec.describe "Unused canonical clip definitions" do
     clipped = draw.sub("<rect ", '<rect clip-path="url(#used)" ')
     output, wires = convert(used + clipped + definition + draw)
     expect(output.scan("<clipPath ").size).to eq(1)
-    expect(wires.grep(Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
     expect(output.lines.grep(/<path style=/).last).not_to include("clip-path")
   end
 
   it "preserves consecutive unused definitions without adding save scopes" do
     output, wires = convert(definition + definition.sub("16807", "282475249") + draw)
     expect(output.scan("<clipPath ").size).to eq(2)
-    expect(wires.grep(Emf::Emr::Binary::Records::SaveDc)).to be_empty
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SaveDc)).to be_empty
     expect(output.lines.grep(/<path style=/).last).not_to include("clip-path")
   end
 

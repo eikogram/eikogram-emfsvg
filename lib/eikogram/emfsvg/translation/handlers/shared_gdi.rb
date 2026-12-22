@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "emf"
+require "eikogram-emf"
 
 module Eikogram
   module Emfsvg
@@ -18,7 +18,7 @@ module Eikogram
         # wrapped in SaveDC + IntersectClipRect + RestoreDC. Adjacent built-in
         # drawings that install all state they read can share that single scope.
         module SharedGdi
-          include Emf::Emr::Binary::TypeCodes
+          include Eikogram::Emf::Emr::Binary::TypeCodes
 
           def with_gdi_state(element, context, &)
             clip_bounds = clip_bounds_for(element, context)
@@ -28,7 +28,7 @@ module Eikogram
             reuse_clip = context.reuse_clip_scope?(signature)
             emit_save_dc(context) if wrap_with_clip && !reuse_clip
             if element.stroke && !element.stroke.paint.null?
-              context.emit(Emf::Emr::Binary::Records::SetMiterLimit,
+              context.emit(Eikogram::Emf::Emr::Binary::Records::SetMiterLimit,
                            i_type: SETMITERLIMIT,
                            miter_limit: serialized_miter_limit(element))
             end
@@ -36,7 +36,7 @@ module Eikogram
             brush = element.stroke&.fallback_brush || element.fill
             brush_handle = emit_create_brush(context, brush) if brush
             if wrap_with_clip && !reuse_clip
-              context.emit(Emf::Emr::Binary::Records::IntersectClipRect,
+              context.emit(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect,
                            i_type: INTERSECTCLIPRECT,
                            rcl_clip: context.rect_attrs(*clip_bounds))
             end
@@ -97,11 +97,11 @@ module Eikogram
           end
 
           def emit_save_dc(context)
-            context.emit(Emf::Emr::Binary::Records::SaveDc, i_type: SAVEDC)
+            context.emit(Eikogram::Emf::Emr::Binary::Records::SaveDc, i_type: SAVEDC)
           end
 
           def emit_restore_dc(context)
-            context.emit(Emf::Emr::Binary::Records::RestoreDc,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::RestoreDc,
                          i_type: RESTOREDC, saved_dc: -1)
           end
 
@@ -115,13 +115,13 @@ module Eikogram
                     else
                       context.point_attrs(stroke.width, 0)
                     end
-            context.emit(Emf::Emr::Binary::Records::CreatePen,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::CreatePen,
                          i_type: CREATEPEN,
                          ih_pen: handle,
                          pen_style: stroke.pen_style,
                          width: width,
                          color: stroke.paint.color.wire_attrs)
-            context.emit(Emf::Emr::Binary::Records::SelectObject,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::SelectObject,
                          i_type: SELECTOBJECT,
                          ih_object: handle)
             handle
@@ -131,7 +131,7 @@ module Eikogram
             if paint.reference
               handle = context.pattern_handles[paint.reference]
               if handle
-                context.emit(Emf::Emr::Binary::Records::SelectObject, i_type: SELECTOBJECT, ih_object: handle)
+                context.emit(Eikogram::Emf::Emr::Binary::Records::SelectObject, i_type: SELECTOBJECT, ih_object: handle)
                 # Definition brushes remain available for subsequent draws.
                 return nil
               end
@@ -146,20 +146,20 @@ module Eikogram
             end
 
             handle = context.allocate_handle
-            context.emit(Emf::Emr::Binary::Records::CreateBrushIndirect,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::CreateBrushIndirect,
                          i_type: CREATEBRUSHINDIRECT,
                          ih_brush: handle,
                          brush_style: paint.style,
                          color: paint.color.wire_attrs,
                          brush_hatch: 0)
-            context.emit(Emf::Emr::Binary::Records::SelectObject,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::SelectObject,
                          i_type: SELECTOBJECT,
                          ih_object: handle)
             handle
           end
 
           def emit_delete(context, handle)
-            context.emit(Emf::Emr::Binary::Records::DeleteObject,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::DeleteObject,
                          i_type: DELETEOBJECT,
                          ih_object: handle)
           end

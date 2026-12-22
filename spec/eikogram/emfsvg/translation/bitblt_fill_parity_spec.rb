@@ -8,16 +8,16 @@ RSpec.describe "solid-fill BitBlt parity" do
   end
   let(:svg) { %(<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">#{path}</svg>) }
   let(:bytes) { Eikogram::Emfsvg.from_svg(svg) }
-  let(:records) { Emf.parse(bytes).records.map(&:wire) }
+  let(:records) { Eikogram::Emf.parse(bytes).records.map(&:wire) }
 
   it "preserves the fill spelling and rectangle through the public roundtrip" do
-    bitblt = records.grep(Emf::Emr::Binary::Records::BitBlt).first
+    bitblt = records.grep(Eikogram::Emf::Emr::Binary::Records::BitBlt).first
 
     expect(bitblt).not_to be_nil
     expect([bitblt.x_dest.to_i, bitblt.y_dest.to_i, bitblt.cx_dest.to_i, bitblt.cy_dest.to_i]).to eq([-5, 7, 23, 13])
     expect(bitblt.cb_bits_src.to_i).to eq(0)
     expect(bitblt.dw_rop.to_i).to eq(0x00F00021)
-    expect(records.grep(Emf::Emr::Binary::Records::Polygon)).to be_empty
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::Polygon)).to be_empty
     expect(Eikogram::Emfsvg.from_bytes(bytes)).to include(path)
   end
 
@@ -48,8 +48,8 @@ RSpec.describe "solid-fill BitBlt parity" do
     end
 
     it "keeps Polygon selection and the explicit fill" do
-      expect(records.grep(Emf::Emr::Binary::Records::BitBlt)).to be_empty
-      expect(records.grep(Emf::Emr::Binary::Records::Polygon).size).to eq(1)
+      expect(records.grep(Eikogram::Emf::Emr::Binary::Records::BitBlt)).to be_empty
+      expect(records.grep(Eikogram::Emf::Emr::Binary::Records::Polygon).size).to eq(1)
       expect(Eikogram::Emfsvg.from_bytes(bytes)).to include('fill="#12AB34"')
     end
   end
@@ -60,8 +60,8 @@ RSpec.describe "solid-fill BitBlt parity" do
     end
 
     it "keeps the existing ordinary SVG Polygon strategy" do
-      expect(records.grep(Emf::Emr::Binary::Records::BitBlt)).to be_empty
-      expect(records.grep(Emf::Emr::Binary::Records::Polygon).size).to eq(1)
+      expect(records.grep(Eikogram::Emf::Emr::Binary::Records::BitBlt)).to be_empty
+      expect(records.grep(Eikogram::Emf::Emr::Binary::Records::Polygon).size).to eq(1)
     end
   end
 
@@ -69,8 +69,8 @@ RSpec.describe "solid-fill BitBlt parity" do
     let(:path) { super().sub("L 18.0000,7.0000", "L 19.0000,7.0000") }
 
     it "keeps the polygon geometry" do
-      expect(records.grep(Emf::Emr::Binary::Records::BitBlt)).to be_empty
-      polygon = records.grep(Emf::Emr::Binary::Records::Polygon).first
+      expect(records.grep(Eikogram::Emf::Emr::Binary::Records::BitBlt)).to be_empty
+      polygon = records.grep(Eikogram::Emf::Emr::Binary::Records::Polygon).first
       expect(polygon.aptl[1].x.to_i).to eq(19)
     end
   end

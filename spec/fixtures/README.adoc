@@ -52,9 +52,11 @@ The manifest deliberately distinguishes verified inventory integrity from
 runtime qualification and a verified deliberate current C pin.
 The original historical C source identity remains unknown; current qualification
 establishes reproduction of the accepted reference bytes, not historical recovery.
-The published `emf` 0.2.1 package and bundled native library identities for all
-eight platforms are verified at source revision
-`39e9054f15c679cbbd9e254d49ad95a72e3e1d7f`; manifest integration is underway.
+The runtime manifest records the published `eikogram-emf` 0.2.2 package (the
+renamed `emf` gem) selected by the lockfile at source revision
+`7c6e0c5f4d2ed2aea1e752d8deddeac5b1370a1c`. Its `native_library` identities
+describe the published `eikogram-emf` 0.2.2 Linux platform packages at the
+same source revision.
 Artifact identity does not establish runtime behavior. Run
 `bundle exec ruby scripts/check_parity_provenance.rb` to list any remaining
 unresolved metadata; this check does not verify actual backend selection or
