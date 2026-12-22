@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "emf"
+require "eikogram-emf"
 
 module Eikogram
   module Emfsvg
@@ -9,7 +9,7 @@ module Eikogram
         # Translate <line> to MoveToEx + LineTo.
         class LineHandler
           include SharedGdi
-          include Emf::Emr::Binary::TypeCodes
+          include Eikogram::Emf::Emr::Binary::TypeCodes
 
           def self.call(element, context)
             new.translate(element, context)
@@ -17,10 +17,10 @@ module Eikogram
 
           def translate(element, context)
             with_gdi_state(element, context) do
-              context.emit(Emf::Emr::Binary::Records::MoveToEx,
+              context.emit(Eikogram::Emf::Emr::Binary::Records::MoveToEx,
                            i_type: MOVETOEX,
                            origin: context.point_attrs(element.x1, element.y1))
-              context.emit(Emf::Emr::Binary::Records::LineTo,
+              context.emit(Eikogram::Emf::Emr::Binary::Records::LineTo,
                            i_type: LINETO,
                            origin: context.point_attrs(element.x2, element.y2))
             end

@@ -9,17 +9,17 @@ RSpec.describe "canonical open paths with NULL-pen brush fallback" do
   end
   let(:svg) { %(<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30">#{path}</svg>) }
   let(:bytes) { Eikogram::Emfsvg.from_svg(svg) }
-  let(:parsed) { Emf.parse(bytes) }
+  let(:parsed) { Eikogram::Emf.parse(bytes) }
   let(:records) { parsed.records.map(&:wire) }
-  let(:pen) { records.grep(Emf::Emr::Binary::Records::CreatePen).first }
-  let(:brush) { records.grep(Emf::Emr::Binary::Records::CreateBrushIndirect).first }
+  let(:pen) { records.grep(Eikogram::Emf::Emr::Binary::Records::CreatePen).first }
+  let(:brush) { records.grep(Eikogram::Emf::Emr::Binary::Records::CreateBrushIndirect).first }
 
   it "preserves an independent solid brush for an unfilled Polyline" do
     expect(parsed.errors).to be_empty
     expect(pen.pen_style.to_i & 0xF).to eq(5)
     expect(brush.brush_style.to_i).to eq(0)
     expect(brush.color.to_binary_s).to eq(pen.color.to_binary_s)
-    expect(records.grep(Emf::Emr::Binary::Records::Polyline).size).to eq(1)
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::Polyline).size).to eq(1)
     expect(Eikogram::Emfsvg.from_bytes(bytes)).to include(path)
   end
 
@@ -28,8 +28,8 @@ RSpec.describe "canonical open paths with NULL-pen brush fallback" do
 
     it "preserves Polyline spacing instead of LineTo spacing" do
       expect(parsed.errors).to be_empty
-      expect(records.grep(Emf::Emr::Binary::Records::Polyline).size).to eq(1)
-      expect(records.grep(Emf::Emr::Binary::Records::LineTo)).to be_empty
+      expect(records.grep(Eikogram::Emf::Emr::Binary::Records::Polyline).size).to eq(1)
+      expect(records.grep(Eikogram::Emf::Emr::Binary::Records::LineTo)).to be_empty
       expect(Eikogram::Emfsvg.from_bytes(bytes)).to include(path)
     end
   end

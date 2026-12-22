@@ -10,7 +10,7 @@ module Eikogram
               #{texts}
             </svg>
           SVG
-          parsed = Emf.parse(bytes)
+          parsed = Eikogram::Emf.parse(bytes)
           expect(parsed.errors).to be_empty
           output = Leptris::XML.parse(Eikogram::Emfsvg.from_bytes(bytes))
           [parsed, output.xpath("//*[local-name()='text']")]

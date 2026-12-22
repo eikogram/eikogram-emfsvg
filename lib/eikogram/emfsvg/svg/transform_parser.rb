@@ -4,7 +4,7 @@ module Eikogram
   module Emfsvg
     module Svg
       # Parse SVG `transform="..."` attribute syntax into a single
-      # `Emf::Model::Geometry::Matrix`. Handles translate(), scale(),
+      # `Eikogram::Emf::Model::Geometry::Matrix`. Handles translate(), scale(),
       # rotate(), matrix(), skewX(), skewY().
       #
       # Convention: the emf gem's Matrix uses EMF's row-vector layout
@@ -17,13 +17,14 @@ module Eikogram
         TRANSFORM_FN_RE = /([a-zA-Z]+)\s*\(([^)]*)\)/
 
         def parse(string)
-          return Emf::Model::Geometry::Matrix.identity if string.nil? || string.strip.empty?
+          return Eikogram::Emf::Model::Geometry::Matrix.identity if string.nil? || string.strip.empty?
 
           # Row-vector convention: v_new = v * M. SVG `transform="A B"`
           # applies B first then A to local coords, which in row-vector
           # equals the product B * A. Scanning left-to-right we compose
           # on the LEFT so each new function pre-multiplies the accumulator.
-          string.scan(TRANSFORM_FN_RE).inject(Emf::Model::Geometry::Matrix.identity) do |composed, (name, args_str)|
+          identity = Eikogram::Emf::Model::Geometry::Matrix.identity
+          string.scan(TRANSFORM_FN_RE).inject(identity) do |composed, (name, args_str)|
             args = args_str.split(/[\s,]+/).map(&:to_f)
             fn_matrix = build_function(name.downcase, args)
             multiply(fn_matrix, composed)
@@ -46,7 +47,7 @@ module Eikogram
         def from_matrix_args(args)
           raise FormatError, "matrix() requires 6 args" if args.size != 6
 
-          Emf::Model::Geometry::Matrix.new(
+          Eikogram::Emf::Model::Geometry::Matrix.new(
             m11: args[0], m12: args[1], m21: args[2], m22: args[3],
             dx: args[4], dy: args[5]
           )
@@ -55,7 +56,7 @@ module Eikogram
         def translate_matrix(*args)
           tx = args.fetch(0, 0.0)
           ty = args.fetch(1, 0.0)
-          Emf::Model::Geometry::Matrix.new(
+          Eikogram::Emf::Model::Geometry::Matrix.new(
             m11: 1.0, m12: 0.0, m21: 0.0, m22: 1.0,
             dx: tx, dy: ty
           )
@@ -64,7 +65,7 @@ module Eikogram
         def scale_matrix(*args)
           sx = args.fetch(0, 1.0)
           sy = args.fetch(1, sx)
-          Emf::Model::Geometry::Matrix.new(
+          Eikogram::Emf::Model::Geometry::Matrix.new(
             m11: sx, m12: 0.0, m21: 0.0, m22: sy,
             dx: 0.0, dy: 0.0
           )
@@ -82,7 +83,7 @@ module Eikogram
           rad = deg * Math::PI / 180.0
           cos = Math.cos(rad)
           sin = Math.sin(rad)
-          rot = Emf::Model::Geometry::Matrix.new(
+          rot = Eikogram::Emf::Model::Geometry::Matrix.new(
             m11: cos, m12: sin, m21: -sin, m22: cos,
             dx: 0.0, dy: 0.0
           )
@@ -93,7 +94,7 @@ module Eikogram
 
         def skewx_matrix(deg)
           rad = deg * Math::PI / 180.0
-          Emf::Model::Geometry::Matrix.new(
+          Eikogram::Emf::Model::Geometry::Matrix.new(
             m11: 1.0, m12: 0.0, m21: Math.tan(rad), m22: 1.0,
             dx: 0.0, dy: 0.0
           )
@@ -101,7 +102,7 @@ module Eikogram
 
         def skewy_matrix(deg)
           rad = deg * Math::PI / 180.0
-          Emf::Model::Geometry::Matrix.new(
+          Eikogram::Emf::Model::Geometry::Matrix.new(
             m11: 1.0, m12: Math.tan(rad), m21: 0.0, m22: 1.0,
             dx: 0.0, dy: 0.0
           )
@@ -110,7 +111,7 @@ module Eikogram
         # Row-vector matrix multiply: v * (a * b) = (v * a) * b. Matches
         # emfsvg's emr_visitor#multiply_matrix formula.
         def multiply(a, b)
-          Emf::Model::Geometry::Matrix.new(
+          Eikogram::Emf::Model::Geometry::Matrix.new(
             m11: (a.m11 * b.m11) + (a.m12 * b.m21),
             m12: (a.m11 * b.m12) + (a.m12 * b.m22),
             m21: (a.m21 * b.m11) + (a.m22 * b.m21),

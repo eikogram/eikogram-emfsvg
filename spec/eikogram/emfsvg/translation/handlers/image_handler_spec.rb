@@ -82,7 +82,7 @@ RSpec.describe Eikogram::Emfsvg::Translation::Handlers::ImageHandler do
     )
     described_class.call(element, context)
 
-    record = context.records.find { |r| r.wire.is_a?(Emf::Emr::Binary::Records::StretchDIBits) }
+    record = context.records.find { |r| r.wire.is_a?(Eikogram::Emf::Emr::Binary::Records::StretchDIBits) }
     expect(record).not_to be_nil
     expect(record.wire.cb_bmi_src).to eq(40)
     expect(record.wire.cb_bits_src).to eq(png.bytesize)

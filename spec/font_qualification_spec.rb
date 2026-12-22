@@ -109,11 +109,11 @@ RSpec.describe FontQualification do
   let(:glyph_index_bytes) do
     svg = '<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50">' \
           '<text x="1" y="20" font-family="Arial" font-size="12">abcd</text></svg>'
-    model = Emf.parse(Eikogram::Emfsvg.from_svg(svg))
-    record = model.records.map(&:wire).grep(Emf::Emr::Binary::Records::ExtTextOutW).first
+    model = Eikogram::Emf.parse(Eikogram::Emfsvg.from_svg(svg))
+    record = model.records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::ExtTextOutW).first
     record.f_options = Eikogram::Emfsvg::GlyphIndexMapper::ETO_GLYPH_INDEX
     record.trailing = [672, 673, 674, 675].pack("v*") + record.trailing.to_s.byteslice(8..)
-    Emf.serialize(model)
+    Eikogram::Emf.serialize(model)
   end
 
   it "renders glyph-index bytes identically for file parity and calibration using the exported contract" do

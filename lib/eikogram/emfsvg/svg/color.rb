@@ -27,7 +27,7 @@ module Eikogram
         end
 
         def to_emf_wire
-          Emf::Model::Geometry::Color.new(red: red, green: green, blue: blue)
+          Eikogram::Emf::Model::Geometry::Color.new(red: red, green: green, blue: blue)
         end
 
         # The ColorRef reserved byte emfsvg has always written for a colour.
@@ -60,7 +60,7 @@ module Eikogram
           def red = 0
           def green = 0
           def blue = 0
-          def to_emf_wire = Emf::Model::Geometry::Color.new(red: 0, green: 0, blue: 0)
+          def to_emf_wire = Eikogram::Emf::Model::Geometry::Color.new(red: 0, green: 0, blue: 0)
           def wire_attrs = NULL_WIRE_ATTRS
           def ==(other) = other.is_a?(self.class)
           alias_method :eql?, :==

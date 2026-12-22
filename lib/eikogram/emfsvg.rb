@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "emf"
+require "eikogram-emf"
 
 module Eikogram
   module Emfsvg
@@ -35,7 +35,7 @@ module Eikogram
     const_get(:Error)
 
     class << self
-      # Render an Emf::Model::Metafile to an SVG string.
+      # Render an Eikogram::Emf::Model::Metafile to an SVG string.
       #
       # Options:
       #   namespace:  XML namespace prefix, e.g. "svg" (default: none)
@@ -49,7 +49,7 @@ module Eikogram
         svg = Renderer.call(metafile, Options.new(**options))
         warn_skipped_records(metafile)
         svg
-      rescue Emf::Error => e
+      rescue Eikogram::Emf::Error => e
         reraise_upstream_error(e)
       end
 
@@ -68,7 +68,7 @@ module Eikogram
       # Translate an Svg::Document to EMF bytes.
       def to_emf(document)
         metafile = Translation::EmfRenderer.call(document)
-        Emf.serialize(metafile)
+        Eikogram::Emf.serialize(metafile)
       end
 
       # Parse SVG string and translate to EMF bytes.
@@ -97,23 +97,23 @@ module Eikogram
       end
 
       def reraise_upstream_error(error)
-        raise error unless defined?(Emf::ResourceLimitError) && error.is_a?(Emf::ResourceLimitError)
+        raise error unless defined?(Eikogram::Emf::ResourceLimitError) && error.is_a?(Eikogram::Emf::ResourceLimitError)
 
         raise ResourceLimitError.new(resource: error.resource, limit: error.limit, actual: error.actual), cause: error
       end
 
       def check_input_size!(actual)
-        limit = Emf::Emr::Parser::MAX_INPUT_BYTES
+        limit = Eikogram::Emf::Emr::Parser::MAX_INPUT_BYTES
         return if actual <= limit
 
         raise ResourceLimitError.new(resource: :input_bytes, limit: limit, actual: actual)
       end
 
       def parse_metafile(bytes)
-        Emf.parse(bytes)
-      rescue Emf::FormatError, Emf::ParseError => e
+        Eikogram::Emf.parse(bytes)
+      rescue Eikogram::Emf::FormatError, Eikogram::Emf::ParseError => e
         raise ParseError, e.message, cause: e
-      rescue Emf::Error => e
+      rescue Eikogram::Emf::Error => e
         reraise_upstream_error(e)
       end
     end

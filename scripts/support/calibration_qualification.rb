@@ -78,7 +78,7 @@ module Eikogram
 
           package = Gem::Package.new(@package_path)
           spec = package.spec
-          unless spec.name == "emf" && spec.version.to_s == expected.fetch("version")
+          unless spec.name == "eikogram-emf" && spec.version.to_s == expected.fetch("version")
             raise Rejected, "released archive name/version mismatch"
           end
 
@@ -95,7 +95,7 @@ module Eikogram
 
         def verify_installed_files!(package)
           root = File.realpath(@identity.fetch("root"))
-          unless File.realpath(@identity.fetch("entrypoint")) == File.join(root, "lib/emf.rb") &&
+          unless File.realpath(@identity.fetch("entrypoint")) == File.join(root, "lib/eikogram-emf.rb") &&
                  digest(@identity.fetch("entrypoint")) == @identity.fetch("sha256")
             raise Rejected, "loaded runtime entrypoint mismatch"
           end
@@ -103,7 +103,10 @@ module Eikogram
           Dir.mktmpdir("emf-release-verification") do |directory|
             package.extract_files(directory)
             files = Dir.glob("**/*", File::FNM_DOTMATCH, base: directory).select { |name| File.file?(File.join(directory, name)) }
-            raise Rejected, "release archive has no emf entrypoint" unless files.include?("lib/emf.rb")
+            unless files.include?("lib/eikogram-emf.rb")
+              raise Rejected,
+                    "release archive has no eikogram-emf entrypoint"
+            end
 
             files.each do |name|
               installed = File.realpath(File.join(root, name))
@@ -163,7 +166,7 @@ module Eikogram
 
         def validate_identity!(input, backend, value)
           selection = { "selected" => backend == "ruby" ? "ruby" : "native",
-                        "method" => "Emf.backend", "public_contract" => true }
+                        "method" => "Eikogram::Emf.backend", "public_contract" => true }
           runtime = @identity.slice("entrypoint", "sha256", "version")
           valid = value["schema_version"] == 1 && value["runtime"] == runtime && value["backend"] == backend &&
                   value["input_sha256"] == input.fetch("sha256") &&

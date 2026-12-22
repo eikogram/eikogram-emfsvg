@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "emf"
+require "eikogram-emf"
 
 module Eikogram
   module Emfsvg
@@ -13,7 +13,7 @@ module Eikogram
         # arcs and quads remain unsupported. Separate figures retain their closure and order.
         class PathHandler
           include SharedGdi
-          include Emf::Emr::Binary::TypeCodes
+          include Eikogram::Emf::Emr::Binary::TypeCodes
 
           def self.call(element, context)
             new.translate(element, context)
@@ -72,7 +72,7 @@ module Eikogram
             right, bottom = path.points[2]
             position = context.point_attrs(left, top)
             size = context.size_attrs(right - left, bottom - top)
-            context.emit(Emf::Emr::Binary::Records::BitBlt,
+            context.emit(Eikogram::Emf::Emr::Binary::Records::BitBlt,
                          i_type: BITBLT, rcl_bounds: context.rect_attrs(left, top, right, bottom),
                          x_dest: position[:x], y_dest: position[:y],
                          cx_dest: size[:cx], cy_dest: size[:cy],
@@ -83,9 +83,9 @@ module Eikogram
             kinds = subpaths.map(&:shape_kind).uniq
             if unfilled && prefixed_polybezier?(subpaths)
               first = subpaths.first.points.first
-              context.emit(Emf::Emr::Binary::Records::MoveToEx, i_type: MOVETOEX,
-                                                                origin: context.point_attrs(*first))
-              emit_poly(Emf::Emr::Binary::Records::PolyBezier, POLYBEZIER, subpaths.last, context)
+              context.emit(Eikogram::Emf::Emr::Binary::Records::MoveToEx, i_type: MOVETOEX,
+                                                                          origin: context.point_attrs(*first))
+              emit_poly(Eikogram::Emf::Emr::Binary::Records::PolyBezier, POLYBEZIER, subpaths.last, context)
             elsif subpaths.size > 1 && kinds.size == 1 && %i[polygon polyline].include?(kinds.first)
               emit_multi(subpaths, kinds.first == :polygon, context)
             elsif canonical_poly_polygon?(subpaths, path_record_kind, kinds)
@@ -123,7 +123,7 @@ module Eikogram
 
           def emit_multi(subpaths, closed, context)
             points = subpaths.flat_map(&:points).map { |x, y| context.point_attrs(x, y) }
-            context.emit(closed ? Emf::Emr::Binary::Records::PolyPolygon : Emf::Emr::Binary::Records::PolyPolyline,
+            context.emit(closed ? Eikogram::Emf::Emr::Binary::Records::PolyPolygon : Eikogram::Emf::Emr::Binary::Records::PolyPolyline,
                          i_type: closed ? POLYPOLYGON : POLYPOLYLINE,
                          rcl_bounds: combined_bounds(subpaths, context),
                          n_polys: subpaths.size, c_ptl_total: points.size,
@@ -132,19 +132,19 @@ module Eikogram
 
           def emit_current_curve(subpaths, context)
             subpaths.each do |path|
-              context.emit(Emf::Emr::Binary::Records::MoveToEx, i_type: MOVETOEX,
-                                                                origin: context.point_attrs(*path.points.first))
+              context.emit(Eikogram::Emf::Emr::Binary::Records::MoveToEx,
+                           i_type: MOVETOEX, origin: context.point_attrs(*path.points.first))
               emit_polybezier_to(path, context)
             end
           end
 
           def emit_polybezier_to(path, context)
             curve = PathFlattener::Result.new(points: path.points.drop(1), bounds: path.bounds)
-            emit_poly(Emf::Emr::Binary::Records::PolyBezierTo, POLYBEZIERTO, curve, context)
+            emit_poly(Eikogram::Emf::Emr::Binary::Records::PolyBezierTo, POLYBEZIERTO, curve, context)
           end
 
           def emit_figures(subpaths, context, stroke_null:, unfilled:, pending: false)
-            context.emit(Emf::Emr::Binary::Records::BeginPath, i_type: BEGINPATH)
+            context.emit(Eikogram::Emf::Emr::Binary::Records::BeginPath, i_type: BEGINPATH)
             if pending && subpaths.size > 1 && subpaths.all? { |path| path.shape_kind == :polygon }
               emit_multi(subpaths, true, context)
             else
@@ -152,15 +152,15 @@ module Eikogram
                 path.segments.each { |letter, points| emit_segment(letter, points, path, context) }
               end
             end
-            context.emit(Emf::Emr::Binary::Records::EndPath, i_type: ENDPATH)
+            context.emit(Eikogram::Emf::Emr::Binary::Records::EndPath, i_type: ENDPATH)
             return if pending
 
             action, i_type = if stroke_null && !unfilled
-                               [Emf::Emr::Binary::Records::FillPath, FILLPATH]
+                               [Eikogram::Emf::Emr::Binary::Records::FillPath, FILLPATH]
                              elsif unfilled && !stroke_null
-                               [Emf::Emr::Binary::Records::StrokePath, STROKEPATH]
+                               [Eikogram::Emf::Emr::Binary::Records::StrokePath, STROKEPATH]
                              else
-                               [Emf::Emr::Binary::Records::StrokeAndFillPath, STROKEANDFILLPATH]
+                               [Eikogram::Emf::Emr::Binary::Records::StrokeAndFillPath, STROKEANDFILLPATH]
                              end
             context.emit(action, i_type: i_type, rcl_bounds: combined_bounds(subpaths, context))
           end
@@ -168,14 +168,14 @@ module Eikogram
           def emit_segment(letter, points, path, context)
             case letter
             when "M", "L", "H", "V"
-              context.emit(letter == "M" ? Emf::Emr::Binary::Records::MoveToEx : Emf::Emr::Binary::Records::LineTo,
+              context.emit(letter == "M" ? Eikogram::Emf::Emr::Binary::Records::MoveToEx : Eikogram::Emf::Emr::Binary::Records::LineTo,
                            i_type: letter == "M" ? MOVETOEX : LINETO,
                            origin: context.point_attrs(*points.first))
             when "C"
               curve = PathFlattener::Result.new(points: points, bounds: path.bounds)
-              emit_poly(Emf::Emr::Binary::Records::PolyBezierTo, POLYBEZIERTO, curve, context)
+              emit_poly(Eikogram::Emf::Emr::Binary::Records::PolyBezierTo, POLYBEZIERTO, curve, context)
             when "Z"
-              context.emit(Emf::Emr::Binary::Records::CloseFigure, i_type: CLOSEFIGURE)
+              context.emit(Eikogram::Emf::Emr::Binary::Records::CloseFigure, i_type: CLOSEFIGURE)
             end
           end
 
@@ -188,18 +188,18 @@ module Eikogram
           end
 
           def emit_polygon(flattened, context)
-            emit_poly(Emf::Emr::Binary::Records::Polygon, POLYGON, flattened, context)
+            emit_poly(Eikogram::Emf::Emr::Binary::Records::Polygon, POLYGON, flattened, context)
           end
 
           def emit_current_polyline(path, context)
-            context.emit(Emf::Emr::Binary::Records::MoveToEx, i_type: MOVETOEX,
-                                                              origin: context.point_attrs(*path.points.first))
+            context.emit(Eikogram::Emf::Emr::Binary::Records::MoveToEx, i_type: MOVETOEX,
+                                                                        origin: context.point_attrs(*path.points.first))
             line = PathFlattener::Result.new(points: path.points.drop(1), bounds: path.bounds)
-            emit_poly(Emf::Emr::Binary::Records::PolylineTo, POLYLINETO, line, context)
+            emit_poly(Eikogram::Emf::Emr::Binary::Records::PolylineTo, POLYLINETO, line, context)
           end
 
           def emit_polyline(flattened, context)
-            emit_poly(Emf::Emr::Binary::Records::Polyline, POLYLINE, flattened, context)
+            emit_poly(Eikogram::Emf::Emr::Binary::Records::Polyline, POLYLINE, flattened, context)
           end
 
           def emit_polybezier(flattened, context)
@@ -209,11 +209,11 @@ module Eikogram
             # set the current position to the PolyBezier's first point.
             first = flattened.points.first
             if first
-              context.emit(Emf::Emr::Binary::Records::MoveToEx,
+              context.emit(Eikogram::Emf::Emr::Binary::Records::MoveToEx,
                            i_type: MOVETOEX,
                            origin: context.point_attrs(first[0], first[1]))
             end
-            emit_poly(Emf::Emr::Binary::Records::PolyBezier, POLYBEZIER, flattened, context)
+            emit_poly(Eikogram::Emf::Emr::Binary::Records::PolyBezier, POLYBEZIER, flattened, context)
           end
 
           def emit_poly(record_class, i_type, flattened, context)

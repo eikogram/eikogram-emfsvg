@@ -16,7 +16,7 @@ RSpec.describe "Public WMF recovery boundaries" do
       expect do
         Eikogram::Emfsvg.from_bytes(bytes.byteslice(0, 40))
       end.to raise_error(Eikogram::Emfsvg::ParseError) { |error|
-               expect(error.cause).to be_a(Emf::ParseError)
+               expect(error.cause).to be_a(Eikogram::Emf::ParseError)
                expect(error.message).to eq(error.cause.message)
                expect(error.cause.offset).to eq(32)
                expect(error.cause.evidence.check).to eq(:record_length_invalid)
@@ -31,7 +31,7 @@ RSpec.describe "Public WMF recovery boundaries" do
         Eikogram::Emfsvg.from_bytes(bytes.byteslice(0,
                                                     bytes.bytesize - 6))
       end.to raise_error(Eikogram::Emfsvg::ParseError) { |error|
-               expect(error.cause).to be_a(Emf::ParseError)
+               expect(error.cause).to be_a(Eikogram::Emf::ParseError)
                expect(error.message).to eq(error.cause.message)
                expect(error.cause.offset).to eq(42)
                expect(error.cause.evidence.check).to eq(:eof_missing)

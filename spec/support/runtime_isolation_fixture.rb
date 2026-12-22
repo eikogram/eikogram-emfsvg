@@ -46,7 +46,7 @@ module Eikogram
                         [1, 9, 0x0300, 12, 0, 3, 0].pack("v3VvVv") + [3, 0].pack("Vv")
                       end
               if mode == "resource_limited"
-                Emf::Wmf::Binary.module_eval do
+                Eikogram::Emf::Wmf::Binary.module_eval do
                   remove_const(:MAX_INPUT_BYTES)
                   const_set(:MAX_INPUT_BYTES, bytes.bytesize - 1)
                 end
@@ -59,7 +59,7 @@ module Eikogram
                 result["metadata"] = [e.resource.to_s, e.limit, e.actual]
                 result["cause_class"] = e.cause&.class&.name
                 cause = e.cause
-                result["cause_metadata"] = [cause.resource.to_s, cause.limit, cause.actual] if cause.is_a?(Emf::ResourceLimitError)
+                result["cause_metadata"] = [cause.resource.to_s, cause.limit, cause.actual] if cause.is_a?(Eikogram::Emf::ResourceLimitError)
               end
               result
             end

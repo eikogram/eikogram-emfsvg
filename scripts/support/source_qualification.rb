@@ -47,7 +47,8 @@ module Eikogram
           root = @identity.fetch("root")
           valid = @identity.fetch("source_revision") == @revision &&
                   @identity.fetch("version") == @data.dig("provenance", "runtime", "version") &&
-                  File.realpath(@identity.fetch("entrypoint")) == File.join(File.realpath(root), "lib/emf.rb") &&
+                  File.realpath(@identity.fetch("entrypoint")) == File.join(File.realpath(root),
+                                                                            "lib/eikogram-emf.rb") &&
                   digest(@identity.fetch("entrypoint")) == @identity.fetch("sha256") &&
                   Eikogram::Emfsvg::SourceQualificationProbe.ruby_tree_sha256(root) ==
                   @identity.fetch("ruby_tree_sha256")

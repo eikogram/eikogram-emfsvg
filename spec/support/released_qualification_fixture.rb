@@ -26,7 +26,8 @@ module Eikogram
         end
 
         def write_release_lock(source = "GEM\n  remote: https://rubygems.org/\n")
-          File.write(@lockfile, "#{source}  specs:\n    emf (9.8.7)\n\nPLATFORMS\n  ruby\n\nDEPENDENCIES\n  emf\n")
+          specs = "specs:\n    eikogram-emf (9.8.7)\n\nPLATFORMS\n  ruby\n\nDEPENDENCIES\n  eikogram-emf\n"
+          File.write(@lockfile, "#{source}  #{specs}")
         end
 
         def release_report
@@ -54,14 +55,14 @@ module Eikogram
 
         def build_release_archive(source_revision = @manifest.dig("provenance", "runtime", "source_revision"))
           spec = Gem::Specification.new do |gem|
-            gem.name = "emf"
+            gem.name = "eikogram-emf"
             gem.version = "9.8.7"
             gem.summary = "Synthetic qualification fixture"
             gem.authors = ["Fixture"]
             gem.files = []
             gem.metadata = source_revision ? { "emf_revision" => source_revision } : {}
           end
-          path = File.join(@directory, "emf.gem")
+          path = File.join(@directory, "eikogram-emf.gem")
           Gem::Package.build(spec, true, false, path)
           @manifest.fetch("provenance").fetch("runtime")["package_sha256"] = Digest::SHA256.file(path).hexdigest
           write_release_manifest(@manifest)

@@ -15,8 +15,8 @@ RSpec.describe "SVG stroke miter limits" do
     [1, 5, 8].each do |limit|
       source = svg.sub('stroke-miterlimit="5"', %(stroke-miterlimit="#{limit}"))
       bytes = Eikogram::Emfsvg.from_svg(source)
-      records = Emf.parse(bytes).records.map(&:wire)
-      miter_records = records.grep(Emf::Emr::Binary::Records::SetMiterLimit)
+      records = Eikogram::Emf.parse(bytes).records.map(&:wire)
+      miter_records = records.grep(Eikogram::Emf::Emr::Binary::Records::SetMiterLimit)
       rendered = Eikogram::Emfsvg.from_bytes(bytes)
 
       expect(miter_records.map(&:miter_limit)).to eq([limit.to_f])
@@ -26,8 +26,8 @@ RSpec.describe "SVG stroke miter limits" do
 
   it "keeps the existing miter default when the attribute is absent" do
     bytes = Eikogram::Emfsvg.from_svg(svg.sub(' stroke-miterlimit="5"', ""))
-    records = Emf.parse(bytes).records.map(&:wire)
-    miter_records = records.grep(Emf::Emr::Binary::Records::SetMiterLimit)
+    records = Eikogram::Emf.parse(bytes).records.map(&:wire)
+    miter_records = records.grep(Eikogram::Emf::Emr::Binary::Records::SetMiterLimit)
 
     expect(miter_records.map(&:miter_limit)).to eq([10.0])
     expect(Eikogram::Emfsvg.from_bytes(bytes)).to include('stroke-miterlimit="10.0000"')
@@ -35,7 +35,7 @@ RSpec.describe "SVG stroke miter limits" do
 
   it "decodes subnormal miter wire values as integer payloads" do
     bytes = Eikogram::Emfsvg.from_svg(svg)
-    record = Emf.parse(bytes).records.map(&:wire).grep(Emf::Emr::Binary::Records::SetMiterLimit).first
+    record = Eikogram::Emf.parse(bytes).records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::SetMiterLimit).first
     record_bytes = record.to_binary_s
     offset = bytes.index(record_bytes)
 
@@ -43,7 +43,7 @@ RSpec.describe "SVG stroke miter limits" do
     expect(offset).not_to be_nil
     bytes[offset + 8, 4] = [5].pack("V")
 
-    decoded_record = Emf.parse(bytes).records.map(&:wire).grep(Emf::Emr::Binary::Records::SetMiterLimit).first
+    decoded_record = Eikogram::Emf.parse(bytes).records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::SetMiterLimit).first
     expect(decoded_record.miter_limit).to be < 1.0e-38
     expect(Eikogram::Emfsvg.from_bytes(bytes)).to include('stroke-miterlimit="5.0000"')
   end
@@ -62,8 +62,8 @@ RSpec.describe "SVG stroke miter limits" do
       source = File.read(File.join("spec/fixtures/emfsvg_golden", filename))
       expected_limits = source.scan(/stroke-miterlimit="([^"]+)"/).flatten
       bytes = Eikogram::Emfsvg.from_svg(source)
-      records = Emf.parse(bytes).records.map(&:wire)
-      actual_limits = records.grep(Emf::Emr::Binary::Records::SetMiterLimit).map do |record|
+      records = Eikogram::Emf.parse(bytes).records.map(&:wire)
+      actual_limits = records.grep(Eikogram::Emf::Emr::Binary::Records::SetMiterLimit).map do |record|
         limit = record.miter_limit.to_f
         limit.abs < 1.1754943508222875e-38 ? record.to_binary_s.byteslice(8, 4).unpack1("V") : limit
       end

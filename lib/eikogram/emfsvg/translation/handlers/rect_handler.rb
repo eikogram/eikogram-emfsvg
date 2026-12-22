@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "emf"
+require "eikogram-emf"
 
 module Eikogram
   module Emfsvg
@@ -9,7 +9,7 @@ module Eikogram
         # Translate <rect> to EMR_RECTANGLE or EMR_ROUNDRECT.
         class RectHandler
           include SharedGdi
-          include Emf::Emr::Binary::TypeCodes
+          include Eikogram::Emf::Emr::Binary::TypeCodes
 
           def self.call(element, context)
             handler = new
@@ -34,7 +34,7 @@ module Eikogram
               # A source-free raster fill retains SVG's fill-only boundary.
               position = context.point_attrs(element.x, element.y)
               size = context.size_attrs(element.width, element.height)
-              context.emit(Emf::Emr::Binary::Records::BitBlt,
+              context.emit(Eikogram::Emf::Emr::Binary::Records::BitBlt,
                            i_type: BITBLT, rcl_bounds: box,
                            x_dest: position[:x], y_dest: position[:y],
                            cx_dest: size[:cx], cy_dest: size[:cy],
@@ -42,10 +42,10 @@ module Eikogram
             elsif element.rounded?
               # The pinned C renderer emits szlCorner directly as SVG rx/ry.
               corner = context.size_attrs(element.rx, element.ry)
-              context.emit(Emf::Emr::Binary::Records::RoundRect,
+              context.emit(Eikogram::Emf::Emr::Binary::Records::RoundRect,
                            i_type: ROUNDRECT, rcl_box: box, szl_corner: corner)
             else
-              context.emit(Emf::Emr::Binary::Records::Rectangle,
+              context.emit(Eikogram::Emf::Emr::Binary::Records::Rectangle,
                            i_type: RECTANGLE, rcl_box: box)
             end
           end

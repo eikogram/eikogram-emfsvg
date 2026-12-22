@@ -60,7 +60,7 @@ RSpec.describe "SVG coordinate scaling" do
 
   it "preserves four decimal places through serialized EMF" do
     bytes = translated_svg('<rect x="1.2345" y="2.3456" width="10.1234" height="20.5678"/>')
-    parsed = Emf.parse(bytes)
+    parsed = Eikogram::Emf.parse(bytes)
 
     expect(parsed.errors).to be_empty
     expect(Eikogram::Emfsvg.from_bytes(bytes)).to include('x="1.2345" y="2.3456" width="10.1234" height="20.5678"')
@@ -68,27 +68,27 @@ RSpec.describe "SVG coordinate scaling" do
 
   it "keeps integer coordinates in the unscaled map mode" do
     bytes = translated_svg('<rect x="1" y="2" width="10" height="20"/>')
-    records = Emf.parse(bytes).records.map(&:wire)
+    records = Eikogram::Emf.parse(bytes).records.map(&:wire)
 
-    expect(records.grep(Emf::Emr::Binary::Records::SetMapMode)).to be_empty
+    expect(records.grep(Eikogram::Emf::Emr::Binary::Records::SetMapMode)).to be_empty
     expect(Eikogram::Emfsvg.from_bytes(bytes)).to include('x="1.0000" y="2.0000" width="10.0000" height="20.0000"')
   end
 
   it "falls back before a derived rectangle bound overflows int32" do
     bytes = translated_svg('<rect x="200000.25" y="2" width="20000" height="20"/>')
-    parsed = Emf.parse(bytes)
+    parsed = Eikogram::Emf.parse(bytes)
 
     expect(parsed.errors).to be_empty
-    expect(parsed.records.map(&:wire).grep(Emf::Emr::Binary::Records::SetMapMode)).to be_empty
+    expect(parsed.records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::SetMapMode)).to be_empty
     expect(Eikogram::Emfsvg.from_bytes(bytes)).to include('x="200000.0000"')
   end
 
   it "rebuilds records without overflow when relative path points exceed the input range" do
     bytes = translated_svg('<rect x="1.25" y="2" width="3" height="4"/><path d="M 200000.25,0 l 20000,0"/>')
-    parsed = Emf.parse(bytes)
+    parsed = Eikogram::Emf.parse(bytes)
 
     expect(parsed.errors).to be_empty
-    expect(parsed.records.map(&:wire).grep(Emf::Emr::Binary::Records::SetMapMode)).to be_empty
+    expect(parsed.records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::SetMapMode)).to be_empty
     output = Eikogram::Emfsvg.from_bytes(bytes)
     expect(output.scan("<rect ").size).to eq(1)
     expect(output.scan("<path ").size).to eq(1)
@@ -104,8 +104,8 @@ RSpec.describe "SVG coordinate scaling" do
       </svg>
     SVG
     model = Eikogram::Emfsvg::Translation::EmfRenderer.call(Eikogram::Emfsvg::Svg::Parser.call(svg))
-    bytes = Emf.serialize(model)
-    parsed = Emf.parse(bytes)
+    bytes = Eikogram::Emf.serialize(model)
+    parsed = Eikogram::Emf.parse(bytes)
 
     expect(parsed.errors).to be_empty
     expect(parsed.records.map { |record| record.wire.i_type }).to eq(model.records.map { |record| record.wire.i_type })

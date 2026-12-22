@@ -22,8 +22,8 @@ RSpec.describe Eikogram::Emfsvg::Translation::Context do
 
   it "delegates emit to the RecordEmitter" do
     context = described_class.new(handler_registry: registry)
-    context.emit(Emf::Emr::Binary::Records::Eof,
-                 i_type: Emf::Emr::Binary::TypeCodes::EOF,
+    context.emit(Eikogram::Emf::Emr::Binary::Records::Eof,
+                 i_type: Eikogram::Emf::Emr::Binary::TypeCodes::EOF,
                  n_size: 20, n_pal_entries: 0, off_pal_entries: 16,
                  n_size_last: 20, body: "")
     expect(context.records.size).to eq(1)
@@ -56,11 +56,11 @@ end
 RSpec.describe Eikogram::Emfsvg::Translation::RecordEmitter do
   it "builds a wire record with computed n_size" do
     emitter = described_class.new
-    record = emitter.emit(Emf::Emr::Binary::Records::Eof,
-                          i_type: Emf::Emr::Binary::TypeCodes::EOF,
+    record = emitter.emit(Eikogram::Emf::Emr::Binary::Records::Eof,
+                          i_type: Eikogram::Emf::Emr::Binary::TypeCodes::EOF,
                           n_size: 20, n_pal_entries: 0, off_pal_entries: 16,
                           n_size_last: 20, body: "")
-    expect(record).to be_a(Emf::Model::Emr::Records::WireAdapter)
+    expect(record).to be_a(Eikogram::Emf::Model::Emr::Records::WireAdapter)
     expect(record.wire.n_size).to eq(20)
     expect(record.wire.to_binary_s.bytesize).to eq(20)
   end

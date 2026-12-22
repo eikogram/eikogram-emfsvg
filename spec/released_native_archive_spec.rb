@@ -18,7 +18,8 @@ RSpec.describe Eikogram::Emfsvg::ReleasedNativeArchive do
 
   it "extracts the exact reviewed registry library and calibration attestation" do
     archive = build_native_archive
-    expect(described_class.extract!(@manifest_path, archive, @library, @provenance)).to eq("emf-9.8.7-x86_64-linux-gnu")
+    expect(described_class.extract!(@manifest_path, archive, @library,
+                                    @provenance)).to eq("eikogram-emf-9.8.7-x86_64-linux-gnu")
     expect(File.binread(@library)).to eq("native fixture bytes")
     expect(JSON.parse(File.read(@provenance))).to eq(
       @manifest.fetch("provenance").fetch("native_library").slice("artifact_sha256", "source_revision", "abi")

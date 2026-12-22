@@ -6,7 +6,7 @@ module Eikogram
       module FilledCurvePathActionHelpers
         def records_for(path)
           svg = %(<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20">#{path}</svg>)
-          Emf.parse(Eikogram::Emfsvg.from_svg(svg)).records.map(&:wire)
+          Eikogram::Emf.parse(Eikogram::Emfsvg.from_svg(svg)).records.map(&:wire)
         end
       end
     end

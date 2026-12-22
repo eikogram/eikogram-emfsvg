@@ -7,9 +7,9 @@ RSpec.describe "Mapped canonical Pie translation" do
     it "preserves every frozen byte and native Pie in test-#{id}" do
       source = Eikogram::Emfsvg::SpecSupport::FixturePath.read_fixture("emfsvg_golden", "test-#{id}.svg")
       bytes = Eikogram::Emfsvg.from_svg(source)
-      parsed = Emf.parse(bytes)
+      parsed = Eikogram::Emf.parse(bytes)
       expect(parsed.errors).to be_empty
-      pies = parsed.records.map(&:wire).grep(Emf::Emr::Binary::Records::Pie)
+      pies = parsed.records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::Pie)
       expect(pies.size).to eq(source.scan(/ A [^"<>]* L [^"<>]*Z /).size)
       expect(Eikogram::Emfsvg.from_bytes(bytes).b).to eq(source)
     end

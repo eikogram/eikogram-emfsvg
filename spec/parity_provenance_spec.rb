@@ -127,13 +127,13 @@ RSpec.describe ParityProvenance do
 
   it "records the exact released package selected by the lockfile" do
     runtime = manifest.fetch("provenance").fetch("runtime")
-    locked = Bundler.locked_gems.specs.find { |spec| spec.name == "emf" }
+    locked = Bundler.locked_gems.specs.find { |spec| spec.name == "eikogram-emf" }
 
     expect(locked.source).to be_a(Bundler::Source::Rubygems)
     expect(runtime).to include(
       "status" => "qualified", "source" => "rubygems", "version" => locked.version.to_s,
-      "source_revision" => "39e9054f15c679cbbd9e254d49ad95a72e3e1d7f",
-      "package_sha256" => "83e8334a5e50ebb60815bad142828f2dc17cf5c3285933eebcb6077116b9ea31"
+      "source_revision" => "7c6e0c5f4d2ed2aea1e752d8deddeac5b1370a1c",
+      "package_sha256" => "cf9f8d3d6cf3ef161e69985cd98c37a68a20227e0e4022d6cd0c010097a70cc7"
     )
     expect(described_class.new.errors).to be_empty
   end

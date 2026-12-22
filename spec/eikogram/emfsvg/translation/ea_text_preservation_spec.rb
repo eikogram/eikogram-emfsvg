@@ -13,8 +13,8 @@ RSpec.describe "canonical empty text preservation" do
 
   it "round-trips an explicit empty CDATA text node while skipping an ordinary empty node" do
     bytes = Eikogram::Emfsvg.from_svg(empty_text_svg)
-    parsed = Emf.parse(bytes)
-    text_records = parsed.records.map(&:wire).grep(Emf::Emr::Binary::Records::ExtTextOutW)
+    parsed = Eikogram::Emf.parse(bytes)
+    text_records = parsed.records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::ExtTextOutW)
     output = Eikogram::Emfsvg.from_bytes(bytes)
 
     expect(parsed.errors).to be_empty
@@ -29,8 +29,8 @@ RSpec.describe "canonical empty text preservation" do
       source = File.read(path)
       expected_empty = source.scan("<![CDATA[]]>").length
       bytes = Eikogram::Emfsvg.from_svg(source)
-      parsed = Emf.parse(bytes)
-      records = parsed.records.map(&:wire).grep(Emf::Emr::Binary::Records::ExtTextOutW)
+      parsed = Eikogram::Emf.parse(bytes)
+      records = parsed.records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::ExtTextOutW)
       empty_records = records.count { |record| record.n_chars.zero? }
       output = Eikogram::Emfsvg.from_bytes(bytes)
 

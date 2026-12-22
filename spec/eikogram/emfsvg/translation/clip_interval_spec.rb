@@ -15,7 +15,7 @@ RSpec.describe "Canonical clip intervals" do
     it "preserves every source byte including nested clips in test-#{number}" do
       source = File.binread(File.expand_path("../../../fixtures/emfsvg_golden/test-#{number}.svg", __dir__))
       bytes = Eikogram::Emfsvg.from_svg(source)
-      expect(Emf.parse(bytes).errors).to be_empty
+      expect(Eikogram::Emf.parse(bytes).errors).to be_empty
       expect(Eikogram::Emfsvg.from_bytes(bytes).b).to eq(source)
     end
   end
@@ -34,7 +34,7 @@ RSpec.describe "Canonical clip intervals" do
     SVG
   end
   let(:bytes) { Eikogram::Emfsvg.from_svg(source) }
-  let(:wires) { Emf.parse(bytes).records.map(&:wire) }
+  let(:wires) { Eikogram::Emf.parse(bytes).records.map(&:wire) }
 
   it "pops balanced native scopes and leaves the successor unclipped" do
     stack = []
@@ -42,17 +42,17 @@ RSpec.describe "Canonical clip intervals" do
     draws = []
     wires.each do |wire|
       case wire
-      when Emf::Emr::Binary::Records::SaveDc then stack << clip
-      when Emf::Emr::Binary::Records::RestoreDc
+      when Eikogram::Emf::Emr::Binary::Records::SaveDc then stack << clip
+      when Eikogram::Emf::Emr::Binary::Records::RestoreDc
         expect(wire.saved_dc.to_i).to eq(-1)
         expect(stack).not_to be_empty
         clip = stack.pop
-      when Emf::Emr::Binary::Records::IntersectClipRect then clip = wire.rcl_clip.snapshot
-      when Emf::Emr::Binary::Records::ExtSelectClipRgn
+      when Eikogram::Emf::Emr::Binary::Records::IntersectClipRect then clip = wire.rcl_clip.snapshot
+      when Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn
         expect(stack).to be_empty
         expect([wire.cb_rgn_data.to_i, wire.dw_mode.to_i]).to eq([0, 5])
         clip = nil
-      when Emf::Emr::Binary::Records::LineTo then draws << clip
+      when Eikogram::Emf::Emr::Binary::Records::LineTo then draws << clip
       end
     end
     expect(stack).to be_empty
@@ -76,8 +76,8 @@ RSpec.describe "Canonical clip intervals" do
     end
 
     it "does not cross native scopes or leak a clip into the successor" do
-      expect(wires.grep(Emf::Emr::Binary::Records::SaveDc).size)
-        .to eq(wires.grep(Emf::Emr::Binary::Records::RestoreDc).size)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SaveDc).size)
+        .to eq(wires.grep(Eikogram::Emf::Emr::Binary::Records::RestoreDc).size)
       expect(Eikogram::Emfsvg.from_bytes(bytes).lines.grep(/\A<path /).last).not_to include("clip-path")
     end
   end
@@ -86,8 +86,8 @@ RSpec.describe "Canonical clip intervals" do
     let(:source) { super().gsub("clip-16807", "outer").gsub("clip-282475249", "inner") }
 
     it "keeps separate conservative scopes and every draw's own clip" do
-      expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(3)
-      expect(wires.grep(Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(3)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
       expect(Eikogram::Emfsvg.from_bytes(bytes).lines.grep(/\A<path /).last).not_to include("clip-path")
     end
   end
@@ -96,8 +96,8 @@ RSpec.describe "Canonical clip intervals" do
     let(:source) { super().gsub("20.0000", "120.0000") }
 
     it "keeps the larger region independent of the outer clip" do
-      expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(3)
-      expect(wires.grep(Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(3)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
       expect(Eikogram::Emfsvg.from_bytes(bytes)).to include("L 120.0000,10.0000 L 120.0000,120.0000")
     end
   end
@@ -106,8 +106,8 @@ RSpec.describe "Canonical clip intervals" do
     let(:source) { super().gsub('Z Z" />', 'Z Z"/>') }
 
     it "keeps independently restored clips without a canonical interval" do
-      expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(3)
-      expect(wires.grep(Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(3)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
     end
   end
 
@@ -117,12 +117,12 @@ RSpec.describe "Canonical clip intervals" do
       registry.register(Eikogram::Emfsvg::Svg::Elements::Path, Class.new(Eikogram::Emfsvg::Translation::Handlers::PathHandler))
       registry.register(Eikogram::Emfsvg::Svg::Elements::Defs, Eikogram::Emfsvg::Translation::Handlers::DefsHandler)
       document = Eikogram::Emfsvg::Svg::Parser.call(source)
-      Emf.serialize(Eikogram::Emfsvg::Translation::EmfRenderer.call(document, registry: registry))
+      Eikogram::Emf.serialize(Eikogram::Emfsvg::Translation::EmfRenderer.call(document, registry: registry))
     end
 
     it "isolates custom drawing state even with canonical clip spelling" do
-      expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(3)
-      expect(wires.grep(Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(3)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
     end
   end
 end

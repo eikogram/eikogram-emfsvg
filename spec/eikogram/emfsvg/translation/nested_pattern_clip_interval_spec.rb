@@ -27,13 +27,13 @@ RSpec.describe "Clip intervals inside canonical matrix groups" do
     SVG
   end
   let(:bytes) { Eikogram::Emfsvg.from_svg(source) }
-  let(:wires) { Emf.parse(bytes).records.map(&:wire) }
+  let(:wires) { Eikogram::Emf.parse(bytes).records.map(&:wire) }
 
   it "creates the brush inside balanced clip scopes without clipping the successor" do
-    expect(wires.grep(Emf::Emr::Binary::Records::CreateDibPatternBrushPt).size).to eq(1)
-    expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(2)
-    expect(wires.grep(Emf::Emr::Binary::Records::SaveDc).size)
-      .to eq(wires.grep(Emf::Emr::Binary::Records::RestoreDc).size)
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::CreateDibPatternBrushPt).size).to eq(1)
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(2)
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SaveDc).size)
+      .to eq(wires.grep(Eikogram::Emf::Emr::Binary::Records::RestoreDc).size)
     output = Eikogram::Emfsvg.from_bytes(bytes)
     expect(output.scan("<clipPath ").size).to eq(2)
     expect(output.lines.grep(/\A<path /).last(2)).to all(satisfy { |line| !line.include?("clip-path") })
@@ -47,7 +47,7 @@ RSpec.describe "Clip intervals inside canonical matrix groups" do
       expect(output.lines.grep(/\A<path /).last).to include("clip-path")
       definitions = output.lines.grep(/\A<defs><clipPath/).map { |line| line.sub(/id="[^"]+"/, 'id=""') }
       expect(definitions.last).to eq(definitions.first)
-      expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(3)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(3)
     end
   end
 
@@ -55,7 +55,7 @@ RSpec.describe "Clip intervals inside canonical matrix groups" do
     let(:source) { super().gsub("matrix(1.0000 0.0000 0.0000 1.0000 0.0000 0.0000)", "matrix(1 0 0 1 0 0)") }
 
     it "retains independent clip scopes" do
-      expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(3)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(3)
     end
   end
 
@@ -63,8 +63,8 @@ RSpec.describe "Clip intervals inside canonical matrix groups" do
     let(:pattern) { super().gsub("img-1", "ordinary") }
 
     it "retains the conservative clip boundaries" do
-      expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(3)
-      expect(wires.grep(Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(3)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
       expect(Eikogram::Emfsvg.from_bytes(bytes).lines.grep(/\A<path /).last).not_to include("clip-path")
     end
   end
@@ -73,8 +73,8 @@ RSpec.describe "Clip intervals inside canonical matrix groups" do
     let(:source) { super().gsub("clip-16807", "outer").gsub("clip-282475249", "inner") }
 
     it "keeps every drawing in its independent clip scope" do
-      expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(3)
-      expect(wires.grep(Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect).size).to eq(3)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn)).to be_empty
     end
   end
 end

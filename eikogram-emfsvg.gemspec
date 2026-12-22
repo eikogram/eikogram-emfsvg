@@ -29,7 +29,7 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "base64"
   spec.add_dependency "bigdecimal"
-  spec.add_dependency "emf", "~> 0.2", ">= 0.2.0"
+  spec.add_dependency "eikogram-emf", "~> 0.2", ">= 0.2.0"
   spec.add_dependency "fontisan"
   spec.add_dependency "leptris", "~> 1.10.1"
   spec.add_dependency "libpng", "~> 1.6"

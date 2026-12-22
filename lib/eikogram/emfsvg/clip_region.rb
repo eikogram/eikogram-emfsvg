@@ -65,7 +65,7 @@ module Eikogram
         return b unless a
         return a unless b
 
-        Emf::Model::Geometry::Rect.new(
+        Eikogram::Emf::Model::Geometry::Rect.new(
           left: [a.left, b.left].max,
           top: [a.top, b.top].max,
           right: [a.right, b.right].min,

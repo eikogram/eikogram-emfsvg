@@ -21,7 +21,7 @@ RSpec.describe "Compound pending clip topology" do
     SVG
   end
   let(:bytes) { Eikogram::Emfsvg.from_svg(source) }
-  let(:wires) { Emf.parse(bytes).records.map(&:wire) }
+  let(:wires) { Eikogram::Emf.parse(bytes).records.map(&:wire) }
   let(:output) { Eikogram::Emfsvg.from_bytes(bytes) }
   let(:clip) do
     document = Eikogram::Emfsvg::Svg::Parser.call(source)
@@ -30,20 +30,20 @@ RSpec.describe "Compound pending clip topology" do
 
   it "preserves test-150 byte for byte through serialized EMF" do
     emitted = Eikogram::Emfsvg.from_svg(fixture)
-    expect(Emf.parse(emitted).errors).to be_empty
+    expect(Eikogram::Emf.parse(emitted).errors).to be_empty
     expect(Eikogram::Emfsvg.from_bytes(emitted)).to eq(fixture)
   end
 
   it "selects all disjoint contours once and restores before an unrelated drawing" do
-    expect(Emf.parse(bytes).errors).to be_empty
-    expect(wires.grep(Emf::Emr::Binary::Records::SelectClipPath).size).to eq(1)
-    expect(wires.grep(Emf::Emr::Binary::Records::IntersectClipRect)).to be_empty
-    expect(wires.grep(Emf::Emr::Binary::Records::PolyPolygon).size).to eq(1)
+    expect(Eikogram::Emf.parse(bytes).errors).to be_empty
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SelectClipPath).size).to eq(1)
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::IntersectClipRect)).to be_empty
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::PolyPolygon).size).to eq(1)
     expect(output.lines.grep(/\A<defs>/)).to eq(source.lines.grep(/\A<defs>/))
     expect(output.lines.grep(/\A<path /).grep(/clip-path/).size).to eq(2)
     expect(output.lines.grep(/\A<rect /).last).not_to include("clip-path")
-    expect(wires.grep(Emf::Emr::Binary::Records::SaveDc).size)
-      .to eq(wires.grep(Emf::Emr::Binary::Records::RestoreDc).size)
+    expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SaveDc).size)
+      .to eq(wires.grep(Eikogram::Emf::Emr::Binary::Records::RestoreDc).size)
   end
 
   it "never recognizes a compound path as one rectangular clip" do
@@ -75,7 +75,7 @@ RSpec.describe "Compound pending clip topology" do
     it "preserves the hole's contour and winding through the model serializer" do
       expect(clip.clip_bounds).to be_nil
       expect(output.lines.grep(/\A<defs>/)).to eq(source.lines.grep(/\A<defs>/))
-      expect(wires.grep(Emf::Emr::Binary::Records::SelectClipPath).size).to eq(1)
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SelectClipPath).size).to eq(1)
     end
   end
 
@@ -83,7 +83,7 @@ RSpec.describe "Compound pending clip topology" do
     let(:source) { super().sub(%(#{geometry}Z" />), %(#{geometry}Z"/>)) }
 
     it "does not select an unproven clip definition" do
-      expect(wires.grep(Emf::Emr::Binary::Records::SelectClipPath)).to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SelectClipPath)).to be_empty
     end
   end
 
@@ -91,7 +91,7 @@ RSpec.describe "Compound pending clip topology" do
     let(:source) { super().sub('fill="none" stroke="none" />', 'fill="none" stroke="none"/>') }
 
     it "does not infer a native selection" do
-      expect(wires.grep(Emf::Emr::Binary::Records::SelectClipPath)).to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SelectClipPath)).to be_empty
     end
   end
 
@@ -99,7 +99,7 @@ RSpec.describe "Compound pending clip topology" do
     let(:source) { super().gsub("clip-16807", "ordinary") }
 
     it "does not infer a native selection" do
-      expect(wires.grep(Emf::Emr::Binary::Records::SelectClipPath)).to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SelectClipPath)).to be_empty
     end
   end
 
@@ -107,7 +107,7 @@ RSpec.describe "Compound pending clip topology" do
     let(:source) { super().sub('d="M 0.0000,0.0000', 'd="M 1.0000,0.0000') }
 
     it "does not select an unrelated pending path" do
-      expect(wires.grep(Emf::Emr::Binary::Records::SelectClipPath)).to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SelectClipPath)).to be_empty
     end
   end
 
@@ -115,7 +115,7 @@ RSpec.describe "Compound pending clip topology" do
     let(:source) { super().sub("</g></svg>", "#{draw}</g></svg>") }
 
     it "does not carry selection across the unrelated drawing" do
-      expect(wires.grep(Emf::Emr::Binary::Records::SelectClipPath)).to be_empty
+      expect(wires.grep(Eikogram::Emf::Emr::Binary::Records::SelectClipPath)).to be_empty
     end
   end
 end
