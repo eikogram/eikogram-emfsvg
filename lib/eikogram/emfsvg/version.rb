@@ -2,6 +2,6 @@
 
 module Eikogram
   module Emfsvg
-    VERSION = "0.1.6"
+    VERSION = "0.1.7"
   end
 end
