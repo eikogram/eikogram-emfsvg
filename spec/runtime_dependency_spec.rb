@@ -10,7 +10,7 @@ RSpec.describe "Pinned runtime dependency" do
 
     expect(status.success?).to be(true), error
     identity = JSON.parse(output)
-    expect(identity.fetch("version")).to eq("0.2.1")
+    expect(identity.fetch("version")).to eq("0.2.2")
     expect(identity.fetch("remote")).to eq("https://rubygems.org")
     expect(identity.fetch("entry_point")).to eq(File.join(identity.fetch("gem_path"), "lib/eikogram-emf.rb"))
   end
@@ -53,7 +53,7 @@ RSpec.describe "Pinned runtime dependency" do
       _output, error, status = runtime_dependency_observation(lockfile: lockfile)
 
       expect(status.success?).to be(false)
-      expect(error).to include("eikogram-emf lock source must be https://rubygems.org at version 0.2.1")
+      expect(error).to include("eikogram-emf lock source must be https://rubygems.org at version 0.2.2")
     end
   end
 end

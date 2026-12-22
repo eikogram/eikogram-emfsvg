@@ -39,14 +39,14 @@ module Eikogram
         root = File.join(directory, ROOT)
         provenance = JSON.parse(File.read(File.join(root, "provenance.json")))
         platform = JSON.parse(File.read(File.join(root, "platforms.json")))
-        library = File.join(root, PLATFORM, "libemf_ffi.so")
+        library = File.join(root, PLATFORM, "libeikogram_emf_ffi.so")
         digest = Digest::SHA256.file(library).hexdigest
         valid = provenance.fetch("platform") == PLATFORM && provenance.fetch("target") == "x86_64-unknown-linux-gnu" &&
                 provenance.fetch("gem_version") == runtime.fetch("version") &&
                 provenance.fetch("revision") == runtime.fetch("source_revision") &&
                 provenance.fetch("revision") == native.fetch("source_revision") &&
                 provenance.fetch("library_sha256") == digest && digest == native.fetch("artifact_sha256") &&
-                platform.fetch("platform") == PLATFORM && platform.fetch("library") == "libemf_ffi.so" &&
+                platform.fetch("platform") == PLATFORM && platform.fetch("library") == "libeikogram_emf_ffi.so" &&
                 platform.fetch("sha256") == digest && platform.fetch("abi_version").to_s == native.fetch("abi")
         reject!("native package embedded identity mismatch") unless valid
 

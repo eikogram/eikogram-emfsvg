@@ -49,8 +49,8 @@ jobs:
       - name: Build exact source native library and prerelease package
         shell: bash
         run: |
-          cargo build --manifest-path "$RUNTIME_ROOT/emf-rs/Cargo.toml" --locked --release -p emf-ffi
-          native="$RUNTIME_ROOT/emf-rs/target/release/libemf_ffi.so"
+          cargo build --manifest-path "$RUNTIME_ROOT/emf-rs/Cargo.toml" --locked --release -p eikogram-emf-ffi
+          native="$RUNTIME_ROOT/emf-rs/target/release/libeikogram_emf_ffi.so"
           evidence="$RUNNER_TEMP/emfsvg-source-evidence"
           mkdir -p "$evidence"
           ruby "$RUNTIME_ROOT/script/build_native_gem" --platform x86_64-linux-gnu --output "$evidence/package" \

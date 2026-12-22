@@ -13,16 +13,14 @@ if $PROGRAM_NAME == __FILE__
   loaded_source = loaded.source
   if expected_remote == "https://rubygems.org"
     unless source.is_a?(Bundler::Source::Rubygems) && source.remotes.map(&:to_s).include?("#{expected_remote}/") &&
-           locked.version.to_s == "0.2.1"
-      abort "eikogram-emf lock source must be #{expected_remote} at version 0.2.1"
+           locked.version.to_s == "0.2.2"
+      abort "eikogram-emf lock source must be #{expected_remote} at version 0.2.2"
     end
     unless loaded_source.is_a?(Bundler::Source::Rubygems) && loaded.version == locked.version
       abort "loaded eikogram-emf does not match the locked release"
     end
-    # The renamed gem does not carry the old gem's emf_revision metadata.
-    # Verify it when present; otherwise the lock/load version match is the contract.
     actual = loaded.metadata["emf_revision"]
-    if actual && actual != expected_revision
+    unless actual == expected_revision
       abort "loaded eikogram-emf revision #{actual.inspect} differs from #{expected_revision}"
     end
   else
