@@ -1,0 +1,43 @@
+name: SVG output and malformed EMF regressions
+
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  pull_request:
+    paths:
+      - 'lib/**'
+      - 'spec/eikogram/emfsvg/fuzz/**'
+      - 'spec/support/**'
+      - 'spec/fixtures/**'
+      - 'spec/*resource_limits_spec.rb'
+      - 'spec/invalid_text_encoding_spec.rb'
+      - 'Gemfile'
+      - 'Gemfile.lock'
+      - '*.gemspec'
+      - '.github/workflows/fuzz.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  output-properties:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EMFSVG_FUZZ_SEED: '39'
+      EMFSVG_FUZZ_ITERATIONS: ${{ github.event_name == 'schedule' && '2000' || '100' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+      # Bound the complete process as well as each example's allocation growth.
+      - name: Check seeded text recovery, SVG output and resource guards
+        shell: bash
+        run: |
+          ulimit -v 2097152
+          timeout 10m bundle exec rspec spec/eikogram/emfsvg/fuzz/ \
+            spec/public_resource_limits_spec.rb spec/renderer_resource_limits_spec.rb \
+            spec/svg_builder_resource_limits_spec.rb spec/invalid_text_encoding_spec.rb

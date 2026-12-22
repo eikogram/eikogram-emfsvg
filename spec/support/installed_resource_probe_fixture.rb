@@ -4,7 +4,7 @@ require_relative "../../scripts/support/installed_source_contract_probe"
 
 module InstalledResourceProbeFixture
   Loader = Struct.new(:failure, :handle, :freed) do
-    include Emfsvg::InstalledSourceContractProbe::NativeResourceProbe
+    include Eikogram::Emfsvg::InstalledSourceContractProbe::NativeResourceProbe
 
     private
 

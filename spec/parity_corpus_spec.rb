@@ -2,8 +2,8 @@
 
 require "spec_helper"
 
-RSpec.describe Emfsvg::SpecSupport::ParityCorpus do
-  include Emfsvg::SpecSupport::ParityInventoryFixture
+RSpec.describe Eikogram::Emfsvg::SpecSupport::ParityCorpus do
+  include Eikogram::Emfsvg::SpecSupport::ParityInventoryFixture
 
   it "rejects an absent explicit corpus root" do
     expect { described_class.new(root: nil).verify! }.to raise_error(described_class::SetupError, /EMF_FIXTURE_ROOT/)

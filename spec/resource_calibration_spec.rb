@@ -5,8 +5,8 @@ require "stringio"
 require "tmpdir"
 require_relative "../scripts/calibrate_resource_limits"
 
-RSpec.describe Emfsvg::ResourceCalibration do
-  include Emfsvg::SpecSupport::ResourceCalibrationFixture
+RSpec.describe Eikogram::Emfsvg::ResourceCalibration do
+  include Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture
 
   it "derives upward-rounded wall, RSS and address-space ceilings from all three measurements" do
     document = calibration_document
@@ -14,7 +14,7 @@ RSpec.describe Emfsvg::ResourceCalibration do
   end
 
   it "runs each input three times in sequence through the authoritative bounded runner" do
-    runner = Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new
+    runner = Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new
     %w[first.emf second.emf].each do |name|
       3.times do
         expected = hash_including(basename: name, authoritative: true, timeout_seconds: 100,
@@ -29,7 +29,7 @@ RSpec.describe Emfsvg::ResourceCalibration do
 
   it "records the bounded runner mechanism with the same string keys as pinned provenance" do
     report = calibration_report.merge(mechanism: calibration_report.fetch(:mechanism).transform_keys(&:to_sym))
-    runner = Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(report)
+    runner = Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(report)
     document = described_class::Session.new(adapter: calibration_adapter, caps: calibration_caps,
                                             runner: runner).collect
 
@@ -53,7 +53,7 @@ RSpec.describe Emfsvg::ResourceCalibration do
 
   it "rejects process failures before accepting any conversion report" do
     adapter = calibration_adapter
-    runner = Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(
+    runner = Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(
       calibration_report.merge(success: false, signal: 9)
     )
     expect(adapter).not_to receive(:validate_report!)
@@ -66,7 +66,7 @@ RSpec.describe Emfsvg::ResourceCalibration do
     adapter = calibration_adapter
     allow(adapter).to receive(:snapshot).and_return(calibration_provenance,
                                                     calibration_provenance.merge("emfsvg_revision" => "0" * 40))
-    runner = Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(calibration_report)
+    runner = Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(calibration_report)
     expect do
       described_class::Session.new(adapter: adapter, caps: calibration_caps, runner: runner).collect
     end.to raise_error(described_class::Rejected, /changed/)
@@ -75,7 +75,7 @@ RSpec.describe Emfsvg::ResourceCalibration do
   it "requires conversion-contract validation of warnings and typed errors before recording a sample" do
     adapter = calibration_adapter
     report = calibration_report.merge(stdout: "unexpected warning or parser failure", stderr: "native diagnostics")
-    runner = Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(report)
+    runner = Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(report)
     expect(adapter).to receive(:validate_report!).with(calibration_input, report)
                                                  .and_raise(described_class::Rejected, "unexpected public outcome")
     expect do
@@ -133,7 +133,7 @@ RSpec.describe Emfsvg::ResourceCalibration do
       manifest.fetch("provenance").fetch("runtime")["status"] = "unqualified"
       manifest_path = File.join(directory, "manifest.yml")
       File.write(manifest_path, YAML.dump(manifest))
-      expect(Emfsvg::SpecSupport::BoundedConversion).not_to receive(:run)
+      expect(Eikogram::Emfsvg::SpecSupport::BoundedConversion).not_to receive(:run)
       %w[generate check].each do |mode|
         errors = StringIO.new
         arguments = calibration_arguments(mode, path)
@@ -170,7 +170,7 @@ RSpec.describe Emfsvg::ResourceCalibration do
   it "checks fresh measurements against stored ceilings without recalculating margins" do
     Dir.mktmpdir do |directory|
       path = File.join(directory, "baseline.yml")
-      runner = Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(
+      runner = Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(
         calibration_report.merge(elapsed_seconds: 20)
       )
       session = described_class::Session.new(adapter: calibration_adapter, caps: calibration_caps, runner: runner)
@@ -191,7 +191,7 @@ RSpec.describe Emfsvg::ResourceCalibration do
   it "rejects invalid stored schema and derivations before launching check children" do
     Dir.mktmpdir do |directory|
       path = File.join(directory, "baseline.yml")
-      runner = Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new
+      runner = Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new
       expect(runner).not_to receive(:run)
       document = calibration_document
       changes = [{ "schema_version" => 2 },
@@ -208,8 +208,8 @@ RSpec.describe Emfsvg::ResourceCalibration do
   it "executes generate and check through a qualified adapter and enforces stored check ceilings" do
     Dir.mktmpdir do |directory|
       path = File.join(directory, "baseline.yml")
-      qualification = Emfsvg::SpecSupport::ResourceCalibrationFixture::Qualification.new(calibration_adapter)
-      runner = Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(calibration_report)
+      qualification = Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture::Qualification.new(calibration_adapter)
+      runner = Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(calibration_report)
       output = StringIO.new
       arguments = calibration_arguments("generate", path)
       expect(described_class::Command.run(arguments, qualification: qualification, runner: runner,
@@ -240,7 +240,7 @@ RSpec.describe Emfsvg::ResourceCalibration do
       path = File.join(directory, "baseline.yml")
       baseline = calibration_document
       described_class::Baseline.write!(path, baseline)
-      runner = Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(calibration_report)
+      runner = Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(calibration_report)
       expect(runner).not_to receive(:run)
       baseline.fetch("provenance").each_key do |key|
         next if key == "emfsvg_revision"

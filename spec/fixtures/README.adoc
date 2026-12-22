@@ -1,7 +1,7 @@
 = Golden Master Fixtures
 
 This directory holds reference SVG output used by the spec suite to lock
-in emfsvg's behavior against `libemf2svg`, the C reference
+in eikogram-emfsvg's behavior against `libemf2svg`, the C reference
 implementation.
 
 == Layout
@@ -14,7 +14,7 @@ spec/fixtures/
     EA-test-file-001.svg
     ...
     test-186.svg
-  emfsvg_golden/              # emfsvg regression baseline
+  emfsvg_golden/              # eikogram-emfsvg regression baseline
     EA-test-file-001.svg
     ...
     test-186.svg
@@ -33,9 +33,10 @@ Use a separate checkout; do not change an upstream owner's active worktree.
 
 [source,bash]
 ----
-git clone https://github.com/claricle/emf.git /tmp/emfsvg-parity-corpus
+git clone https://github.com/eikogram/eikogram-emf-ruby.git /tmp/emfsvg-parity-corpus
 git -C /tmp/emfsvg-parity-corpus checkout --detach a549346e4c4cacf9da6c86ab451a9f8401fa9672
 export EMF_FIXTURE_ROOT=/tmp/emfsvg-parity-corpus
+export EMFSVG_FONT_CONTRACT=/absolute/path/to/contract.json
 bundle exec rspec spec/parity_manifest_spec.rb spec/parity_corpus_spec.rb
 bundle exec rspec spec/golden_spec.rb spec/round_trip_golden_spec.rb spec/compat_with_libemf2svg_spec.rb --dry-run
 ----
@@ -51,9 +52,11 @@ The manifest deliberately distinguishes verified inventory integrity from
 runtime qualification and a verified deliberate current C pin.
 The original historical C source identity remains unknown; current qualification
 establishes reproduction of the accepted reference bytes, not historical recovery.
-The published `emf` 0.2.0 package and bundled native library identities for all
-eight platforms are verified at source revision
-`327c36b49743bcb9799c20123218f0bae965f1de`; manifest integration is underway.
+The runtime manifest records the published `eikogram-emf` 0.2.2 package (the
+renamed `emf` gem) selected by the lockfile at source revision
+`7c6e0c5f4d2ed2aea1e752d8deddeac5b1370a1c`. Its `native_library` identities
+describe the published `eikogram-emf` 0.2.2 Linux platform packages at the
+same source revision.
 Artifact identity does not establish runtime behavior. Run
 `bundle exec ruby scripts/check_parity_provenance.rb` to list any remaining
 unresolved metadata; this check does not verify actual backend selection or
@@ -216,7 +219,10 @@ must record their own identities and repeat qualification before promotion.
 The C source and binary pin alone do not make glyph-index text portable.
 Accepted inputs `test-183` and `test-185` contain `ETO_GLYPH_INDEX` text:
 the resulting Unicode depends on the selected font's glyph ordering.
-Both the C reference and Ruby mapper resolve fonts through Fontconfig.
+Set `EMFSVG_FONT_CONTRACT` to the JSON contract described in
+`scripts/support/font_qualification.md`. The Ruby comparisons use its
+checksum-verified bytes directly. The pinned native ledger uses the same
+files through an isolated Fontconfig configuration for the Rust render call.
 
 A subsequent measurement on the qualification host resolved Arial to
 Arial Regular version 5.01.2x, and David to Verdana Regular version 5.01x.
@@ -266,7 +272,7 @@ bundle exec ruby scripts/regenerate_golden.rb --write
 
 * `spec/fixtures/golden/<name>.svg` from libemf2svg applied to the original EMF source
 * `spec/fixtures/emfsvg_golden/<name>.svg` from the corresponding frozen
-  `emfsvg_golden` SVG through `Emfsvg.from_svg`, then `Emfsvg.from_bytes`
+  `emfsvg_golden` SVG through `Eikogram::Emfsvg.from_svg`, then `Eikogram::Emfsvg.from_bytes`
   (SVG → EMF → SVG); this artifact is its own byte oracle, never a C parity oracle
 
 `--check` reports differences without changing committed files. `--write` requires
@@ -311,7 +317,7 @@ Build and inspect the actual runtime archive separately from the corpus checks:
 
 [source,bash]
 ----
-bundle exec gem build emfsvg.gemspec --output /tmp/emfsvg.gem
+bundle exec gem build eikogram-emfsvg.gemspec --output /tmp/emfsvg.gem
 bundle exec ruby scripts/check_runtime_package.rb /tmp/emfsvg.gem
 ----
 
@@ -327,8 +333,8 @@ The reference set is deterministic given:
 1. The exact libemf2svg source commit (record in commit message when
    regenerating after an upstream bump).
 2. The exact emf gem fixture set (the EMF inputs themselves).
-3. The exact emfsvg source (recorded by the matching commit on the
-   emfsvg repo).
+3. The exact eikogram-emfsvg source (recorded by the matching commit on the
+   eikogram-emfsvg repo).
 
 The emf2svg_ref wrapper passes `generatorOptions{nameSpace=NULL,
 verbose=0, emfplus=1, svgDelimiter=1, imgWidth=0, imgHeight=0}` which

@@ -7,36 +7,37 @@
 #   bundle exec ruby scripts/run_compat_check.rb [fixtures_glob]
 #
 # An optional glob filters the verified pinned source inventory.
-# Requires explicit EMF_FIXTURE_ROOT, EMF2SVG_REF_PATH and EMF2SVG_REF_LIB_DIR.
+# Requires explicit EMF_FIXTURE_ROOT, EMF2SVG_REF_PATH, EMF2SVG_REF_LIB_DIR
+# and EMFSVG_FONT_CONTRACT.
 # See spec/fixtures/README.adoc for setup.
 
 $LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
 $LOAD_PATH.unshift(File.expand_path("../spec", __dir__))
-require "emfsvg"
+require "eikogram/emfsvg"
 require "support/emfsvg_compat"
 require "support/parity_corpus"
 
 begin
-  Emfsvg::Compat.validate_reference!
-  fixtures = Emfsvg::SpecSupport::ParityCorpus.new.source_paths
+  Eikogram::Emfsvg::Compat.validate_reference!
+  fixtures = Eikogram::Emfsvg::SpecSupport::ParityCorpus.new.source_paths
   if ARGV[0]
     pattern = File.expand_path(ARGV[0])
     fixtures = fixtures.select { |path| File.fnmatch?(pattern, path, File::FNM_PATHNAME | File::FNM_EXTGLOB) }
   end
   abort "No pinned fixtures match #{ARGV[0].inspect}; check the filter and EMF_FIXTURE_ROOT" if fixtures.empty?
-rescue Emfsvg::Compat::SetupError, Emfsvg::SpecSupport::ParityCorpus::SetupError => e
+rescue Eikogram::Emfsvg::Compat::SetupError, Eikogram::Emfsvg::SpecSupport::ParityCorpus::SetupError => e
   abort e.message
 end
 
 results = fixtures.map do |path|
-  ref_svg = Emfsvg::Compat.generate_reference(path)
-  emfsvg_svg = Emfsvg::Compat.generate_emfsvg(path)
-  Emfsvg::Compat::Result.new(
+  ref_svg = Eikogram::Emfsvg::Compat.generate_reference(path)
+  emfsvg_svg = Eikogram::Emfsvg::Compat.generate_emfsvg(path)
+  Eikogram::Emfsvg::Compat::Result.new(
     fixture: File.basename(path), ref_bytes: ref_svg.bytesize, emfsvg_bytes: emfsvg_svg.bytesize,
-    ref_elements: Emfsvg::Compat.count_elements(Emfsvg::Compat.parse_svg(ref_svg)),
-    emfsvg_elements: Emfsvg::Compat.count_elements(Emfsvg::Compat.parse_svg(emfsvg_svg))
+    ref_elements: Eikogram::Emfsvg::Compat.count_elements(Eikogram::Emfsvg::Compat.parse_svg(ref_svg)),
+    emfsvg_elements: Eikogram::Emfsvg::Compat.count_elements(Eikogram::Emfsvg::Compat.parse_svg(emfsvg_svg))
   )
-rescue Emfsvg::Compat::ConversionError => e
+rescue Eikogram::Emfsvg::Compat::ConversionError => e
   abort e.message
 end
 
@@ -46,4 +47,4 @@ puts "Fixture                                    ref(B)  out(B)    ratio  elemen
 puts "-" * 80
 results.each { |r| puts r }
 puts "=" * 80
-puts Emfsvg::Compat.summarize(results)
+puts Eikogram::Emfsvg::Compat.summarize(results)

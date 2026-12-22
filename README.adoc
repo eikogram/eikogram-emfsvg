@@ -1,6 +1,6 @@
-= emfsvg: pure-Ruby EMF ↔ SVG transformer
+= eikogram-emfsvg: pure-Ruby EMF ↔ SVG transformer
 
-`emfsvg` converts between Microsoft Enhanced Metafile (EMF) and SVG
+`eikogram-emfsvg` converts between Microsoft Enhanced Metafile (EMF) and SVG
 in both directions. It is a clean-room Ruby replacement for the FFI
 wrapper around the GPLv2 `libemf2svg` C library.
 
@@ -21,22 +21,22 @@ corpus-dependent checks.
 
 == Synopsis
 
-  require "emfsvg"
+  require "eikogram/emfsvg"
 
   # EMF → SVG
-  svg = Emfsvg.from_file("image.emf")
-  svg = Emfsvg.from_bytes(emf_bytes, width: 400, height: 300)
+  svg = Eikogram::Emfsvg.from_file("image.emf")
+  svg = Eikogram::Emfsvg.from_bytes(emf_bytes, width: 400, height: 300)
 
   # SVG → EMF
-  emf = Emfsvg.from_svg_file("drawing.svg")
-  emf = Emfsvg.from_svg(svg_string)
+  emf = Eikogram::Emfsvg.from_svg_file("drawing.svg")
+  emf = Eikogram::Emfsvg.from_svg(svg_string)
 
 == Command-line tool
 
-  emfsvg convert INPUT.emf OUTPUT.svg [options]
-  emfsvg to-emf INPUT.svg OUTPUT.emf
-  emfsvg version
-  emfsvg help
+  eikogram-emfsvg convert INPUT.emf OUTPUT.svg [options]
+  eikogram-emfsvg to-emf INPUT.svg OUTPUT.emf
+  eikogram-emfsvg version
+  eikogram-emfsvg help
 
 Options (convert):
 
@@ -50,22 +50,22 @@ Options (convert):
 
 [cols="1,4"]
 |===
-| EMF → SVG | `Emf::Model::Metafile` → `Emfsvg::Renderer` → `Emfsvg::Visitors::EmrVisitor` → `Emfsvg::SvgBuilder`
-| SVG → EMF | SVG bytes → leptris → `Emfsvg::Svg::Document` → `Emfsvg::Translation::EmfRenderer` → `Emf::Model::Metafile` → `Emf.serialize`
+| EMF → SVG | `Emf::Model::Metafile` → `Eikogram::Emfsvg::Renderer` → `Eikogram::Emfsvg::Visitors::EmrVisitor` → `Eikogram::Emfsvg::SvgBuilder`
+| SVG → EMF | SVG bytes → leptris → `Eikogram::Emfsvg::Svg::Document` → `Eikogram::Emfsvg::Translation::EmfRenderer` → `Emf::Model::Metafile` → `Emf.serialize`
 |===
 
 Both directions share:
 
-* `Emfsvg::DeviceContext` / `ObjectTable` / `TransformStack` — GDI state
+* `Eikogram::Emfsvg::DeviceContext` / `ObjectTable` / `TransformStack` — GDI state
 * `Emf::*` — the `emf` gem's wire record classes + serializer
-* `Emfsvg::SvgMatcher` (spec/support) — lossy semantic SVG comparison
+* `Eikogram::Emfsvg::SvgMatcher` (spec/support) — lossy semantic SVG comparison
 
 === SVG → EMF handler registry (OCP)
 
 Adding a new SVG element type means writing a handler class and
 registering it — no existing handler code changes:
 
-  # lib/emfsvg/translation/handlers/my_element_handler.rb
+  # lib/eikogram/emfsvg/translation/handlers/my_element_handler.rb
   class MyElementHandler
     include SharedGdi
     def self.call(element, context)
@@ -78,7 +78,7 @@ registering it — no existing handler code changes:
 
 === Lossy SVG matcher
 
-`Emfsvg::SvgMatcher` compares two SVG documents semantically:
+`Eikogram::Emfsvg::SvgMatcher` compares two SVG documents semantically:
 
 * Float tolerance (configurable, default 1.0px)
 * Auto-generated ID canonicalisation (`clip-N`, `img-N`)
@@ -95,19 +95,19 @@ Used by:
 
 == Installation
 
-  gem install emfsvg
+  gem install eikogram-emfsvg
 
 Or in your Gemfile:
 
-  gem "emfsvg", "~> 0.1"
+  gem "eikogram-emfsvg", "~> 0.1"
   gem "emf", "~> 0.1"
 
 Requires Ruby >= 3.1.
 
 == Development
 
-  git clone https://github.com/claricle/emfsvg
-  cd emfsvg
+  git clone https://github.com/eikogram/eikogram-emfsvg
+  cd eikogram-emfsvg
   bundle install
 
 The checkout's `Gemfile` temporarily pins `emf` to
@@ -130,7 +130,7 @@ Ordinary compatibility specs use committed artifacts without invoking C.
 
 Live C tools require both `EMF2SVG_REF_PATH` (an executable wrapper) and
 `EMF2SVG_REF_LIB_DIR` (its library directory), resolved only by the spec support
-`Emfsvg::Compat` helper. Neither has a machine-specific default. The live fidelity
+`Eikogram::Emfsvg::Compat` helper. Neither has a machine-specific default. The live fidelity
 spec is opt-in with `EMFSVG_LIVE_REFERENCE=1`; see the fixture setup for commands
 and the verified current reference build recipe.
 
