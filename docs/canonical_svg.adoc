@@ -1,0 +1,112 @@
+= Canonical SVG serialization
+:toc:
+
+This page lists the rules `Eikogram::Emfsvg::SvgBuilder` and
+`Eikogram::Emfsvg::FormatHelpers` enforce today. They make the same EMF input
+produce the same SVG bytes on every run, host and thread.
+
+== Tied to libemf2svg parity
+
+These rules are not a free-standing canonical form. They exist because the
+SVG output must byte-match `libemf2svg`, and `spec/golden_spec.rb` enforces
+that. Oddities such as `style ="white-space:pre;"`, `translate(0.0000, 0.00 00)`
+and a space before `/>` on closed paths are reproduced from the C source on
+purpose. If parity with `libemf2svg` is ever dropped, these rules may change
+with it. An opt-in canonical post-processor is a separate piece of work and is
+not described here.
+
+== Fixed attribute order
+
+Attributes are written in a fixed order by the emitter code, never sorted or
+taken from a hash of unknown order.
+
+[cols="1,3"]
+|===
+| Element | Order
+
+| `<svg>`
+| `version`, `xmlns`, `xmlns:xlink`, `width`, `height`, then `xmlns:svg` only when the `svg` namespace option is set.
+
+| `<g>` (header)
+| `transform="translate(TX, TY)"`.
+
+| `<path>` (closed)
+| `clip-path` (when a clip is set), `d`, stroke attributes, fill attributes, then the `fill="none"` and `stroke="none"` fallbacks.
+
+| `<path>` (open)
+| `clip-path` (when a clip is set), `d`, stroke attributes, `fill="none"`, `stroke="none"` (only when no stroke was set).
+
+| `<rect>`, `<ellipse>`
+| Geometry (`x`, `y`, `width`, `height`, `rx`, `ry`), fill, stroke, `clip-path`, then the fallbacks.
+
+| Stroke attributes
+| `stroke`, width, `stroke-dasharray`, `stroke-linecap`, `stroke-linejoin`, `stroke-miterlimit`.
+
+| `<clipPath>`
+| `id="clip-N"`, containing one `<path d="...Z" />`.
+
+| `<image>` and `<pattern>` (brush patterns)
+| `id`, `x`, `y`, `width`, `height`, then `xlink:href` or `patternUnits`, with `preserveAspectRatio` last on the image.
+|===
+
+`SvgBuilder#tag` writes attributes in the insertion order of the hash it is
+given and skips `nil` values. Attribute values are escaped for `&`, `<`, `>`
+and `"`. Text content escapes `&`, `<` and `>`. CDATA only splits the `]]>`
+delimiter.
+
+There is no indentation. Line breaks are written only where the emitter calls
+`rawln` or `newline`.
+
+== Numeric format
+
+`FormatHelpers.fmt` prints every number as C `printf("%.4f")` does: four
+decimals, rounded half-to-even on the real IEEE-754 bits.
+
+* `459.04375` is stored as `459.04374999...`, so it prints `459.0437`, not `459.0438`.
+* A fast path covers values clearly away from a rounding tie. Ties, zero and very large values take the exact `BigDecimal` path. Both paths give the same bytes.
+* Negative values keep their sign. Integer division in the visitor uses `c_int_div`, which truncates toward zero as C does.
+
+=== Non-finite numbers are rejected
+
+`NaN` and infinities never reach the output. The exact path raises
+`Eikogram::Emfsvg::RenderError` ("SVG number must be finite") instead of
+writing `NaN` or `Infinity`.
+
+== Identifiers
+
+=== Clip IDs
+
+Clip path IDs come from `BsdRand`, which replays BSD libc `rand()` with seed 1
+from a precomputed table (16807, 282475249, 1622650073, ...). Each conversion
+owns its own `BsdRand` instance, so the sequence starts at the first value for
+every conversion and concurrent conversions never share a cursor. The same
+input therefore always receives the same `clip-N` IDs.
+
+=== Image IDs
+
+Image IDs are sequential integers starting at 1 (`img-1`, `img-2`, ...),
+assigned in the order images first appear. Identical DIBs share an ID. Each
+image uses three related IDs: `img-N`, `img-N-ref` and `img-N-ign`.
+
+== No time, host or path data
+
+The output carries no timestamp, no generator version or comment, no host
+name, user name or temporary path, and no absolute file path. Nothing in the
+conversion reads the clock, the environment or the file system location of the
+input. Image data is embedded as base64 PNG, with zero bytes appended so the
+input length is a multiple of 3 (a `libemf2svg` parity quirk), so the same
+pixels always give the same text.
+
+== How determinism is checked
+
+`spec/canonical_serialization_spec.rb` checks, for every parity-corpus fixture
+(`EMF_FIXTURE_ROOT` must be set):
+
+* Converting twice gives byte-identical SVG.
+* The SVG has no ISO-8601 date and time, clock time or RFC 2822 date.
+* The SVG has no absolute POSIX or Windows path and no `file:` URL.
+
+It also checks that SVG to EMF serializes twice to identical bytes for every
+SVG in `spec/fixtures/emfsvg_golden/`.
+
+`spec/golden_spec.rb` checks the bytes against the committed baselines.
