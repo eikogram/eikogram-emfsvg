@@ -11,7 +11,7 @@ module Eikogram
 
       ALLOWED_FILES = %r{
         \A(?:
-          lib/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:rb|txt)|
+          lib/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:rb|txt|yml)|
           exe/eikogram-emfsvg|README\.adoc|LICENSE\.txt
         )\z
       }x

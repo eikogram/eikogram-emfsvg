@@ -21,6 +21,13 @@ RSpec.describe Eikogram::Emfsvg::RuntimePackageCheck do
     end
   end
 
+  it "accepts the shipped lossiness ledger data" do
+    ledger_files = ["lib/eikogram/emfsvg/ledger.rb", "lib/eikogram/emfsvg/ledger/emf_to_svg.yml"]
+    with_runtime_package(extra_files: ledger_files) do |path|
+      expect(described_class.new(path).call.fetch("files")).to include("lib/eikogram/emfsvg/ledger/emf_to_svg.yml")
+    end
+  end
+
   it "rejects compatibility helpers even if stored under lib" do
     with_runtime_package(extra_files: ["lib/eikogram/emfsvg/compat.rb"]) do |path|
       expect { described_class.new(path).call }.to raise_error(described_class::Error, /Unexpected.*compat.rb/)

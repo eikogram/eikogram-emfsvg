@@ -31,6 +31,7 @@ module Eikogram
     autoload :Native, "eikogram/emfsvg/native"
     autoload :Runtime, "eikogram/emfsvg/runtime"
     autoload :RuntimeSteps, "eikogram/emfsvg/runtime_steps"
+    autoload :Ledger, "eikogram/emfsvg/ledger"
 
     const_get(:Error)
 
