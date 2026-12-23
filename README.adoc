@@ -221,7 +221,7 @@ EMF_FIXTURE_ROOT=/path/to/pinned/emf/checkout bundle exec rake coverage:report
 The task refuses to run unless `EMF_FIXTURE_ROOT` points at a checkout of the
 pinned corpus revision. `spec/coverage_freshness_spec.rb` regenerates the
 report in memory and fails with "run rake coverage:report" when the committed
-file differs; it is skipped when `EMF_FIXTURE_ROOT` is unset.
+file differs. Like the task, it fails when `EMF_FIXTURE_ROOT` is unset.
 
 == Dependencies
 
