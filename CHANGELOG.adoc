@@ -9,6 +9,16 @@ All notable changes to `eikogram-emfsvg` will be documented in this file.
 * EMF+ structured rendering (after `emf` lands its EMF+ parser).
 * Scaler::Fixed activation for decimal-coordinate preservation.
 
+== [0.1.7] — 2026-12-24
+
+=== Changed
+
+* The gem is renamed from `emfsvg` to `eikogram-emfsvg`: the module is
+  `Eikogram::Emfsvg`, and the executable is `eikogram-emfsvg`.
+* Depend on `eikogram-emf` instead of the retired `emf` gem and use the
+  `Eikogram::Emf` namespace.
+* The release workflow is self-contained for RubyGems Trusted Publishing.
+
 == [0.1.2] — 2026-07-26
 
 === Added
