@@ -17,6 +17,7 @@ $LOAD_PATH.unshift(File.expand_path("../spec", __dir__))
 require "eikogram/emfsvg"
 require "support/svg_matcher"
 require "support/emfsvg_compat"
+require "support/parity_comparison"
 require "support/parity_corpus"
 
 def categorise(reason)
@@ -62,7 +63,8 @@ fail_categories = Hash.new(0)
 
 fixtures.each do |emf_path|
   emfsvg_svg = begin
-    Eikogram::Emfsvg::Compat.generate_emfsvg(emf_path)
+    svg = Eikogram::Emfsvg::Compat.generate_emfsvg(emf_path)
+    Eikogram::Emfsvg::SpecSupport::ParityComparison.c_reference_bytes(svg)
   rescue StandardError => e
     errors += 1
     fail_categories["emfsvg-error: #{e.class}"] += 1
@@ -91,6 +93,7 @@ fixtures.each do |emf_path|
 end
 
 puts "EMF→SVG fidelity vs libemf2svg (tolerance=#{tolerance})"
+puts "Comparisons exclude the verified Ruby root viewBox."
 puts "=" * 70
 puts "Total fixtures:           #{fixtures.size}"
 puts "emfsvg rendered:          #{emfsvg_ok}"

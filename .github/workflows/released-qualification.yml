@@ -118,7 +118,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: eikogram/eikogram-svg-ruby
-          ref: a09e62721a7b9875f30d8a3eb4e98f5d326b2d34
+          ref: 9915d65cc979724f86070cd8c0896f8cb7dd07c7
           path: vectory-rs-pinned
 
       - name: Install Rust

@@ -38,7 +38,8 @@ RSpec.describe "solid-fill BitBlt parity" do
       file.write(bytes)
       file.flush
 
-      expect(Eikogram::Emfsvg::Compat.generate_reference(file.path)).to eq(Eikogram::Emfsvg.from_bytes(bytes))
+      ruby_bytes = Eikogram::Emfsvg::SpecSupport::ParityComparison.c_reference_bytes(Eikogram::Emfsvg.from_bytes(bytes))
+      expect(Eikogram::Emfsvg::Compat.generate_reference(file.path)).to eq(ruby_bytes)
     end
   end
 

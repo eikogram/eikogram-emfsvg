@@ -4,6 +4,12 @@ All notable changes to `eikogram-emfsvg` will be documented in this file.
 
 == [Unreleased]
 
+=== Fixed
+
+* EMF to SVG conversion now sets the root `viewBox` to `0 0 W H` using the
+  emitted width and height. Converting that SVG back to EMF preserves the
+  original header translation.
+
 === Added
 
 * EMF+ structured rendering (after `emf` lands its EMF+ parser).

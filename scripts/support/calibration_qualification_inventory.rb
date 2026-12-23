@@ -10,7 +10,7 @@ module Eikogram
       # These fingerprints pin source identities and valid output identities, never
       # corrupt outputs. Reviewed corrupt expectations come from the separate ledger.
       class QualificationInventory
-        VALID_IDENTITY = "97cd02735266cbee236f3849cfb8f81a98dfdd3dc6a2d7caac0013d05c3d6b54"
+        VALID_IDENTITY = "fe83c74fdff73fc891955d4636bbc9292c0d74a7b75a6c92859bd6efa9e07965"
         CORRUPT_IDENTITY = "d28727fcb122effa4f3c64fc92f16b28d7d9326294c2d49a23a2403f6efc2cf2"
 
         attr_reader :inputs

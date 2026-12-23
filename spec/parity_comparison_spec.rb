@@ -6,6 +6,22 @@ require "rbconfig"
 require "yaml"
 
 RSpec.describe Eikogram::Emfsvg::SpecSupport::ParityComparison do
+  describe ".c_reference_bytes" do
+    let(:prefix) { %(<?xml version="1.0"?>\n<svg version="1.1" width="8.0000" height="4.0000") }
+    let(:attribute) { ' viewBox="0 0 8.0000 4.0000"' }
+    let(:body) { "><svg#{attribute}/></svg>\n" }
+
+    it "keeps every other byte including a nested viewBox" do
+      expect(described_class.c_reference_bytes(prefix + attribute + body)).to eq(prefix + body)
+    end
+
+    it "rejects missing or mismatched root values even when a nested viewBox matches" do
+      ["", ' viewBox="0 0 8 4"', ' viewBox="0 0 4.0000 8.0000"', ' viewBox="1 0 8.0000 4.0000"'].each do |value|
+        expect { described_class.c_reference_bytes(prefix + value + body) }.to raise_error(ArgumentError, /viewBox/)
+      end
+    end
+  end
+
   let(:complete_provenance) do
     manifest = YAML.safe_load_file(File.expand_path("fixtures/parity_manifest.yml", __dir__))
     # Synthetic metadata control using the checksum of a real executable.

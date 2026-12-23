@@ -94,7 +94,7 @@ fixtures:
     sha256: 70c1966f9f7b16581faa614365015e5b804ed77a532c42c1d315c5d10a57eb8a
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-000.svg
-    sha256: 70c1966f9f7b16581faa614365015e5b804ed77a532c42c1d315c5d10a57eb8a
+    sha256: 1d3cee7b8f7308991d1bb380ddc7d6370e5ba77d527a7d3947adec0f7a3dc1e9
 - name: test-001
   source:
     path: spec/fixtures/emf/test-001.emf
@@ -104,7 +104,7 @@ fixtures:
     sha256: cfe449216c9344aa3e9ffb5afe87f2c2f077462e621d20eaf87effe4e3fdbd75
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-001.svg
-    sha256: cfe449216c9344aa3e9ffb5afe87f2c2f077462e621d20eaf87effe4e3fdbd75
+    sha256: f69681ef7800e6958b42d74e2aa7f0da01fe4285ea70b78f5bceb0e088d18a60
 - name: test-002
   source:
     path: spec/fixtures/emf/test-002.emf
@@ -114,7 +114,7 @@ fixtures:
     sha256: e47bdaf10136a1c35ce8895821c380f42b5ae64fa3cc825eba02ab77061c9dca
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-002.svg
-    sha256: e47bdaf10136a1c35ce8895821c380f42b5ae64fa3cc825eba02ab77061c9dca
+    sha256: 45f6c63528c05ea3ef987c7ddd34cd4a3da19fa7a6081946f8e62d223b1481bf
 - name: test-003
   source:
     path: spec/fixtures/emf/test-003.emf
@@ -124,7 +124,7 @@ fixtures:
     sha256: c98251d21cb89b32d421ba2fd7b06fb4727ae059b3a33891d7de38d5a2effea3
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-003.svg
-    sha256: c98251d21cb89b32d421ba2fd7b06fb4727ae059b3a33891d7de38d5a2effea3
+    sha256: 9ed0eacc77ee437e9ad5090a5f18fd48b088ae2f290bfa8360169a505d5d6279
 - name: test-004
   source:
     path: spec/fixtures/emf/test-004.emf
@@ -134,7 +134,7 @@ fixtures:
     sha256: 84bab35d72ffc9de0973bc0e1a5f74a42cc1f3d08bc626cf2b4e280f769d338d
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-004.svg
-    sha256: 84bab35d72ffc9de0973bc0e1a5f74a42cc1f3d08bc626cf2b4e280f769d338d
+    sha256: 897cf86d3eff92a903fa54bb6e69756a729a4dd147c5f73d762127616b976c22
 - name: test-005
   source:
     path: spec/fixtures/emf/test-005.emf
@@ -144,7 +144,7 @@ fixtures:
     sha256: ee7ca61270ec1e4c059ed0623cf845589ab0f462b0c6fbaaab8c0b4789f111d0
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-005.svg
-    sha256: ee7ca61270ec1e4c059ed0623cf845589ab0f462b0c6fbaaab8c0b4789f111d0
+    sha256: 9d04bfccb3076ef4f21768e8281d0fa2843e1169354b6421e982a3fe9466eee6
 - name: test-006
   source:
     path: spec/fixtures/emf/test-006.emf
@@ -154,7 +154,7 @@ fixtures:
     sha256: 07b9a9558de1ceb7a34ae3437d0c35c29d07cb8cbc9c2c68438c7460771e9d7d
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-006.svg
-    sha256: 07b9a9558de1ceb7a34ae3437d0c35c29d07cb8cbc9c2c68438c7460771e9d7d
+    sha256: d62ee4a4c462489d00bb6637b80ba15ddf9610351c8844a0c7288f6cc69dbfbb
 - name: test-007
   source:
     path: spec/fixtures/emf/test-007.emf
@@ -164,7 +164,7 @@ fixtures:
     sha256: 16b3b74b1d8fd0d098777164e643e1f8ec9f8718ccb90a75acb104dfc7db7fcd
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-007.svg
-    sha256: 16b3b74b1d8fd0d098777164e643e1f8ec9f8718ccb90a75acb104dfc7db7fcd
+    sha256: 943f32fa840453e356462ce459e834023b868f56e1b248ba8631c41546c5dfa2
 - name: test-008
   source:
     path: spec/fixtures/emf/test-008.emf
@@ -174,7 +174,7 @@ fixtures:
     sha256: defd3a7bb6df66ffb0136002fa557020bdd20c7dd12480362de56ebda1edb298
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-008.svg
-    sha256: defd3a7bb6df66ffb0136002fa557020bdd20c7dd12480362de56ebda1edb298
+    sha256: a9af773a45f8e464ca6617b48f354cc1873d4b92812122ffb1f9d9ffe4702fd7
 - name: test-009
   source:
     path: spec/fixtures/emf/test-009.emf
@@ -184,7 +184,7 @@ fixtures:
     sha256: 631f0c015ad1eba90437089c4dbec51f1ac7eb8e8db69cbc1213ad63be3ef918
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-009.svg
-    sha256: 631f0c015ad1eba90437089c4dbec51f1ac7eb8e8db69cbc1213ad63be3ef918
+    sha256: c80eb71d2d0d8954627485dcb1608e6a337c1fadff5d3e7b4a95582eb8484dbe
 - name: test-010
   source:
     path: spec/fixtures/emf/test-010.emf
@@ -194,7 +194,7 @@ fixtures:
     sha256: 40cc26b749258346a264b3762e6a0575143718fd6e1f8295e91f50545802de39
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-010.svg
-    sha256: 40cc26b749258346a264b3762e6a0575143718fd6e1f8295e91f50545802de39
+    sha256: e121abbee6a1ff75047b4634e3acaf16cac8098a968c61f3a6986892d88d9260
 - name: test-011
   source:
     path: spec/fixtures/emf/test-011.emf
@@ -204,7 +204,7 @@ fixtures:
     sha256: 4e9f33dd03152bc2b14e53f92c38abc98fc7e231022ed9b62a841d63d2ec85ec
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-011.svg
-    sha256: 4e9f33dd03152bc2b14e53f92c38abc98fc7e231022ed9b62a841d63d2ec85ec
+    sha256: b8cad0b9dcc42c2d08721e51e9b3f0c4bc71921929acf7f34d4853c6e2323fe2
 - name: test-012
   source:
     path: spec/fixtures/emf/test-012.emf
@@ -214,7 +214,7 @@ fixtures:
     sha256: 2d1f7248eccd36478574136090329e39ff1df7897457b2edc15b41e833a072ce
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-012.svg
-    sha256: 2d1f7248eccd36478574136090329e39ff1df7897457b2edc15b41e833a072ce
+    sha256: 905cfdcaded70e6e88c7a676e1392e9a9cc02d1d9b219360c5766f6e15e7a397
 - name: test-013
   source:
     path: spec/fixtures/emf/test-013.emf
@@ -224,7 +224,7 @@ fixtures:
     sha256: df02a46f5d08fcacde0d6ac203bd51e40a86bdc2ccdc8f31911d6679db65e99a
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-013.svg
-    sha256: df02a46f5d08fcacde0d6ac203bd51e40a86bdc2ccdc8f31911d6679db65e99a
+    sha256: e2539afed56f2ef6bd1ceb2b0eb66ebf02c803055ddefcf4297378144e4e6dc3
 - name: test-014
   source:
     path: spec/fixtures/emf/test-014.emf
@@ -234,7 +234,7 @@ fixtures:
     sha256: 7bb619653697f7682f8edb364101e1eeefb0bbd7f25ec7d70f372a30e9a00d7b
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-014.svg
-    sha256: 7bb619653697f7682f8edb364101e1eeefb0bbd7f25ec7d70f372a30e9a00d7b
+    sha256: e60d281edf3fcf824a71c7b207b60162cc897612ccb262496945707984d55c2b
 - name: test-015
   source:
     path: spec/fixtures/emf/test-015.emf
@@ -244,7 +244,7 @@ fixtures:
     sha256: f1ca0397b810c38de1cc97092261e949d31a732ed97b80584146d6dd1850f6b4
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-015.svg
-    sha256: f1ca0397b810c38de1cc97092261e949d31a732ed97b80584146d6dd1850f6b4
+    sha256: 18f9d2019cb3dff246754e52f104ae09698f87262c03371796b55b2dd379c5c2
 - name: test-016
   source:
     path: spec/fixtures/emf/test-016.emf
@@ -254,7 +254,7 @@ fixtures:
     sha256: 99c6a93abfae149760713c71d73c96e592122a1fbf71728b7e6551b5a5e71fa8
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-016.svg
-    sha256: 99c6a93abfae149760713c71d73c96e592122a1fbf71728b7e6551b5a5e71fa8
+    sha256: 5365b9fbde0974d26d9d4070d1629568a863dc3cfe0d5b986dd2c73fd457359d
 - name: test-017
   source:
     path: spec/fixtures/emf/test-017.emf
@@ -264,7 +264,7 @@ fixtures:
     sha256: 9f8f55b8dc3b12499c8b04ac0acf016ed525cee557778bd1b522c98c588eda9e
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-017.svg
-    sha256: 9f8f55b8dc3b12499c8b04ac0acf016ed525cee557778bd1b522c98c588eda9e
+    sha256: 764e6427a3a4c699db6aace1e1c8df223e41c0fd6bdd0771c5ce0eca83358697
 - name: test-018
   source:
     path: spec/fixtures/emf/test-018.emf
@@ -274,7 +274,7 @@ fixtures:
     sha256: '08df1174a8baacc97bfa17656e3c2674e8b35a58ffddf0e4f31d7437818ba0ec'
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-018.svg
-    sha256: '08df1174a8baacc97bfa17656e3c2674e8b35a58ffddf0e4f31d7437818ba0ec'
+    sha256: '4efdf03924b36dfebaa34cb0e1e68614fdb0ee716cd5eff8da85874345615260'
 - name: test-019
   source:
     path: spec/fixtures/emf/test-019.emf
@@ -284,7 +284,7 @@ fixtures:
     sha256: 1fb08b8a6d0c5e90bf9220a1ad017ea7127cda54316f5bcdf71c7178c4e88da2
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-019.svg
-    sha256: 1fb08b8a6d0c5e90bf9220a1ad017ea7127cda54316f5bcdf71c7178c4e88da2
+    sha256: 39b8a4c4a35ed5b71890319e695062d46fe26255ab7eba4455b9f61d52b4d347
 - name: test-020
   source:
     path: spec/fixtures/emf/test-020.emf
@@ -294,7 +294,7 @@ fixtures:
     sha256: 86396af91fef72bb2fb1f10375739449fb642cd697ab8aeff01bd5fc16e232e5
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-020.svg
-    sha256: 86396af91fef72bb2fb1f10375739449fb642cd697ab8aeff01bd5fc16e232e5
+    sha256: 7ecbb512f6ffbfb76e4f60c3b30366a25797a1fd0c5ec15607826afeadc7b029
 - name: test-021
   source:
     path: spec/fixtures/emf/test-021.emf
@@ -304,7 +304,7 @@ fixtures:
     sha256: 3497f345a590f232f1547973e254e6c60b3a6484c5a0b4ec0e05c4ff9fdfac46
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-021.svg
-    sha256: 3497f345a590f232f1547973e254e6c60b3a6484c5a0b4ec0e05c4ff9fdfac46
+    sha256: 475e0d3b75bc081f171b2d6b8606dbc22854a6a746c9fcc32e689054a7c3b160
 - name: test-022
   source:
     path: spec/fixtures/emf/test-022.emf
@@ -314,7 +314,7 @@ fixtures:
     sha256: a86e842d3bb087b92a8760cfd6e956f6eb0da31e1a7ba7e5971c984a212c80a4
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-022.svg
-    sha256: a86e842d3bb087b92a8760cfd6e956f6eb0da31e1a7ba7e5971c984a212c80a4
+    sha256: 381c9deee3a8059545cac78c105bfec2204fc27ceb6637822ab74bdeec328e21
 - name: test-023
   source:
     path: spec/fixtures/emf/test-023.emf
@@ -324,7 +324,7 @@ fixtures:
     sha256: 377006e63de52e809a68b0a9352a6adf28b9ccbcaa971c2c02baab5800a82c4e
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-023.svg
-    sha256: 377006e63de52e809a68b0a9352a6adf28b9ccbcaa971c2c02baab5800a82c4e
+    sha256: eef8f91a373418d8be2b600fcb93b613c5b160f83fe6d264e4533cbf0300df5c
 - name: test-024
   source:
     path: spec/fixtures/emf/test-024.emf
@@ -334,7 +334,7 @@ fixtures:
     sha256: 58476750b7d721df9d7664347b03d30197cb508eae721a60c7163ec5f4169428
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-024.svg
-    sha256: 58476750b7d721df9d7664347b03d30197cb508eae721a60c7163ec5f4169428
+    sha256: fe49ced0d1760222670c09ccb84d81a5bb7e30f9d5caaa47bcf3d06a87948eef
 - name: test-025
   source:
     path: spec/fixtures/emf/test-025.emf
@@ -344,7 +344,7 @@ fixtures:
     sha256: b37680869e2d80dada7874e4a824b9d1f4333fc0416bddc8541de4f07bab52f1
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-025.svg
-    sha256: b37680869e2d80dada7874e4a824b9d1f4333fc0416bddc8541de4f07bab52f1
+    sha256: e1dc5c344761c3e487dd3ae2528ffe8cdf28ba0e30fd36338c85208dd7c30fdf
 - name: test-026
   source:
     path: spec/fixtures/emf/test-026.emf
@@ -354,7 +354,7 @@ fixtures:
     sha256: b0bf93d60ec5174abe12af7d8b572dbde926b94e678e0a2f203f77badc147c1b
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-026.svg
-    sha256: b0bf93d60ec5174abe12af7d8b572dbde926b94e678e0a2f203f77badc147c1b
+    sha256: f61d2bc10cf23b47118aae878246b21c58efd673352749ba24a8c53bdb5f0696
 - name: test-027
   source:
     path: spec/fixtures/emf/test-027.emf
@@ -364,7 +364,7 @@ fixtures:
     sha256: 9c007e4844950fd1de1d90ce81b4cfac2dd9bdb71a28a6b8d46c8fb4a267c067
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-027.svg
-    sha256: 9c007e4844950fd1de1d90ce81b4cfac2dd9bdb71a28a6b8d46c8fb4a267c067
+    sha256: 12171a72ccc088dbe783ae96e575ce28e326d625011a422e1ecbe4d9a10c698b
 - name: test-028
   source:
     path: spec/fixtures/emf/test-028.emf
@@ -374,7 +374,7 @@ fixtures:
     sha256: ab98e56dbd6a19e953255adb212c6624474df63ace6a8c4dc345832db85fc599
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-028.svg
-    sha256: ab98e56dbd6a19e953255adb212c6624474df63ace6a8c4dc345832db85fc599
+    sha256: 590c89c0d93d2736a818715a87e5c3240fdeea1610fde3bc548a1808b19f3ed4
 - name: test-029
   source:
     path: spec/fixtures/emf/test-029.emf
@@ -384,7 +384,7 @@ fixtures:
     sha256: d274482414c40a6fd6e87edf140e80905466a3611b7a23a3c9df5db20930aa17
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-029.svg
-    sha256: d274482414c40a6fd6e87edf140e80905466a3611b7a23a3c9df5db20930aa17
+    sha256: 55371b22afda27356ad60476bdd7aea317c6c9e4b97b355f0a21e63ef700b51f
 - name: test-030
   source:
     path: spec/fixtures/emf/test-030.emf
@@ -394,7 +394,7 @@ fixtures:
     sha256: 6c2b0d9446a9df2ff8473839b19c4793efe709405976b5bc46be9fb930446772
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-030.svg
-    sha256: 6c2b0d9446a9df2ff8473839b19c4793efe709405976b5bc46be9fb930446772
+    sha256: 57b9366e85afd82ca540c8a4eff55208072d232054d03e0ee826536fb2fa1bf7
 - name: test-031
   source:
     path: spec/fixtures/emf/test-031.emf
@@ -404,7 +404,7 @@ fixtures:
     sha256: 65fd702080dfc0fd33a703530e4d942f8127cc7ae700e4fa1c092d005b49dbe6
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-031.svg
-    sha256: 0ae4976e7d2a0babe92851a9a43f25d636cf803d21e1ff39ae17c22c3dbf6911
+    sha256: 45be70bab934cd2c534fefdd72967d704acb7167432340fa8813a16ce884922c
 - name: test-032
   source:
     path: spec/fixtures/emf/test-032.emf
@@ -414,7 +414,7 @@ fixtures:
     sha256: b3a14c9b91e155abf0dc5cf259a43cb83d33f6ceafa7f36f14839fa56360fd01
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-032.svg
-    sha256: b3a14c9b91e155abf0dc5cf259a43cb83d33f6ceafa7f36f14839fa56360fd01
+    sha256: f4e02b10899fad099dda8a943da6396eadf1fa32a104ad202aa2c3a245800fe9
 - name: test-033
   source:
     path: spec/fixtures/emf/test-033.emf
@@ -424,7 +424,7 @@ fixtures:
     sha256: 4170eb1c72ed4e30e778ce242b942afcb408b8e84a83b9fed66361504c9c87d8
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-033.svg
-    sha256: 4170eb1c72ed4e30e778ce242b942afcb408b8e84a83b9fed66361504c9c87d8
+    sha256: 63bb5c0dc1b4ad9bf49de5cb2a9f4645c22a593d4fd4bf6edde170875da047f4
 - name: test-034
   source:
     path: spec/fixtures/emf/test-034.emf
@@ -434,7 +434,7 @@ fixtures:
     sha256: 7b208d7dffa6abf995965bb7a800af71fc5620a1588a8f9b705a9118edadf950
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-034.svg
-    sha256: 7b208d7dffa6abf995965bb7a800af71fc5620a1588a8f9b705a9118edadf950
+    sha256: ba832ddfa08f0cd3711107d18546758dbbabc7dfb7380bc2c480f97c7907df63
 - name: test-035
   source:
     path: spec/fixtures/emf/test-035.emf
@@ -444,7 +444,7 @@ fixtures:
     sha256: 782b477c67073416da77d132c886309550e4d5bc71754e4cd778690e7dec46d5
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-035.svg
-    sha256: 782b477c67073416da77d132c886309550e4d5bc71754e4cd778690e7dec46d5
+    sha256: ef813ffe9945f103b3ab1e2eb7b650b92b13147ac1d9c48cc2a3364ecdd79282
 - name: test-036
   source:
     path: spec/fixtures/emf/test-036.emf
@@ -454,7 +454,7 @@ fixtures:
     sha256: fb687e5f9abe8fae176a5a9c1caf388053f3d8080349dd1cf50fbccbada8011a
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-036.svg
-    sha256: fb687e5f9abe8fae176a5a9c1caf388053f3d8080349dd1cf50fbccbada8011a
+    sha256: c27bc510cacabde0c6364a0c2c844b2a1e27e51c4730c35f670975bf6a1aca2b
 - name: test-037
   source:
     path: spec/fixtures/emf/test-037.emf
@@ -464,7 +464,7 @@ fixtures:
     sha256: a2f1b23145f9aa9c4df1ba0d4349f12f3d504283d2ba2953023b628272c6233b
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-037.svg
-    sha256: a2f1b23145f9aa9c4df1ba0d4349f12f3d504283d2ba2953023b628272c6233b
+    sha256: c362f66dbabb6b1ea17e056ec98b2e635d63b7ff3e5e3794e278ea84e5d33e9b
 - name: test-038
   source:
     path: spec/fixtures/emf/test-038.emf
@@ -474,7 +474,7 @@ fixtures:
     sha256: 45860ba659e3e4b6a59e585bc3484a46b17335d29ed1dab95a0a44fd9725555f
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-038.svg
-    sha256: 45860ba659e3e4b6a59e585bc3484a46b17335d29ed1dab95a0a44fd9725555f
+    sha256: d636c382aa41b5ec06cd688b5a72cfedb754780ef19b62924dfe53b53c444cb7
 - name: test-039
   source:
     path: spec/fixtures/emf/test-039.emf
@@ -484,7 +484,7 @@ fixtures:
     sha256: d77be0028cbbae6811a7c6d4caf58c4686a15071451876c1fa09255ecaeb9667
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-039.svg
-    sha256: 28066ec7e913ba4fabd07215e44595e204ab9e9071a66a8ca63945a2dea286a7
+    sha256: 3432c787c7dff4299bd47d08a0e0bbc3076725fd78e094a22c1d6f52072f6b88
 - name: test-040
   source:
     path: spec/fixtures/emf/test-040.emf
@@ -494,7 +494,7 @@ fixtures:
     sha256: 2a00c894499bf4a4f7fc560591dfc713165ab7760a7211f4e08d8d1c4d8a7c00
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-040.svg
-    sha256: f8a236a3cd8c216d3772078ac9e957868c18fc567b874ee19311615250192739
+    sha256: 95b77afb70495d8d8871b245822919d151211dbeda1feb383c6525fc43bfed26
 - name: test-041
   source:
     path: spec/fixtures/emf/test-041.emf
@@ -504,7 +504,7 @@ fixtures:
     sha256: 142175db95efdcd376a565bff256fd32aec3d90611b1586d9888c02d929ab1f7
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-041.svg
-    sha256: 142175db95efdcd376a565bff256fd32aec3d90611b1586d9888c02d929ab1f7
+    sha256: a37a709f7ab9a81e2a5b05b9c2048c280e3143d99996d6dab1ef63e6adf9a096
 - name: test-042
   source:
     path: spec/fixtures/emf/test-042.emf
@@ -514,7 +514,7 @@ fixtures:
     sha256: 4b060aa28b85c7919dd82de9d8ffd8eaba346c4b51a9c85a72d6434a879dfd31
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-042.svg
-    sha256: 4b060aa28b85c7919dd82de9d8ffd8eaba346c4b51a9c85a72d6434a879dfd31
+    sha256: 4d4ec9bb863c34720e6c84ac14d0ce10dbe657dbbe8a24ef0c4f02875aa20b4e
 - name: test-043
   source:
     path: spec/fixtures/emf/test-043.emf
@@ -524,7 +524,7 @@ fixtures:
     sha256: 5738b68caaee8e6aca4e4f07849f9bd07a867432f8564dea790375bb64b7f66b
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-043.svg
-    sha256: 5738b68caaee8e6aca4e4f07849f9bd07a867432f8564dea790375bb64b7f66b
+    sha256: f112daab5ed61fe02faab2b1b870d7e2e96c2a2d21c2f297383e7d3d070981c7
 - name: test-044
   source:
     path: spec/fixtures/emf/test-044.emf
@@ -534,7 +534,7 @@ fixtures:
     sha256: 41b81ff3d7fd48d2635c7e14abfe5ef921ba569b609443e4839b24b05eaa8dfb
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-044.svg
-    sha256: 41b81ff3d7fd48d2635c7e14abfe5ef921ba569b609443e4839b24b05eaa8dfb
+    sha256: 9811cacb226208807e53be72186756f66e580ef0e3e6bad4b26c5853f26ee771
 - name: test-045
   source:
     path: spec/fixtures/emf/test-045.emf
@@ -544,7 +544,7 @@ fixtures:
     sha256: ef317ae1e7bbced5e34633be2a1805dcf951474f89e1817fa07444087cef708e
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-045.svg
-    sha256: ef317ae1e7bbced5e34633be2a1805dcf951474f89e1817fa07444087cef708e
+    sha256: d3982fad4b0c9f5bae210e36d1483ffc6a904256972628578611f9f1ffae6205
 - name: test-046
   source:
     path: spec/fixtures/emf/test-046.emf
@@ -554,7 +554,7 @@ fixtures:
     sha256: af1950bc3abe9cdf74c0c0a75564e332b310439dd2a540b3860cc350cc3f788f
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-046.svg
-    sha256: af1950bc3abe9cdf74c0c0a75564e332b310439dd2a540b3860cc350cc3f788f
+    sha256: 1d44244a635d5813fcf2414c45ddc4629cdc7f9f4709ab7bbf8895a696575791
 - name: test-047
   source:
     path: spec/fixtures/emf/test-047.emf
@@ -564,7 +564,7 @@ fixtures:
     sha256: f7fe2676984205689ff67fe7abcf53c114f1af3aec28085b72e45997bf836d2a
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-047.svg
-    sha256: f7fe2676984205689ff67fe7abcf53c114f1af3aec28085b72e45997bf836d2a
+    sha256: f608686df09302da0f65b0e79f67e1c9afdfa1b9cfbc4368d27d2e930b24aacc
 - name: test-048
   source:
     path: spec/fixtures/emf/test-048.emf
@@ -574,7 +574,7 @@ fixtures:
     sha256: b3ad0bc9a49379c63585a3c3a5c06cb5c112e2eba22dd12c4ad3e3fbe19acd3b
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-048.svg
-    sha256: b3ad0bc9a49379c63585a3c3a5c06cb5c112e2eba22dd12c4ad3e3fbe19acd3b
+    sha256: cbd76bdf41b7d9bf920af5899e30a241452c6b3427a07cbf66e64626cc882179
 - name: test-049
   source:
     path: spec/fixtures/emf/test-049.emf
@@ -584,7 +584,7 @@ fixtures:
     sha256: c4ebe410b0e97c9ff289c3af9429b7d3f5950eeded6968e9e2b27828583774be
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-049.svg
-    sha256: c4ebe410b0e97c9ff289c3af9429b7d3f5950eeded6968e9e2b27828583774be
+    sha256: 14d3a573aceacb2cf279f5d8d0c87f57ef96435693d54b5933f94fb37ca68822
 - name: test-050
   source:
     path: spec/fixtures/emf/test-050.emf
@@ -594,7 +594,7 @@ fixtures:
     sha256: 35829129e62a083285a7673c3b871d1663c377cf1d5f951593982e0a91916cd2
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-050.svg
-    sha256: 35829129e62a083285a7673c3b871d1663c377cf1d5f951593982e0a91916cd2
+    sha256: 6dc5e66fff103dd401a3c211941d46e25d80e32566caf89f785ec18d0ca949d0
 - name: test-051
   source:
     path: spec/fixtures/emf/test-051.emf
@@ -604,7 +604,7 @@ fixtures:
     sha256: 00e4abe15545427bcb18efe1fe3da16244ebb3a83f3bde106245e4b78e7aeea1
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-051.svg
-    sha256: 00e4abe15545427bcb18efe1fe3da16244ebb3a83f3bde106245e4b78e7aeea1
+    sha256: c385452dcb20be8e2434298f236e0eb7b961f789e21e1a4187d3f4d7b5b5bc67
 - name: test-052
   source:
     path: spec/fixtures/emf/test-052.emf
@@ -614,7 +614,7 @@ fixtures:
     sha256: fd0e53630e61c176cafcd462d20361cef08331a51fafa94e061058d95988727a
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-052.svg
-    sha256: fd0e53630e61c176cafcd462d20361cef08331a51fafa94e061058d95988727a
+    sha256: 5ab5f4333da4cf7593799230a7bfb2e6d74b99384a08d91ae4a54551e02f2731
 - name: test-053
   source:
     path: spec/fixtures/emf/test-053.emf
@@ -624,7 +624,7 @@ fixtures:
     sha256: 639cb88552fe59c6765f773a0c291a887676762ec564945a79924982a44048e4
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-053.svg
-    sha256: 639cb88552fe59c6765f773a0c291a887676762ec564945a79924982a44048e4
+    sha256: 1ff2adc2549a2e80d5419ee67466eabf044323ffca5ef864bb30880d1e639fc6
 - name: test-054
   source:
     path: spec/fixtures/emf/test-054.emf
@@ -634,7 +634,7 @@ fixtures:
     sha256: 063f0b8459cf32460ea25f46c46a600062687a2e0725715d3ab7fc315adf1e3e
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-054.svg
-    sha256: 063f0b8459cf32460ea25f46c46a600062687a2e0725715d3ab7fc315adf1e3e
+    sha256: 17c6c0a7b38b1c2ef1be3104d77d321d553d00b2bcaa53c562da4d0e09bd99a2
 - name: test-055
   source:
     path: spec/fixtures/emf/test-055.emf
@@ -644,7 +644,7 @@ fixtures:
     sha256: ae3b91eb79a0d900589be3a341e9fb252090f392b2df02bd631bddb0da2f870c
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-055.svg
-    sha256: ae3b91eb79a0d900589be3a341e9fb252090f392b2df02bd631bddb0da2f870c
+    sha256: e97ab7745d8a36c790782804228d72cde97c00339fd5dd19b2a6a0e555df8fe1
 - name: test-056
   source:
     path: spec/fixtures/emf/test-056.emf
@@ -654,7 +654,7 @@ fixtures:
     sha256: 0a2252284e7c07b427eccc9e78ec29adf382b3dc38ecd92764320411a19ca886
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-056.svg
-    sha256: 0a2252284e7c07b427eccc9e78ec29adf382b3dc38ecd92764320411a19ca886
+    sha256: a663a185b2111022d7528f15dd5fa9541776de6e7376ec3332407a31dc869102
 - name: test-057
   source:
     path: spec/fixtures/emf/test-057.emf
@@ -664,7 +664,7 @@ fixtures:
     sha256: 2452581a056bb1e8755baa5f4f9157d5d26c1e3387dbee9b9334636af2541e2f
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-057.svg
-    sha256: 2452581a056bb1e8755baa5f4f9157d5d26c1e3387dbee9b9334636af2541e2f
+    sha256: edf21b92d9d42dfe113247c5d71e3e7c5616ff317fe2002c9bb0c4e632844272
 - name: test-058
   source:
     path: spec/fixtures/emf/test-058.emf
@@ -674,7 +674,7 @@ fixtures:
     sha256: 5a9b2b52367e2e42f81852df59fef6e4b4e6c8d7b3a29806edcc1b4e298a2b5a
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-058.svg
-    sha256: 5a9b2b52367e2e42f81852df59fef6e4b4e6c8d7b3a29806edcc1b4e298a2b5a
+    sha256: b1727c03947d6ec69ceb6e5ea2db39ec648773a6d3eae13c0da8444bc4d05c93
 - name: test-059
   source:
     path: spec/fixtures/emf/test-059.emf
@@ -684,7 +684,7 @@ fixtures:
     sha256: c0fbc5152db009e9c72744846d5895b31005ef02da30fd35ff2a9d3c051a390e
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-059.svg
-    sha256: c0fbc5152db009e9c72744846d5895b31005ef02da30fd35ff2a9d3c051a390e
+    sha256: 0166a951c5b3b9317ccfbb9f064a1dd87d2c864a7fb55ddc0457c04ae4b04fb6
 - name: test-060
   source:
     path: spec/fixtures/emf/test-060.emf
@@ -694,7 +694,7 @@ fixtures:
     sha256: 785ba3f19a1ce9e2ae3b1422c34e6bd9789a9724c27a8bb5fe56175ae46df768
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-060.svg
-    sha256: 785ba3f19a1ce9e2ae3b1422c34e6bd9789a9724c27a8bb5fe56175ae46df768
+    sha256: 8388d44cbeddd366d54f9d73cd93ffbc331319f63359af4b1c5de69c6f603eac
 - name: test-061
   source:
     path: spec/fixtures/emf/test-061.emf
@@ -704,7 +704,7 @@ fixtures:
     sha256: 7b3050aa3efc11aa5aef6f2b943946fe5733b9c62739298870d0eb4a15b43d8c
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-061.svg
-    sha256: 7b3050aa3efc11aa5aef6f2b943946fe5733b9c62739298870d0eb4a15b43d8c
+    sha256: 13724a671814862df0b55ef737da09f22f2844ff5f76b13fb0c16ea24c5487fc
 - name: test-062
   source:
     path: spec/fixtures/emf/test-062.emf
@@ -714,7 +714,7 @@ fixtures:
     sha256: a86e842d3bb087b92a8760cfd6e956f6eb0da31e1a7ba7e5971c984a212c80a4
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-062.svg
-    sha256: a86e842d3bb087b92a8760cfd6e956f6eb0da31e1a7ba7e5971c984a212c80a4
+    sha256: 381c9deee3a8059545cac78c105bfec2204fc27ceb6637822ab74bdeec328e21
 - name: test-063
   source:
     path: spec/fixtures/emf/test-063.emf
@@ -724,7 +724,7 @@ fixtures:
     sha256: 5412db18547e14bf6f7bec855e0c9fc9aae8e813c642cb2116211ba0be508bf5
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-063.svg
-    sha256: 5412db18547e14bf6f7bec855e0c9fc9aae8e813c642cb2116211ba0be508bf5
+    sha256: 55cc659f869b108cce53bac696e2683f670ed6f2900805c27e0bbceb81a1d7ae
 - name: test-064
   source:
     path: spec/fixtures/emf/test-064.emf
@@ -734,7 +734,7 @@ fixtures:
     sha256: 27fa3c37a93eb48a547b3e2929f4bad8e9af88a6791471b177717306a586edf0
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-064.svg
-    sha256: 27fa3c37a93eb48a547b3e2929f4bad8e9af88a6791471b177717306a586edf0
+    sha256: 35a18abb574fde4f332ef29ba6d0e6b8a6a3dbe717d2c0bec21f0a2b176b8576
 - name: test-065
   source:
     path: spec/fixtures/emf/test-065.emf
@@ -744,7 +744,7 @@ fixtures:
     sha256: 19c2182e7681604251b911a0f668c4e8e1bdbca7832d42d524bba469e70a7cf7
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-065.svg
-    sha256: 19c2182e7681604251b911a0f668c4e8e1bdbca7832d42d524bba469e70a7cf7
+    sha256: 0c6af61ab79ad8bfe384931a7c2b7420f980fda66c6350adbc65e9b4cae50dbb
 - name: test-066
   source:
     path: spec/fixtures/emf/test-066.emf
@@ -754,7 +754,7 @@ fixtures:
     sha256: 5d292948b1e5b04977e291a51ecf816a7d636a45e4b6e4b3ed9fc29c14591dcd
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-066.svg
-    sha256: 5d292948b1e5b04977e291a51ecf816a7d636a45e4b6e4b3ed9fc29c14591dcd
+    sha256: 6e9a7f79796ddab7e18b25187f394494e9af8747a4814cf1b747f22a701a513f
 - name: test-067
   source:
     path: spec/fixtures/emf/test-067.emf
@@ -764,7 +764,7 @@ fixtures:
     sha256: 59d4e22a0a151c07ccf0841a9a8366d12f18eafbea275c6e4516209a5bcaef8a
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-067.svg
-    sha256: 59d4e22a0a151c07ccf0841a9a8366d12f18eafbea275c6e4516209a5bcaef8a
+    sha256: 26cb9d80a37e2d82735ce75501c66c5a0ed476c1222f9313c67272ef1e190de4
 - name: test-068
   source:
     path: spec/fixtures/emf/test-068.emf
@@ -774,7 +774,7 @@ fixtures:
     sha256: c7c2cee5f3ebc8b14bc5f3d74cd1389f8dcaf4ceaf4ee8d1f7296014ac811578
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-068.svg
-    sha256: c7c2cee5f3ebc8b14bc5f3d74cd1389f8dcaf4ceaf4ee8d1f7296014ac811578
+    sha256: 8b78093c9e4eb5ee0364f1b473eab5503402ce53cec97f5989b976ccbfd8caa5
 - name: test-069
   source:
     path: spec/fixtures/emf/test-069.emf
@@ -784,7 +784,7 @@ fixtures:
     sha256: 3c9a6c2f44d14347497ab07f18d4c1b776934c5876d39aa3586ec93c64ecd8fd
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-069.svg
-    sha256: 3c9a6c2f44d14347497ab07f18d4c1b776934c5876d39aa3586ec93c64ecd8fd
+    sha256: 706390077c8b558096a5cc50c4b2f33edfbee0f491de2d1880b3430d4a389bc0
 - name: test-070
   source:
     path: spec/fixtures/emf/test-070.emf
@@ -794,7 +794,7 @@ fixtures:
     sha256: 12f4f06fa5c94f5d78221d3d2d10bddf11fbd39506a036fb45a9c59da74b045d
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-070.svg
-    sha256: 12f4f06fa5c94f5d78221d3d2d10bddf11fbd39506a036fb45a9c59da74b045d
+    sha256: bf2fb59b685d9325a0e983b26a15d0fedbbc3eccf50b771257b8cdd686319fdd
 - name: test-071
   source:
     path: spec/fixtures/emf/test-071.emf
@@ -804,7 +804,7 @@ fixtures:
     sha256: 80732b9634d120e390f91aaa1f1741c9f6c0eced296e227a8c9cb8e02dfa8e2e
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-071.svg
-    sha256: 80732b9634d120e390f91aaa1f1741c9f6c0eced296e227a8c9cb8e02dfa8e2e
+    sha256: f71cf0a9ed291ab5015a18aff940632192c0c8e62ef2a304a64dedda8eaa26ca
 - name: test-072
   source:
     path: spec/fixtures/emf/test-072.emf
@@ -814,7 +814,7 @@ fixtures:
     sha256: e21a70c3e4c3cfed55bba0c7bbcea38730de17d54a7b9473aad1076e54679667
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-072.svg
-    sha256: e21a70c3e4c3cfed55bba0c7bbcea38730de17d54a7b9473aad1076e54679667
+    sha256: dbd1c34ed075b93639ef9b9ab5c07a40ea18060c6c20e6fdb2a9f930569fce61
 - name: test-073
   source:
     path: spec/fixtures/emf/test-073.emf
@@ -824,7 +824,7 @@ fixtures:
     sha256: 8aeb63f135644d3bf507cda72db3def7e6cfdc8508e9d5041b6039beff1cb239
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-073.svg
-    sha256: 8aeb63f135644d3bf507cda72db3def7e6cfdc8508e9d5041b6039beff1cb239
+    sha256: 20c8ad97d5e0609b3a656c4bfe1afe36fba7544a1efc63beb9e8746e0a12b5ed
 - name: test-074
   source:
     path: spec/fixtures/emf/test-074.emf
@@ -834,7 +834,7 @@ fixtures:
     sha256: 1963eba2a928ca0e987ef35e774493c468dde2bd504e5becf8e4d57dc3dace9f
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-074.svg
-    sha256: 1963eba2a928ca0e987ef35e774493c468dde2bd504e5becf8e4d57dc3dace9f
+    sha256: 0024791f5531c22dfef6259fd6b6ea89e0bbae10c539d669c40bc5d1d37461c1
 - name: test-075
   source:
     path: spec/fixtures/emf/test-075.emf
@@ -844,7 +844,7 @@ fixtures:
     sha256: 29f6ec8b76f84dc2335b2eee42c34646151bfe8f3ef992ca3b37b7c6a59c25fa
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-075.svg
-    sha256: 29f6ec8b76f84dc2335b2eee42c34646151bfe8f3ef992ca3b37b7c6a59c25fa
+    sha256: 3cef0f8209f7dced67d8896636bfde3e3cecf5c07b08776037e54dea86d072ab
 - name: test-076
   source:
     path: spec/fixtures/emf/test-076.emf
@@ -854,7 +854,7 @@ fixtures:
     sha256: 7c19bb7f723f77da1fd0ad49ad216d8f24556f9b765f65bcca7ec6c75f361e33
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-076.svg
-    sha256: 7c19bb7f723f77da1fd0ad49ad216d8f24556f9b765f65bcca7ec6c75f361e33
+    sha256: 5886938f1fe2b86feb0e1ce00f5a9eed1695d11639cdbd2e8f78154777ff80c6
 - name: test-077
   source:
     path: spec/fixtures/emf/test-077.emf
@@ -864,7 +864,7 @@ fixtures:
     sha256: f6c5cae9b73365eb425e3d4ff7e71b3a4d4f98704f0879795cbc7bc8c48f5980
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-077.svg
-    sha256: f6c5cae9b73365eb425e3d4ff7e71b3a4d4f98704f0879795cbc7bc8c48f5980
+    sha256: 7ff7b607065fde576ccb679e9ef02806e941f35418c71e4ce7c925ae3e65244f
 - name: test-078
   source:
     path: spec/fixtures/emf/test-078.emf
@@ -874,7 +874,7 @@ fixtures:
     sha256: 3b96c7fe582f24b15a1817fb5825a8b9afc27700d3120532d7a7f37a8534fc6d
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-078.svg
-    sha256: 3b96c7fe582f24b15a1817fb5825a8b9afc27700d3120532d7a7f37a8534fc6d
+    sha256: e2b788739fcd5c18550e94f2fb5fabcc12aeb3e667cb8280aa410493a3c5fa4e
 - name: test-079
   source:
     path: spec/fixtures/emf/test-079.emf
@@ -884,7 +884,7 @@ fixtures:
     sha256: a9a146dd55dd31fa653151bfd020bb4f148855ca26347f93ec46c94fac858697
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-079.svg
-    sha256: a9a146dd55dd31fa653151bfd020bb4f148855ca26347f93ec46c94fac858697
+    sha256: e9d90d35e1ce0c2d11756340bc434b926dbe0dda20fbd7d4048e3b3bcf48c331
 - name: test-080
   source:
     path: spec/fixtures/emf/test-080.emf
@@ -894,7 +894,7 @@ fixtures:
     sha256: a03d4223d2a9377622c3afc92e751a96b6a4ab6a666cae5603c6072474d03ec7
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-080.svg
-    sha256: a03d4223d2a9377622c3afc92e751a96b6a4ab6a666cae5603c6072474d03ec7
+    sha256: 5aa28a016a2836eca50c1d3c6822f31d19a27ff83d172c2cd5c9bf49315a3110
 - name: test-081
   source:
     path: spec/fixtures/emf/test-081.emf
@@ -904,7 +904,7 @@ fixtures:
     sha256: 050be25654862fcf46bd919ee46e9583f8f3fbb7081da357a7ad6edca1471808
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-081.svg
-    sha256: 050be25654862fcf46bd919ee46e9583f8f3fbb7081da357a7ad6edca1471808
+    sha256: 816f058ef65bbf088226c7ef41346d292d93983204b128de71ba0a8f43b6505f
 - name: test-082
   source:
     path: spec/fixtures/emf/test-082.emf
@@ -914,7 +914,7 @@ fixtures:
     sha256: 1aef8ecf0a69ebce390975c8d8dff62ebfbdcab5ca87a2fde1172be88da4a99c
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-082.svg
-    sha256: 1aef8ecf0a69ebce390975c8d8dff62ebfbdcab5ca87a2fde1172be88da4a99c
+    sha256: 289013bda2233e40e60c0de4bf199409579b4153f33e6c1ff430f93f5f0808ea
 - name: test-083
   source:
     path: spec/fixtures/emf/test-083.emf
@@ -924,7 +924,7 @@ fixtures:
     sha256: 37708d91bd0712ff932ec3a83029c8c5dc03d91f6def73a5737ed66e63b90e1d
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-083.svg
-    sha256: 37708d91bd0712ff932ec3a83029c8c5dc03d91f6def73a5737ed66e63b90e1d
+    sha256: 43de7e664fd16270c07358e4ab1fb196ca875acbd7d32871b41c05b75a6e79f8
 - name: test-084
   source:
     path: spec/fixtures/emf/test-084.emf
@@ -934,7 +934,7 @@ fixtures:
     sha256: 8ca169dd9ed7d7456623c90e4b4a92f231663cc5f20421d2de191e4527deaf96
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-084.svg
-    sha256: 8ca169dd9ed7d7456623c90e4b4a92f231663cc5f20421d2de191e4527deaf96
+    sha256: 8245f861633f37925208659891ba51504b0cb07d8d4e413fc2a0e0bf1ccac78c
 - name: test-085
   source:
     path: spec/fixtures/emf/test-085.emf
@@ -944,7 +944,7 @@ fixtures:
     sha256: 82649548c0a23d3531def25efa8561fc12c0d03e923f4b820ce3d364a1af1052
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-085.svg
-    sha256: 82649548c0a23d3531def25efa8561fc12c0d03e923f4b820ce3d364a1af1052
+    sha256: c4d37061c56a2c83cfbb73b2e633e4e994144a91783bb3fb6d4818d7dd5a8e01
 - name: test-086
   source:
     path: spec/fixtures/emf/test-086.emf
@@ -954,7 +954,7 @@ fixtures:
     sha256: f9e8a0fbe23ff0258704b2d181f7c982e244d2b1af9421489aff651f693bdf58
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-086.svg
-    sha256: f9e8a0fbe23ff0258704b2d181f7c982e244d2b1af9421489aff651f693bdf58
+    sha256: 44acde80fbddb8c7c5244a9b7aaa4f5a6d70cb3d136ef956adf2fea099efdfce
 - name: test-087
   source:
     path: spec/fixtures/emf/test-087.emf
@@ -964,7 +964,7 @@ fixtures:
     sha256: 59cddb608c434361348f7f63cf9d6eac0da798619516eb69516c548f76de7fc8
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-087.svg
-    sha256: 59cddb608c434361348f7f63cf9d6eac0da798619516eb69516c548f76de7fc8
+    sha256: 3e127586d53d7c8da640e0def2151fb3abb891dee68b4704a5f07df0b5be7ac6
 - name: test-088
   source:
     path: spec/fixtures/emf/test-088.emf
@@ -974,7 +974,7 @@ fixtures:
     sha256: 95847e3c85ce7de99f919a1888111a7e2c83f40c07a86d2e16e9d40e1a10d5f2
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-088.svg
-    sha256: 95847e3c85ce7de99f919a1888111a7e2c83f40c07a86d2e16e9d40e1a10d5f2
+    sha256: e7ca4af810124a498b7b38674c2866be32649beff705fd81f24e2d32377e3e13
 - name: test-089
   source:
     path: spec/fixtures/emf/test-089.emf
@@ -984,7 +984,7 @@ fixtures:
     sha256: ace44a505e05cac06fdfbd4e877e1072c126788793311b4e8d8b38388fea4039
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-089.svg
-    sha256: ace44a505e05cac06fdfbd4e877e1072c126788793311b4e8d8b38388fea4039
+    sha256: 148255e30cf03ae5fce20fb15ad9f06cf7907568b4c5ca515df570b2abc7ef53
 - name: test-090
   source:
     path: spec/fixtures/emf/test-090.emf
@@ -994,7 +994,7 @@ fixtures:
     sha256: d1ffab1fc5d41ea270e84ce0953a618c7d22137a9ca5694bcc0aacab3baea3c3
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-090.svg
-    sha256: d1ffab1fc5d41ea270e84ce0953a618c7d22137a9ca5694bcc0aacab3baea3c3
+    sha256: 28dba043a5263a7e32b6247a13e0046755e5050c23904f1f18361d2d587c1cd9
 - name: test-091
   source:
     path: spec/fixtures/emf/test-091.emf
@@ -1004,7 +1004,7 @@ fixtures:
     sha256: e9a66eb1b9a0e5b1cb2556085f7048020e53d36951938c50fbf2d4afe0490a4f
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-091.svg
-    sha256: e9a66eb1b9a0e5b1cb2556085f7048020e53d36951938c50fbf2d4afe0490a4f
+    sha256: c323042af54bbea3cdcd57299cba0d30e9c04dbed4e8303f0c072897cefcfc5d
 - name: test-092
   source:
     path: spec/fixtures/emf/test-092.emf
@@ -1014,7 +1014,7 @@ fixtures:
     sha256: 222d736a26e4e27ae3d8a4640af5891c6e9f992b51dc7ea472c7bf8960a49e56
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-092.svg
-    sha256: 222d736a26e4e27ae3d8a4640af5891c6e9f992b51dc7ea472c7bf8960a49e56
+    sha256: 95164fbb3b6f2b3eb3e3f863896360f8093f4a7995770f195b875d6009023c69
 - name: test-093
   source:
     path: spec/fixtures/emf/test-093.emf
@@ -1024,7 +1024,7 @@ fixtures:
     sha256: 59d4e22a0a151c07ccf0841a9a8366d12f18eafbea275c6e4516209a5bcaef8a
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-093.svg
-    sha256: 59d4e22a0a151c07ccf0841a9a8366d12f18eafbea275c6e4516209a5bcaef8a
+    sha256: 26cb9d80a37e2d82735ce75501c66c5a0ed476c1222f9313c67272ef1e190de4
 - name: test-094
   source:
     path: spec/fixtures/emf/test-094.emf
@@ -1034,7 +1034,7 @@ fixtures:
     sha256: eacaba9dc9a3a88ab6e22005d08741f580f29415c0cd56dfed0d6ee1b37e5fcd
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-094.svg
-    sha256: eacaba9dc9a3a88ab6e22005d08741f580f29415c0cd56dfed0d6ee1b37e5fcd
+    sha256: 26effe5f19e9bd034938ee8c5e1ccfe88ba11912b9f73eb4e992bdbe8c1805f5
 - name: test-095
   source:
     path: spec/fixtures/emf/test-095.emf
@@ -1044,7 +1044,7 @@ fixtures:
     sha256: 8aeb63f135644d3bf507cda72db3def7e6cfdc8508e9d5041b6039beff1cb239
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-095.svg
-    sha256: 8aeb63f135644d3bf507cda72db3def7e6cfdc8508e9d5041b6039beff1cb239
+    sha256: 20c8ad97d5e0609b3a656c4bfe1afe36fba7544a1efc63beb9e8746e0a12b5ed
 - name: test-096
   source:
     path: spec/fixtures/emf/test-096.emf
@@ -1054,7 +1054,7 @@ fixtures:
     sha256: 35398657a43aef339c44875178ea2b5731a46fe928b703f5fd5bcfd7e8ca6d73
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-096.svg
-    sha256: 35398657a43aef339c44875178ea2b5731a46fe928b703f5fd5bcfd7e8ca6d73
+    sha256: 111cb0a30db72019973a99aec63fd0a443cd52c2078c4d9e2c2070249b000e63
 - name: test-097
   source:
     path: spec/fixtures/emf/test-097.emf
@@ -1064,7 +1064,7 @@ fixtures:
     sha256: b22e231f3d3b492058c3b8f165ba3451e86356a151ce827199fe81b335309585
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-097.svg
-    sha256: b22e231f3d3b492058c3b8f165ba3451e86356a151ce827199fe81b335309585
+    sha256: 3f50b7419e7ce0f1e759123d86e6aa3b6fa2def0e0b4c51e5bf54500f2b54835
 - name: test-098
   source:
     path: spec/fixtures/emf/test-098.emf
@@ -1074,7 +1074,7 @@ fixtures:
     sha256: 92fca01f3bf8beeb3c6b710f71ba674cc9a02322fe3059d5319adb3ae9a28fec
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-098.svg
-    sha256: 92fca01f3bf8beeb3c6b710f71ba674cc9a02322fe3059d5319adb3ae9a28fec
+    sha256: ad620f6941bf759e3ad4fcb5748d9616243bc48aed65304d497c80a55ada9921
 - name: test-099
   source:
     path: spec/fixtures/emf/test-099.emf
@@ -1084,7 +1084,7 @@ fixtures:
     sha256: 3446ef7150b4304a9bfca877cbe3c662c5d0b16e6aae41592da16e288b841555
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-099.svg
-    sha256: 3446ef7150b4304a9bfca877cbe3c662c5d0b16e6aae41592da16e288b841555
+    sha256: 49b3d41d369227f26ea63036176ea0b39b7e2f54e61ce88e6ea8a4937ed0664f
 - name: test-100
   source:
     path: spec/fixtures/emf/test-100.emf
@@ -1094,7 +1094,7 @@ fixtures:
     sha256: e18559dd3c9db8d43d70815c24be9b8dab1753eafa2f9f3104213adb33dae8cc
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-100.svg
-    sha256: e18559dd3c9db8d43d70815c24be9b8dab1753eafa2f9f3104213adb33dae8cc
+    sha256: 0ebb38204d08511c143b756ead04f8ed2205d17124fcbd2a989ae0a76b00a3b5
 - name: test-101
   source:
     path: spec/fixtures/emf/test-101.emf
@@ -1104,7 +1104,7 @@ fixtures:
     sha256: f1d4a2754ac2f21a5714c2d3114a2a74ec70346cf21c8070e88e9bcbf9f841a5
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-101.svg
-    sha256: f1d4a2754ac2f21a5714c2d3114a2a74ec70346cf21c8070e88e9bcbf9f841a5
+    sha256: dae4f5d10c950bba88d8668dc9615147a188be6a01441d1ff4a28cac0a166c0e
 - name: test-102
   source:
     path: spec/fixtures/emf/test-102.emf
@@ -1114,7 +1114,7 @@ fixtures:
     sha256: 7fd02e493b46fb9aaa2d8895f1fd838fac0e86d73e51cb7cd5e35c3dedf2c841
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-102.svg
-    sha256: 7fd02e493b46fb9aaa2d8895f1fd838fac0e86d73e51cb7cd5e35c3dedf2c841
+    sha256: 3a32d26f30dba813f5fac592da6a9d7ccdea769a9ac61227ee6023dd7998757c
 - name: test-103
   source:
     path: spec/fixtures/emf/test-103.emf
@@ -1124,7 +1124,7 @@ fixtures:
     sha256: f7d5356d550d1865e2607d35d96c12e84e5024d1b46b813f306e52a87594b232
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-103.svg
-    sha256: f7d5356d550d1865e2607d35d96c12e84e5024d1b46b813f306e52a87594b232
+    sha256: d96cd14b6df965210c3e7936f89011d85abb45e3639466ed390b44cdf8a2c1b3
 - name: test-104
   source:
     path: spec/fixtures/emf/test-104.emf
@@ -1134,7 +1134,7 @@ fixtures:
     sha256: 150b55d7ef8b9abd050e8f40c806e466790df0aa43b57e581ef78b9f6affe173
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-104.svg
-    sha256: 150b55d7ef8b9abd050e8f40c806e466790df0aa43b57e581ef78b9f6affe173
+    sha256: a45ffc70fdd407c45688231ab7f55c87874389deb33b76d6bd2c3170b99ef5f9
 - name: test-105
   source:
     path: spec/fixtures/emf/test-105.emf
@@ -1144,7 +1144,7 @@ fixtures:
     sha256: e060ecd7053fb82f16983bd0e04317be2ad66079eb24ad5e3c7da5c457615ce8
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-105.svg
-    sha256: e060ecd7053fb82f16983bd0e04317be2ad66079eb24ad5e3c7da5c457615ce8
+    sha256: ef0ccf81e498f77a920d403f4b778e00d6ff8998b126001da647a964fe0b8ff2
 - name: test-106
   source:
     path: spec/fixtures/emf/test-106.emf
@@ -1154,7 +1154,7 @@ fixtures:
     sha256: d077940e1cfa83ecb63d940f2766e70fe03bb440e432c4c13227dfc062ab2350
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-106.svg
-    sha256: d077940e1cfa83ecb63d940f2766e70fe03bb440e432c4c13227dfc062ab2350
+    sha256: 4b3221756367c09ece4b9cbad32b5ccd20bfb03f18a42e530cbfe5c48699d54a
 - name: test-107
   source:
     path: spec/fixtures/emf/test-107.emf
@@ -1164,7 +1164,7 @@ fixtures:
     sha256: 0aaad67119f86dff4affd73a77e0cf2086d2066183aaff9649c23db231233ea2
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-107.svg
-    sha256: 0aaad67119f86dff4affd73a77e0cf2086d2066183aaff9649c23db231233ea2
+    sha256: 93d7a4c342c02c9ee70331f2eb437891b05f630fa403563f480c82742e0a5c17
 - name: test-108
   source:
     path: spec/fixtures/emf/test-108.emf
@@ -1174,7 +1174,7 @@ fixtures:
     sha256: fb0e7f4634f0e67af921c0dafe107b990a1a4fa6c984dbdf32a74bc10ba5a6f1
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-108.svg
-    sha256: fb0e7f4634f0e67af921c0dafe107b990a1a4fa6c984dbdf32a74bc10ba5a6f1
+    sha256: 07103bd0321b43ad6abce8f9e47c87e1b8a3e591aecfe48c4773531be2baccdf
 - name: test-109
   source:
     path: spec/fixtures/emf/test-109.emf
@@ -1184,7 +1184,7 @@ fixtures:
     sha256: ceacef2b6ba6d62387312cfd51774e12507ed9ae1c50f254ac69358dce6550c6
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-109.svg
-    sha256: 4e0c8eb9c8055887598af55854db636cdcf562d42ad82439642a84ec4f488f7b
+    sha256: 042a2e7f1d521e92f410f14b7e952b4df1d630ad30b980f061451665a214b402
 - name: test-110
   source:
     path: spec/fixtures/emf/test-110.emf
@@ -1194,7 +1194,7 @@ fixtures:
     sha256: 35398657a43aef339c44875178ea2b5731a46fe928b703f5fd5bcfd7e8ca6d73
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-110.svg
-    sha256: 35398657a43aef339c44875178ea2b5731a46fe928b703f5fd5bcfd7e8ca6d73
+    sha256: 111cb0a30db72019973a99aec63fd0a443cd52c2078c4d9e2c2070249b000e63
 - name: test-111
   source:
     path: spec/fixtures/emf/test-111.emf
@@ -1204,7 +1204,7 @@ fixtures:
     sha256: b2c97467c4cf1c0e1166be3bc2d3fb59d55a48df93907fbd514a4ad91aeaf1b9
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-111.svg
-    sha256: b2c97467c4cf1c0e1166be3bc2d3fb59d55a48df93907fbd514a4ad91aeaf1b9
+    sha256: 9c83ec64b8af06af9e10d4fd361d30167814296c4a42ac9de8f6de75eaf35ec5
 - name: test-112
   source:
     path: spec/fixtures/emf/test-112.emf
@@ -1214,7 +1214,7 @@ fixtures:
     sha256: 648dc1cabf02fcef3f6988f192c7c2a30840defa3e31a40e81bc0a4f8d71501a
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-112.svg
-    sha256: 648dc1cabf02fcef3f6988f192c7c2a30840defa3e31a40e81bc0a4f8d71501a
+    sha256: 7abb0dd454fc3eda1b371663caafbec91b52220eb2ed710cc673188f22f094d4
 - name: test-113
   source:
     path: spec/fixtures/emf/test-113.emf
@@ -1224,7 +1224,7 @@ fixtures:
     sha256: 8d0181ba5e8ea3f0774df0a89f65bc333d29ea7f4febe9f02f00133fe7348dc6
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-113.svg
-    sha256: 8d0181ba5e8ea3f0774df0a89f65bc333d29ea7f4febe9f02f00133fe7348dc6
+    sha256: c5d2ed62304ff8ab60b91dc126c5dd640938629344332e5ecb15bdc005ccd562
 - name: test-114
   source:
     path: spec/fixtures/emf/test-114.emf
@@ -1234,7 +1234,7 @@ fixtures:
     sha256: 40ca2e0f882bdda351126c6eadf233c297375597e004db48b7c863ccca54c81f
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-114.svg
-    sha256: 40ca2e0f882bdda351126c6eadf233c297375597e004db48b7c863ccca54c81f
+    sha256: d5eba08106cf27b87cbad723e02c4debc7b5f039cf5a2024a87b1ac0350425cc
 - name: test-115
   source:
     path: spec/fixtures/emf/test-115.emf
@@ -1244,7 +1244,7 @@ fixtures:
     sha256: 39afaaf3b012a6c80c65fecba86d69bcc0f3f99860126bfaab3da4f45069c59b
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-115.svg
-    sha256: 39afaaf3b012a6c80c65fecba86d69bcc0f3f99860126bfaab3da4f45069c59b
+    sha256: 5fa91e4b39341f85706d9b2700e576e7292a4319b8b3212c14ef332891ff4242
 - name: test-116
   source:
     path: spec/fixtures/emf/test-116.emf
@@ -1254,7 +1254,7 @@ fixtures:
     sha256: aa6d77e3b0245e3fc374bc0ea4b55afde0a4152ecae54dacc6a1d270b7412d0a
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-116.svg
-    sha256: aa6d77e3b0245e3fc374bc0ea4b55afde0a4152ecae54dacc6a1d270b7412d0a
+    sha256: eb22ebede0aad7d6cbe09e0942ee0d08d0feeecc5cea24d715ab81b8ebd6e3a2
 - name: test-117
   source:
     path: spec/fixtures/emf/test-117.emf
@@ -1264,7 +1264,7 @@ fixtures:
     sha256: 4f773e1dc208d53449a2ef3cf3c9a6a26e80c5deff594f2a55b5325776a80d1c
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-117.svg
-    sha256: 4f773e1dc208d53449a2ef3cf3c9a6a26e80c5deff594f2a55b5325776a80d1c
+    sha256: bd7678f4b8a3ff158259d91551d4a2a56aff515778d07b37c4af13b177392b96
 - name: test-118
   source:
     path: spec/fixtures/emf/test-118.emf
@@ -1274,7 +1274,7 @@ fixtures:
     sha256: 0e7de3cdd3687fe96f620cdc550a390443ba7d6dc54e63116775445227927171
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-118.svg
-    sha256: 41abe56ff3255ddf1a57107eaeadff4abb18821e5eddeb3ebfb18e4bfc3447f2
+    sha256: 0b5f1ea4361e795ab61e1f369ac9080d189ea88c3379566bf369be74edd25e60
 - name: test-119
   source:
     path: spec/fixtures/emf/test-119.emf
@@ -1284,7 +1284,7 @@ fixtures:
     sha256: da350587ba9ac2dbdcde52c168b380ec1a7741c4e654db7156bd0976c5c14774
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-119.svg
-    sha256: da350587ba9ac2dbdcde52c168b380ec1a7741c4e654db7156bd0976c5c14774
+    sha256: 59be6912c01e534de92e91724370cf838ece1a717651c5fb7a1e9957442fb39b
 - name: test-120
   source:
     path: spec/fixtures/emf/test-120.emf
@@ -1294,7 +1294,7 @@ fixtures:
     sha256: 6910c7590f81a045bf5c4bf94aa3c56c14a3c3e26adc0432aa21ce8b7006445f
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-120.svg
-    sha256: 6910c7590f81a045bf5c4bf94aa3c56c14a3c3e26adc0432aa21ce8b7006445f
+    sha256: ff8caf0d5fb0c3551c374f400e01d726ea07cff8f7a0c009e23fa073042d04aa
 - name: test-121
   source:
     path: spec/fixtures/emf/test-121.emf
@@ -1304,7 +1304,7 @@ fixtures:
     sha256: 82ed39abc4b8ae3d1a5416c5b8583463250ea395f50655a3327260d750b46893
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-121.svg
-    sha256: 82ed39abc4b8ae3d1a5416c5b8583463250ea395f50655a3327260d750b46893
+    sha256: 8f26286416c7813cfdf5d07d5565bf0d1b8e21c3aa5105f085ec742d4535f056
 - name: test-122
   source:
     path: spec/fixtures/emf/test-122.emf
@@ -1314,7 +1314,7 @@ fixtures:
     sha256: ca9af58b6225fd6791932aea7688476b4160781b772f7bc0906656ca23d60fae
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-122.svg
-    sha256: ca9af58b6225fd6791932aea7688476b4160781b772f7bc0906656ca23d60fae
+    sha256: af297a61cf9c95b4a23f5e16cc78d74f44b715c3b2cd584f623c075b780c5283
 - name: test-123
   source:
     path: spec/fixtures/emf/test-123.emf
@@ -1324,7 +1324,7 @@ fixtures:
     sha256: 0f660d1c0e81aff049597b37c83b077be62e55e74c2594678fae5b01769d029c
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-123.svg
-    sha256: 0f660d1c0e81aff049597b37c83b077be62e55e74c2594678fae5b01769d029c
+    sha256: 88b67f100f1dae307576d5b80a90a91fb02b8b343093100ad02c9c6dbcf29faa
 - name: test-124
   source:
     path: spec/fixtures/emf/test-124.emf
@@ -1334,7 +1334,7 @@ fixtures:
     sha256: d468c1a11f5f3c11014e15f4e44c3de2d356eff28d57ef30b52d93fef96ceeea
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-124.svg
-    sha256: d468c1a11f5f3c11014e15f4e44c3de2d356eff28d57ef30b52d93fef96ceeea
+    sha256: e4e7a661a01ae263e786e535a1f82fcb965c728ea9d271169bb2c5e9071faacb
 - name: test-125
   source:
     path: spec/fixtures/emf/test-125.emf
@@ -1344,7 +1344,7 @@ fixtures:
     sha256: 48e83e293bc260c4173a6608170487562d2b9036d889db5dbb19a241a4f7b3a2
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-125.svg
-    sha256: 48e83e293bc260c4173a6608170487562d2b9036d889db5dbb19a241a4f7b3a2
+    sha256: f59e18259a8be2d5a108da6e82a78567630933dbebbfbf9a67f3aa5e00ef0846
 - name: test-126
   source:
     path: spec/fixtures/emf/test-126.emf
@@ -1354,7 +1354,7 @@ fixtures:
     sha256: 9556593a6f152e09d9d2997808eb64130c6a21d4be9b019a1eb5a5bae2338862
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-126.svg
-    sha256: 9556593a6f152e09d9d2997808eb64130c6a21d4be9b019a1eb5a5bae2338862
+    sha256: 23e5f30945967fc8d45d409b9aa4748f1cdb191903e747e2006e04fc589f5a6a
 - name: test-127
   source:
     path: spec/fixtures/emf/test-127.emf
@@ -1364,7 +1364,7 @@ fixtures:
     sha256: 7e496d57282f63a3dce70a50add667f0df87d67857cdfc6a5d1636e92d31dfe4
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-127.svg
-    sha256: 7e496d57282f63a3dce70a50add667f0df87d67857cdfc6a5d1636e92d31dfe4
+    sha256: ac5629bab1d766ec514e8cb6d3dff5fde85662dc8e999708086b069427805fd5
 - name: test-128
   source:
     path: spec/fixtures/emf/test-128.emf
@@ -1374,7 +1374,7 @@ fixtures:
     sha256: 80a4b9caad03a2aa6c919fbd5c78eefe21f815106510cc5bcffeebf139215438
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-128.svg
-    sha256: 80a4b9caad03a2aa6c919fbd5c78eefe21f815106510cc5bcffeebf139215438
+    sha256: cb87c0743bda44ecf99fe5705e4e635c8fae289cb80ad4a1e31eea9eaed09d84
 - name: test-129
   source:
     path: spec/fixtures/emf/test-129.emf
@@ -1384,7 +1384,7 @@ fixtures:
     sha256: 232f3d6039254042df571fbf69ba1dec138ebf8704bfdfea9ff474a97d0a85c8
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-129.svg
-    sha256: 232f3d6039254042df571fbf69ba1dec138ebf8704bfdfea9ff474a97d0a85c8
+    sha256: 399e3a0c7a0b3d52b63161b51ea70b484b634a467d6afed9c85f00777b589b33
 - name: test-130
   source:
     path: spec/fixtures/emf/test-130.emf
@@ -1394,7 +1394,7 @@ fixtures:
     sha256: e5ed4642c9afb20432049117643cf85b1eb632b9ddfc7b0012b05a30a5aa77c6
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-130.svg
-    sha256: e5ed4642c9afb20432049117643cf85b1eb632b9ddfc7b0012b05a30a5aa77c6
+    sha256: cc74b993346b972d8acc41a73d4582acb61455093f7120181ccdea4c03e3d093
 - name: test-131
   source:
     path: spec/fixtures/emf/test-131.emf
@@ -1404,7 +1404,7 @@ fixtures:
     sha256: 4e8a7ff7bcd8ab2ebc7b22dc0ca0052a2f31201f5dfeb164340422e88ed9b63d
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-131.svg
-    sha256: 4e8a7ff7bcd8ab2ebc7b22dc0ca0052a2f31201f5dfeb164340422e88ed9b63d
+    sha256: ef97dc853f5c15db723694a4a5080a64a5948c9557ebf20d8d8a0262a5cb4109
 - name: test-132
   source:
     path: spec/fixtures/emf/test-132.emf
@@ -1414,7 +1414,7 @@ fixtures:
     sha256: d4d7ef40030dedb49cac6415a7fbd27f070968edeae2cee3e430cd77525a7a9d
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-132.svg
-    sha256: d4d7ef40030dedb49cac6415a7fbd27f070968edeae2cee3e430cd77525a7a9d
+    sha256: f1539a431c3f1764770776f7d34c076b477cb6e581a852839714e3bc2562866b
 - name: test-133
   source:
     path: spec/fixtures/emf/test-133.emf
@@ -1424,7 +1424,7 @@ fixtures:
     sha256: da176f03600d996e967a3554851e3d785777bf16395d40209d1b4a1158c00f2d
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-133.svg
-    sha256: da176f03600d996e967a3554851e3d785777bf16395d40209d1b4a1158c00f2d
+    sha256: 2d8a60b4fac4dd529199d7f6f530f12dc6b9d3bba4f5ff84a362c649f0cfaa27
 - name: test-134
   source:
     path: spec/fixtures/emf/test-134.emf
@@ -1434,7 +1434,7 @@ fixtures:
     sha256: c12ef88bbd3b311f9445fd7e891b17711a2c4d7fa072b8583cf667ffb4262d20
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-134.svg
-    sha256: c12ef88bbd3b311f9445fd7e891b17711a2c4d7fa072b8583cf667ffb4262d20
+    sha256: 14cd5b23396b1f37af2b2d0d7a3be74de517b768b9d6d69b363295fae3767e94
 - name: test-135
   source:
     path: spec/fixtures/emf/test-135.emf
@@ -1444,7 +1444,7 @@ fixtures:
     sha256: f3b235ddef1dbe05433da20646f1234855b91dd317a88c57335b2dc46817f536
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-135.svg
-    sha256: f3b235ddef1dbe05433da20646f1234855b91dd317a88c57335b2dc46817f536
+    sha256: f699c54b8ee3c3a490cafa4128cd48f5778034697e516697644ca85609d8e1cb
 - name: test-136
   source:
     path: spec/fixtures/emf/test-136.emf
@@ -1454,7 +1454,7 @@ fixtures:
     sha256: 3cebb70980283a4c28db91e96454d0f02989278e06189f8ebbdf8643f411a391
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-136.svg
-    sha256: 3cebb70980283a4c28db91e96454d0f02989278e06189f8ebbdf8643f411a391
+    sha256: 8495bc9e981251cf06265782041afb28bc4431ad7d6da2be80dbe2f5eb79eb17
 - name: test-137
   source:
     path: spec/fixtures/emf/test-137.emf
@@ -1464,7 +1464,7 @@ fixtures:
     sha256: f682e2df426ac60848eb30d8ebca93a7bedff1d05cf1c6384c025a60b444d01c
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-137.svg
-    sha256: f682e2df426ac60848eb30d8ebca93a7bedff1d05cf1c6384c025a60b444d01c
+    sha256: 762c97bf91fde99b2db3e0bc7365accdc18ded2effe5a81f082204f0dc675baa
 - name: test-138
   source:
     path: spec/fixtures/emf/test-138.emf
@@ -1474,7 +1474,7 @@ fixtures:
     sha256: f48466adbae8d45125a7c5226e3ade15a1f6cdda62f540752d4930e26fbbd57d
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-138.svg
-    sha256: d59a51b3989450d1cdd4e4e9d5905b5dc6da5382c2a9fff6d1627848b0dad757
+    sha256: f50b9603cafbc6f63781e61b83dc0c5a4ceddb45d7d7bf2e799dcd232e147071
 - name: test-139
   source:
     path: spec/fixtures/emf/test-139.emf
@@ -1484,7 +1484,7 @@ fixtures:
     sha256: 5de083e3b7fbf5a88655c6bf2f97c624f4903aa10741cb1b5ed76b590089d131
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-139.svg
-    sha256: 5de083e3b7fbf5a88655c6bf2f97c624f4903aa10741cb1b5ed76b590089d131
+    sha256: 11236de5bce92eda4cb7a381a91feeb387a4ee068884109c3a6e7c6cc91cded7
 - name: test-140
   source:
     path: spec/fixtures/emf/test-140.emf
@@ -1494,7 +1494,7 @@ fixtures:
     sha256: ba4600db8c189c1ff8ef52cc8da199bfe7f4b6b39b2f5a14e68f5a6ec5f3b8c3
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-140.svg
-    sha256: ba4600db8c189c1ff8ef52cc8da199bfe7f4b6b39b2f5a14e68f5a6ec5f3b8c3
+    sha256: c6fa0e44dffca4bcb640821dd336d1441518880c030d5385fc597d50f2120ab3
 - name: test-141
   source:
     path: spec/fixtures/emf/test-141.emf
@@ -1504,7 +1504,7 @@ fixtures:
     sha256: a5e2c52e11e0906e3ffc601df7f144774b43b3f6cd2a67435af461088022df5b
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-141.svg
-    sha256: a5e2c52e11e0906e3ffc601df7f144774b43b3f6cd2a67435af461088022df5b
+    sha256: 521003c5dc1e57540bab77e422a81287a41dba05f7ef884fbae8ad8bbdd743b9
 - name: test-142
   source:
     path: spec/fixtures/emf/test-142.emf
@@ -1514,7 +1514,7 @@ fixtures:
     sha256: c592ebae60b6be5c2ac31de4d5613a0bc5e514394a4c9ba8c6cf6b1adef2387d
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-142.svg
-    sha256: c592ebae60b6be5c2ac31de4d5613a0bc5e514394a4c9ba8c6cf6b1adef2387d
+    sha256: a2256ac730202d4b07aff0bc05cb0b5d2136648fc33137f5fde7e4d34bc00359
 - name: test-143
   source:
     path: spec/fixtures/emf/test-143.emf
@@ -1524,7 +1524,7 @@ fixtures:
     sha256: 26851d7aa6bcaa308f174b289e9cab5ece6001fe42b66b3a844faf99ceb24a9b
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-143.svg
-    sha256: 26851d7aa6bcaa308f174b289e9cab5ece6001fe42b66b3a844faf99ceb24a9b
+    sha256: 0eeda26b32471ad47bb0533535bd6979baf226534a34bc1cf51bb358a2065450
 - name: test-144
   source:
     path: spec/fixtures/emf/test-144.emf
@@ -1534,7 +1534,7 @@ fixtures:
     sha256: 829d5e507a52d27c6fbe0440b5da281a45e22808f553ca32c52b874319545ca4
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-144.svg
-    sha256: 829d5e507a52d27c6fbe0440b5da281a45e22808f553ca32c52b874319545ca4
+    sha256: 716d878aac4a9a578ae3314c8724192a0ccbc447f0fabc1d2014cbff4b5ade9a
 - name: test-145
   source:
     path: spec/fixtures/emf/test-145.emf
@@ -1544,7 +1544,7 @@ fixtures:
     sha256: 01c2049cc7e63fa5d48c28e77ae3e415b5ef0678babc4bade6b0ba9b27f3f530
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-145.svg
-    sha256: 01c2049cc7e63fa5d48c28e77ae3e415b5ef0678babc4bade6b0ba9b27f3f530
+    sha256: d7edebcac9d382881466106cdef05f6a1a211ff057db396e2b373fe83096ec27
 - name: test-146
   source:
     path: spec/fixtures/emf/test-146.emf
@@ -1554,7 +1554,7 @@ fixtures:
     sha256: f5f55194b91a7276f4862123ea16d7f876615de5b75dcf10e6d89ace01e1a41c
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-146.svg
-    sha256: f5f55194b91a7276f4862123ea16d7f876615de5b75dcf10e6d89ace01e1a41c
+    sha256: 84c9e41521f14d1a872111b7a07a4783ec651cda9d34507c2db3b0d32c2d5a76
 - name: test-147
   source:
     path: spec/fixtures/emf/test-147.emf
@@ -1564,7 +1564,7 @@ fixtures:
     sha256: 4128c9fd30e8d5a3da4dbfb1102b75550b204fdba8d77f73e385d6dd00092877
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-147.svg
-    sha256: 4128c9fd30e8d5a3da4dbfb1102b75550b204fdba8d77f73e385d6dd00092877
+    sha256: 3f63d27c628bf8bde0eb3d3c8c7571ae593cc0436187f88ab4967e61522b5b87
 - name: test-148
   source:
     path: spec/fixtures/emf/test-148.emf
@@ -1574,7 +1574,7 @@ fixtures:
     sha256: 1ba36a866c384becfff915c8f06dd2dd44e97e54e502c9b5216ee5cc507c2e5a
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-148.svg
-    sha256: 1ba36a866c384becfff915c8f06dd2dd44e97e54e502c9b5216ee5cc507c2e5a
+    sha256: 9158461beed96572b9989d53b7a9279275b6452d10a050a54939203b8e36c737
 - name: test-149
   source:
     path: spec/fixtures/emf/test-149.emf
@@ -1584,7 +1584,7 @@ fixtures:
     sha256: d49069cefb3a1ab90e4254d7a9a2896f8aa9107a61dbc82d855f3a1ed5e7c5d9
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-149.svg
-    sha256: b6513a8fe60c84e85bed0e47cf45225b1d8ae34a50249a66829f76bc7ab3c593
+    sha256: baaf7e5b7f23e7ff9c27064db4c9aeace29ac8ae6901c243f79c20ebc60ef6cb
 - name: test-150
   source:
     path: spec/fixtures/emf/test-150.emf
@@ -1594,7 +1594,7 @@ fixtures:
     sha256: 76dd4c79944e238cab6a1d613201baedf18ce80e304bdaf4ebca770e1fcbbad8
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-150.svg
-    sha256: 76dd4c79944e238cab6a1d613201baedf18ce80e304bdaf4ebca770e1fcbbad8
+    sha256: 7f0eb249ba45da01233b61170aa525df12c5adfd29257f64fc98f4f98b9094af
 - name: test-152
   source:
     path: spec/fixtures/emf/test-152.emf
@@ -1604,7 +1604,7 @@ fixtures:
     sha256: 4f0b6bb06337678d5e7b863fdb5a2d2bdbba416f4ca8c8124078bb54f10565ab
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-152.svg
-    sha256: 4f0b6bb06337678d5e7b863fdb5a2d2bdbba416f4ca8c8124078bb54f10565ab
+    sha256: 290ad2a6bde915d705b2512a9f6218dcb7c6fdfa3d7a099f6986b1f56065e940
 - name: test-153
   source:
     path: spec/fixtures/emf/test-153.emf
@@ -1614,7 +1614,7 @@ fixtures:
     sha256: feb5aa7a78e8ac486fab703089e5e8df4d326a65d6d618558c19af28981b1b44
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-153.svg
-    sha256: feb5aa7a78e8ac486fab703089e5e8df4d326a65d6d618558c19af28981b1b44
+    sha256: 190a2fe8d1aab7c4c01b31e4e2d82438d278a1ffa27dd90dfa4edb9d57b71970
 - name: test-154
   source:
     path: spec/fixtures/emf/test-154.emf
@@ -1624,7 +1624,7 @@ fixtures:
     sha256: 8dbe2c51bfcda74a14210ec46759fdc0d161b1f38512dee5e76f4e957185c1f9
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-154.svg
-    sha256: 8dbe2c51bfcda74a14210ec46759fdc0d161b1f38512dee5e76f4e957185c1f9
+    sha256: d6a7756fbf9e3b6b7c3e501e78b19334d06b34eabdff248ff459d0cb9800ce7b
 - name: test-155
   source:
     path: spec/fixtures/emf/test-155.emf
@@ -1634,7 +1634,7 @@ fixtures:
     sha256: 13564effc4d39cbb4149e9fec29ff635e1ccd71a9fc14f91163e8deaec9c8cca
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-155.svg
-    sha256: dbe6f5e1e40878db9ab4967c0efc9347fd2a9f270a527de4a9e695b457667913
+    sha256: 9683630414bd1423f358e88317096c04ff74a06bf92021f18f9ffae0657f13fa
 - name: test-156
   source:
     path: spec/fixtures/emf/test-156.emf
@@ -1644,7 +1644,7 @@ fixtures:
     sha256: 37295787472090fab93981c7007092dbc19499e9caec6c339f8186b2daedc506
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-156.svg
-    sha256: 37295787472090fab93981c7007092dbc19499e9caec6c339f8186b2daedc506
+    sha256: 915810a5c878f9d087ec1eabf2564d4856f5126fc18af6468ab1cb4f903f02c6
 - name: test-157
   source:
     path: spec/fixtures/emf/test-157.emf
@@ -1654,7 +1654,7 @@ fixtures:
     sha256: 374f62ffc503fc9005710792eaaf31a59d1a6ac33d662d1c9a1834691699ad6f
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-157.svg
-    sha256: 374f62ffc503fc9005710792eaaf31a59d1a6ac33d662d1c9a1834691699ad6f
+    sha256: 1675cd66b8f568a699835ce69b4486feb3232c0d67065e7d53d0d7a4f12343bd
 - name: test-158
   source:
     path: spec/fixtures/emf/test-158.emf
@@ -1664,7 +1664,7 @@ fixtures:
     sha256: 4c5582d775f5a47d7af2d89e2433ff2908d2f95bc9f17dc689096102381a32c1
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-158.svg
-    sha256: 4c5582d775f5a47d7af2d89e2433ff2908d2f95bc9f17dc689096102381a32c1
+    sha256: 8eaf7b5c42bb4a8a52dbdb7a90bbfd32cd25c98680e262cfa0a7d1dc9c14308d
 - name: test-159
   source:
     path: spec/fixtures/emf/test-159.emf
@@ -1674,7 +1674,7 @@ fixtures:
     sha256: ce9cca2ceb4d0df948975ff2f3db03977cd98d12a4ea2f110f4a02e35e022778
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-159.svg
-    sha256: ce9cca2ceb4d0df948975ff2f3db03977cd98d12a4ea2f110f4a02e35e022778
+    sha256: 17d1ddb8bd7dae5085c0ac5c5b919ad69ba5c94ed52ac594dc017a02d6239cc6
 - name: test-160
   source:
     path: spec/fixtures/emf/test-160.emf
@@ -1684,7 +1684,7 @@ fixtures:
     sha256: 855bbe3d0d7cf109575fab233d2b7f0337a78d73780bb3d7807be5678c4e5914
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-160.svg
-    sha256: 855bbe3d0d7cf109575fab233d2b7f0337a78d73780bb3d7807be5678c4e5914
+    sha256: ef86d231ec53c72246e2b7c16af4336c7b690d663b21bd54c516034963536392
 - name: test-161
   source:
     path: spec/fixtures/emf/test-161.emf
@@ -1694,7 +1694,7 @@ fixtures:
     sha256: 92efee731ff9c4c57fc8ba9e04d30cff5becdae9e1eb991f47d6da31f67291b3
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-161.svg
-    sha256: 92efee731ff9c4c57fc8ba9e04d30cff5becdae9e1eb991f47d6da31f67291b3
+    sha256: 018a561f3077dbbe35e59e56e5710ff2b779d405ebb0494990985295c2a0f8b0
 - name: test-162
   source:
     path: spec/fixtures/emf/test-162.emf
@@ -1704,7 +1704,7 @@ fixtures:
     sha256: c7816df52222bc2770fe775d380f9a0aff824ad3e7416faaee714fc50229fd79
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-162.svg
-    sha256: c7816df52222bc2770fe775d380f9a0aff824ad3e7416faaee714fc50229fd79
+    sha256: 6d18be489615d9a6d51ef3bf94368090fb36cf97b6131716a83177f96ad3fa9c
 - name: test-163
   source:
     path: spec/fixtures/emf/test-163.emf
@@ -1714,7 +1714,7 @@ fixtures:
     sha256: b2d909f722f1c1cf6c0af7041d2bc0a001d6dd56b58f3511f6812b0226d46117
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-163.svg
-    sha256: b2d909f722f1c1cf6c0af7041d2bc0a001d6dd56b58f3511f6812b0226d46117
+    sha256: 25ceb6647d01b9c6106005d26ec47ca8ac5095153813fe41fd3806ea1bf212b3
 - name: test-164
   source:
     path: spec/fixtures/emf/test-164.emf
@@ -1724,7 +1724,7 @@ fixtures:
     sha256: 3e5e254399669047c84318f0838732d6bef4450d43c4c2bc9cbc7c1ffb4c06d9
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-164.svg
-    sha256: 2dfc4f1947ca317da9119c782b6fb2d3654afd31a62b8a24cf0a0e563fb6f765
+    sha256: 09e8eb9d3a6a51b2b2f41b423fb3e41c6804000b2a20e41776f5ca8f6c3c266c
 - name: test-165
   source:
     path: spec/fixtures/emf/test-165.emf
@@ -1734,7 +1734,7 @@ fixtures:
     sha256: 7300c552c75c187d0a8761e371d3cd44d6292459266b65cc6115d0b02fe1d6d8
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-165.svg
-    sha256: 2cf551ac3d72f055b8afb56de0cd2b3353c684b973b197be7c23da8e3e6e1567
+    sha256: 7aa13e5a90aa72c6885219da1b2c2156abf0d35237cfca250a69856b5f625ab5
 - name: test-166
   source:
     path: spec/fixtures/emf/test-166.emf
@@ -1744,7 +1744,7 @@ fixtures:
     sha256: 8adfb0060e721eca36bf77b0705d9d5c2127f63f9e9e213c95059b16747a92e5
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-166.svg
-    sha256: 8adfb0060e721eca36bf77b0705d9d5c2127f63f9e9e213c95059b16747a92e5
+    sha256: d7c46d9a23f3ebb4de727782ae989285f7fbc597aeee214f85d52a5ef564b469
 - name: test-167
   source:
     path: spec/fixtures/emf/test-167.emf
@@ -1754,7 +1754,7 @@ fixtures:
     sha256: 312969e94716379424895365ec791d515a1ee208f3f8dbfe6d3dacbecd292188
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-167.svg
-    sha256: 312969e94716379424895365ec791d515a1ee208f3f8dbfe6d3dacbecd292188
+    sha256: a11780daccf5b1b5425e5842311be6dca6d8c662304a92eeb4b4d22541037b45
 - name: test-168
   source:
     path: spec/fixtures/emf/test-168.emf
@@ -1764,7 +1764,7 @@ fixtures:
     sha256: def783ff0ef4c8c310819563665814a77783ba995224e590896ad6353f5e1f46
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-168.svg
-    sha256: def783ff0ef4c8c310819563665814a77783ba995224e590896ad6353f5e1f46
+    sha256: f170b512f7074e56ac008cf9fa2326dcb3c22432a0baf8b7e694f8d70fd7e93b
 - name: test-169
   source:
     path: spec/fixtures/emf/test-169.emf
@@ -1774,7 +1774,7 @@ fixtures:
     sha256: 473f29d1fcbe0b72428e7434647317c8b5cbcd4aa80869f5eeb587b9faa72216
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-169.svg
-    sha256: 473f29d1fcbe0b72428e7434647317c8b5cbcd4aa80869f5eeb587b9faa72216
+    sha256: 9cf6c8c092236df2e34412cf3070049efba4e8b6c205d239b9c0de3f7f2dac61
 - name: test-170
   source:
     path: spec/fixtures/emf/test-170.emf
@@ -1784,7 +1784,7 @@ fixtures:
     sha256: e2ba704787cf20d1c5aba7131fcd3fde7c51012366428728380a607b9b216916
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-170.svg
-    sha256: e2ba704787cf20d1c5aba7131fcd3fde7c51012366428728380a607b9b216916
+    sha256: 4c74605272e3898c968714e2aa0dcfab2f217fd16c9378a93b0170ca73dcc5bf
 - name: test-171
   source:
     path: spec/fixtures/emf/test-171.emf
@@ -1794,7 +1794,7 @@ fixtures:
     sha256: 90f646537b889f959bdb639c027fa35a32522acfff106531dbd89aea2e3c8698
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-171.svg
-    sha256: 90f646537b889f959bdb639c027fa35a32522acfff106531dbd89aea2e3c8698
+    sha256: fa3d35e6b05c367c7f4460495214988f0acbe10eb883796dfa705a02cee00831
 - name: test-172
   source:
     path: spec/fixtures/emf/test-172.emf
@@ -1804,7 +1804,7 @@ fixtures:
     sha256: 67581ffaa97b0cb94ff8aa0567d68e7c7ea3b61d5b08991fd68f8358c5a1f61f
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-172.svg
-    sha256: 67581ffaa97b0cb94ff8aa0567d68e7c7ea3b61d5b08991fd68f8358c5a1f61f
+    sha256: 4cdeefaf0cfedf72d90bc93343df0d55fda96ea29cfb4f86f392f6b9fb146f34
 - name: test-173
   source:
     path: spec/fixtures/emf/test-173.emf
@@ -1814,7 +1814,7 @@ fixtures:
     sha256: a52a333f28e53352ec32b56552edac559be2857055dbdb8de521bc355904fd76
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-173.svg
-    sha256: a52a333f28e53352ec32b56552edac559be2857055dbdb8de521bc355904fd76
+    sha256: 058f715d3101aa1d4f0a2a172c5e2c3cde905e16fdd242531d38722dbc269b64
 - name: test-174
   source:
     path: spec/fixtures/emf/test-174.emf
@@ -1824,7 +1824,7 @@ fixtures:
     sha256: 9111033fa1821201ee6c642da0a5c73bb11f2ca093e539a63d0e795382c36d5c
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-174.svg
-    sha256: 8dc332d9d506e2e1a8609de94d15215815467f6a66d402ea3d513af679fe1481
+    sha256: 9d3fa313bc538bccbf7ade25b385c5605e5c741333e344b91b15967071846fb3
 - name: test-175
   source:
     path: spec/fixtures/emf/test-175.emf
@@ -1834,7 +1834,7 @@ fixtures:
     sha256: 92a596ee8322151fb9b33e34da36590c252da0fed422dfa58b5a7bef1c356e50
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-175.svg
-    sha256: 92a596ee8322151fb9b33e34da36590c252da0fed422dfa58b5a7bef1c356e50
+    sha256: ff1aa84599b4c1ae1a2ea5d7d19223a6106c73c4636b99fa61dedd0b935041e9
 - name: test-176
   source:
     path: spec/fixtures/emf/test-176.emf
@@ -1844,7 +1844,7 @@ fixtures:
     sha256: 506dc3255e6b365ef8eca4d2cb1ecdedc9ef8887bf8fa1679dce898b5f874e65
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-176.svg
-    sha256: 506dc3255e6b365ef8eca4d2cb1ecdedc9ef8887bf8fa1679dce898b5f874e65
+    sha256: 3bd73aff1221df9f249d9862f6a4725f625ff6fcf103f820703c019801d40b0b
 - name: test-177
   source:
     path: spec/fixtures/emf/test-177.emf
@@ -1854,7 +1854,7 @@ fixtures:
     sha256: 66d7eb1e5746c9e4ad5ea48079400a3190522ca237452fa317aa96ad67acdc41
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-177.svg
-    sha256: 66d7eb1e5746c9e4ad5ea48079400a3190522ca237452fa317aa96ad67acdc41
+    sha256: 4885f61091d38848f8a5e406e8fe7e788b6ec07491ff6391ceecb47f85b05e65
 - name: test-178
   source:
     path: spec/fixtures/emf/test-178.emf
@@ -1864,7 +1864,7 @@ fixtures:
     sha256: c8af017c20110933350352fa5351c79f8a0ee6ab55a4e9ec594979c3b13dd013
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-178.svg
-    sha256: c8af017c20110933350352fa5351c79f8a0ee6ab55a4e9ec594979c3b13dd013
+    sha256: 73f3a8df4dea1c17cb3efcd23db85bf20e816229c82427bec591c98df47bf1cc
 - name: test-179
   source:
     path: spec/fixtures/emf/test-179.emf
@@ -1874,7 +1874,7 @@ fixtures:
     sha256: 52bc356a9ec5daed376c33d93882b5b14e3bf6ee7bb055ad5a8bdc6a9e44a5c4
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-179.svg
-    sha256: 52bc356a9ec5daed376c33d93882b5b14e3bf6ee7bb055ad5a8bdc6a9e44a5c4
+    sha256: 49e1cd3fd54892d7fc98489f14bee968a8b15f2e6e34f137708eea629d60a8b7
 - name: test-180
   source:
     path: spec/fixtures/emf/test-180.emf
@@ -1884,7 +1884,7 @@ fixtures:
     sha256: c95137049934c1bd17e155dec629cb572d4dc6eae620b213c9e2c76dc0b13262
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-180.svg
-    sha256: c95137049934c1bd17e155dec629cb572d4dc6eae620b213c9e2c76dc0b13262
+    sha256: f3c353e16fed180156172ac50e41fb3dc8a3c29fc47eb16982c238e684fa71fa
 - name: test-181
   source:
     path: spec/fixtures/emf/test-181.emf
@@ -1894,7 +1894,7 @@ fixtures:
     sha256: 3027c0d389870d1e692a3b612cade986dce4aed65d815361913174aebbd5581a
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-181.svg
-    sha256: 83d6f004aed78208ba67fc66085f5bc3bf82047c80097375ac06a33b399c4d89
+    sha256: fbb623618ada5b36d5e7086a6e73f0df70d668b38478c17fa2225ea6c23e27af
 - name: test-182
   source:
     path: spec/fixtures/emf/test-182.emf
@@ -1904,7 +1904,7 @@ fixtures:
     sha256: a8f6622a29dd6cbc5577c0884a147b48a54e91e96858a88d457843e62b4c44af
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-182.svg
-    sha256: 7eec5d590775a3d41954659c26778a121f144e85f9ae4cd36781d1181335342e
+    sha256: 97a431b5fa7234ee85348faad501ee785593e8802c3c5b8998f05b60e6ec86c7
 - name: test-183
   source:
     path: spec/fixtures/emf/test-183.emf
@@ -1914,7 +1914,7 @@ fixtures:
     sha256: d7d2dd818fa259351f5aaa3499d95630ff02d9183865c1f05731e065ac48ee1b
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-183.svg
-    sha256: 5997d3e0752845761a9840f715af8767e97584d0cd8bd19cd9280b254867db82
+    sha256: 8ca4b2ef4c6836cc1f2facd28cdc6350bf1e00486ed72b5d287a2540a5395720
 - name: test-184
   source:
     path: spec/fixtures/emf/test-184.emf
@@ -1924,7 +1924,7 @@ fixtures:
     sha256: 8125b36cd37e0de856cca48b311e392a64e33a3441e4296cdd33bf9d9e971c86
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-184.svg
-    sha256: 8125b36cd37e0de856cca48b311e392a64e33a3441e4296cdd33bf9d9e971c86
+    sha256: 50a9508cded9eac7b227c262f5f4bed12501fed9e57538b4eaaf0f4f879d3ae7
 - name: test-185
   source:
     path: spec/fixtures/emf/test-185.emf
@@ -1934,7 +1934,7 @@ fixtures:
     sha256: 5e35fc264904fea3804ed3b2e5b270b65a41e4db3676c59eff852db7ba704ff2
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-185.svg
-    sha256: 69718450bfc6c576ec27fe9413f985785627750d613be41cf348f9ba07a2ffce
+    sha256: b678c49d8610b571b7cabcf1c82f4412895da1aa6cf68d532f4f31e97806b2f8
 - name: test-186
   source:
     path: spec/fixtures/emf/test-186.emf
@@ -1944,7 +1944,7 @@ fixtures:
     sha256: 5651600da7b9a7982db791ad578a98a622e8b5675fec032b5a71b3aa21eb66d8
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-186.svg
-    sha256: 5651600da7b9a7982db791ad578a98a622e8b5675fec032b5a71b3aa21eb66d8
+    sha256: 2883897d91bdad4aa2dd3d9a71e09d7d58d32750915bbf3f862ac0b062699f54
 - name: EA-test-file-001
   source:
     path: spec/fixtures/emf-ea/EA-test-file-001.emf
@@ -1954,7 +1954,7 @@ fixtures:
     sha256: a6c95d65cf95ecba3867319ef60d1405a8b9205afe1d6be0d04eb6374e46b03b
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-001.svg
-    sha256: a6c95d65cf95ecba3867319ef60d1405a8b9205afe1d6be0d04eb6374e46b03b
+    sha256: 26834a2a7b3a87ee1b33a0f3dfca48357194e9d51e18b75cebfaf82c5ee0656c
 - name: EA-test-file-002
   source:
     path: spec/fixtures/emf-ea/EA-test-file-002.emf
@@ -1964,7 +1964,7 @@ fixtures:
     sha256: c1182db73788906c449d4f6d86f1f5ca8b1b892acb8e8b25d3e75ef39e1b5a76
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-002.svg
-    sha256: c1182db73788906c449d4f6d86f1f5ca8b1b892acb8e8b25d3e75ef39e1b5a76
+    sha256: 72f63eb5a637d5e91f1154a7046e2c3582a15c6dcc54c8a510cc563604dc9947
 - name: EA-test-file-003
   source:
     path: spec/fixtures/emf-ea/EA-test-file-003.emf
@@ -1974,7 +1974,7 @@ fixtures:
     sha256: d6a94c635dd35537feeca59abe4ecb97c16f71729cea8b622205ce77e6dc97ba
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-003.svg
-    sha256: d6a94c635dd35537feeca59abe4ecb97c16f71729cea8b622205ce77e6dc97ba
+    sha256: 99e165cb9c709fcdc3ed9b14b22330dc04a45dba7243398b4730c844633dc017
 - name: EA-test-file-004
   source:
     path: spec/fixtures/emf-ea/EA-test-file-004.emf
@@ -1984,7 +1984,7 @@ fixtures:
     sha256: fece851d8d62f977ca882757991c955b25a89d5910e4ed019af771cf18df13cf
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-004.svg
-    sha256: e1b07dbf9fa4e1473f1b6302de9748e3d249b79f44637108ddd9ddf05363947e
+    sha256: 980a4d31efd36169b2d1655c4746746e33760d034d15e502aa030a5da24658cd
 - name: EA-test-file-005
   source:
     path: spec/fixtures/emf-ea/EA-test-file-005.emf
@@ -1994,7 +1994,7 @@ fixtures:
     sha256: 6d8623be4119f76fe788caa53632106d32cbdae188d6ebbde8e9a6f7be8d4f16
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-005.svg
-    sha256: 6d8623be4119f76fe788caa53632106d32cbdae188d6ebbde8e9a6f7be8d4f16
+    sha256: db6efd8c446b349523beb9b5d8364ae070c455b69713a02b90022d59b23f609d
 - name: EA-test-file-006
   source:
     path: spec/fixtures/emf-ea/EA-test-file-006.emf
@@ -2004,7 +2004,7 @@ fixtures:
     sha256: e9fd4384ca623331ac020353dc0ec291ec10b940e2eb6542edea44263202cb30
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-006.svg
-    sha256: e9fd4384ca623331ac020353dc0ec291ec10b940e2eb6542edea44263202cb30
+    sha256: 42365a01a8bb825cdfcfc090e18e1ef4e6e21c048de59b55464df7b0221748d5
 - name: EA-test-file-007
   source:
     path: spec/fixtures/emf-ea/EA-test-file-007.emf
@@ -2014,7 +2014,7 @@ fixtures:
     sha256: 71fc697b26d954aa38eb78671a9f589141576fc148bb6e0c1b7677c04aa7828b
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-007.svg
-    sha256: 71fc697b26d954aa38eb78671a9f589141576fc148bb6e0c1b7677c04aa7828b
+    sha256: d3030f10ffce17aee1e2999c976c482d48b08491859464cb637a3adf43bb6057
 - name: EA-test-file-008
   source:
     path: spec/fixtures/emf-ea/EA-test-file-008.emf
@@ -2024,7 +2024,7 @@ fixtures:
     sha256: 5ed0cfd2d757c01d71c70d4caae570a1a83ae087561b0b36cc08991d9e0b9b84
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-008.svg
-    sha256: 5ed0cfd2d757c01d71c70d4caae570a1a83ae087561b0b36cc08991d9e0b9b84
+    sha256: 89b7efdff716c905b37a3037ec79952de3dd90cbd4bb1adb2f4474f97ff375e5
 - name: EA-test-file-009
   source:
     path: spec/fixtures/emf-ea/EA-test-file-009.emf
@@ -2034,7 +2034,7 @@ fixtures:
     sha256: cb0f2d4961ec28d04f336fdd545bce324be5bfc81a4ae6dfc9602492b0c0e706
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-009.svg
-    sha256: cb0f2d4961ec28d04f336fdd545bce324be5bfc81a4ae6dfc9602492b0c0e706
+    sha256: 6b50c51140e9ccd16260a498d79afe409e889aba15045e453a811ce502d07098
 - name: EA-test-file-010
   source:
     path: spec/fixtures/emf-ea/EA-test-file-010.emf
@@ -2044,7 +2044,7 @@ fixtures:
     sha256: 18fb49b1d6516ab17060dc7519ae97556ba91d9ee68d514d93a76a8056c6fd68
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-010.svg
-    sha256: 18fb49b1d6516ab17060dc7519ae97556ba91d9ee68d514d93a76a8056c6fd68
+    sha256: 4a9ffb63b91fcfd45374bbdf388b839aef3d354dda40722a9721dfca58b970a1
 - name: EA-test-file-011
   source:
     path: spec/fixtures/emf-ea/EA-test-file-011.emf
@@ -2054,7 +2054,7 @@ fixtures:
     sha256: 3f5cbc4691f94b928776f9f4146e64e0fd83909364b31ab925d6e0d732162ea9
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-011.svg
-    sha256: 3f5cbc4691f94b928776f9f4146e64e0fd83909364b31ab925d6e0d732162ea9
+    sha256: 35bd79e7e04f7705efd82b5a735f652cd45cb8643bef1f8ee35140b30c42f01e
 - name: EA-test-file-012
   source:
     path: spec/fixtures/emf-ea/EA-test-file-012.emf
@@ -2064,7 +2064,7 @@ fixtures:
     sha256: 64fd5e245fece1cc8f02d0bfe5ed1e6bab1cbdd212781c0908180d70a2d8a165
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-012.svg
-    sha256: 64fd5e245fece1cc8f02d0bfe5ed1e6bab1cbdd212781c0908180d70a2d8a165
+    sha256: 2c6fb9ec93ca068a318d68323165f45dd03be36176aa7d5343aa9647ddfc43af
 - name: EA-test-file-013
   source:
     path: spec/fixtures/emf-ea/EA-test-file-013.emf
@@ -2074,7 +2074,7 @@ fixtures:
     sha256: d26ee11ec6b30c1cdfaeb84702f66400e14a8744c8cf13e5afc03f718bf3e680
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-013.svg
-    sha256: d26ee11ec6b30c1cdfaeb84702f66400e14a8744c8cf13e5afc03f718bf3e680
+    sha256: 13e3a74e72d16d65fd322fa752747c0ff1fa88bf2dec3c6d255f65528098282e
 - name: EA-test-file-014
   source:
     path: spec/fixtures/emf-ea/EA-test-file-014.emf
@@ -2084,7 +2084,7 @@ fixtures:
     sha256: 51c4ccebdb12078da7232ff189140490446fb370e755eb541c36bb4de70e76b2
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-014.svg
-    sha256: 51c4ccebdb12078da7232ff189140490446fb370e755eb541c36bb4de70e76b2
+    sha256: 74987168535a4172cfdfa8860315c2be9be23f7880bf3c9a6c45c3c24871eccd
 - name: EA-test-file-015
   source:
     path: spec/fixtures/emf-ea/EA-test-file-015.emf
@@ -2094,7 +2094,7 @@ fixtures:
     sha256: b5fc4ed6478964b2c0ced35d809ed79d1e51258c82a233ddea32f9022479eca9
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-015.svg
-    sha256: b5fc4ed6478964b2c0ced35d809ed79d1e51258c82a233ddea32f9022479eca9
+    sha256: 62f7b426dcf6347dce607e824340389ff691ee4c414c9a3a856bac86263561eb
 - name: EA-test-file-020
   source:
     path: spec/fixtures/emf-ea/EA-test-file-020.emf
@@ -2104,7 +2104,7 @@ fixtures:
     sha256: 2884a0704c041c725f2db0b7d888e1d751f339a129d085cc79164a1c4b6a74e1
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-020.svg
-    sha256: 2884a0704c041c725f2db0b7d888e1d751f339a129d085cc79164a1c4b6a74e1
+    sha256: 527bfc30ca9d3fca2379c175ba99757cf93d5056bc74f341a2a296f14a0d2c41
 - name: EA-test-file-030
   source:
     path: spec/fixtures/emf-ea/EA-test-file-030.emf
@@ -2114,7 +2114,7 @@ fixtures:
     sha256: c3b9c139831112bdc616d0e564bf23a3c5fe7f34bc3c6b00baf9c831fe9eea78
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-030.svg
-    sha256: c3b9c139831112bdc616d0e564bf23a3c5fe7f34bc3c6b00baf9c831fe9eea78
+    sha256: 729887684063ed06d959814eb9358f1c811346b380df6fbc2750701081de2f1e
 - name: EA-test-file-031
   source:
     path: spec/fixtures/emf-ea/EA-test-file-031.emf
@@ -2124,7 +2124,7 @@ fixtures:
     sha256: 57f295c577c7a8728713a81854a50ea38941199ffaac078001853df1bdb5eaa4
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-031.svg
-    sha256: 57f295c577c7a8728713a81854a50ea38941199ffaac078001853df1bdb5eaa4
+    sha256: f0247001aceb7c16d879694faa64a46d463fd523a10512442a82339e2dc51caa
 - name: EA-test-file-032
   source:
     path: spec/fixtures/emf-ea/EA-test-file-032.emf
@@ -2134,7 +2134,7 @@ fixtures:
     sha256: 5581622c1230a861a12a6918b891c3457898100c34d6edb9c04dd7829c6ea9fe
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-032.svg
-    sha256: 5581622c1230a861a12a6918b891c3457898100c34d6edb9c04dd7829c6ea9fe
+    sha256: 52d491cb57b5417182bb936126bf3cd9d5535757ebf471f3bfcf69338868e00d
 - name: EA-test-file-101
   source:
     path: spec/fixtures/emf-ea/EA-test-file-101.emf
@@ -2144,7 +2144,7 @@ fixtures:
     sha256: 13dae3635ce40aae6b31f81d7d098e95c99666e0bd8b47196e19e5c6ae068f23
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-101.svg
-    sha256: 13dae3635ce40aae6b31f81d7d098e95c99666e0bd8b47196e19e5c6ae068f23
+    sha256: 8a5b92005bc32a90cf90767ab30144b528885aebc978042301b875fe43b6564a
 - name: EA-test-file-102
   source:
     path: spec/fixtures/emf-ea/EA-test-file-102.emf
@@ -2154,7 +2154,7 @@ fixtures:
     sha256: e491a2d4912c8372e879e8e78a4d08489a5993619dff1754ccf296883c6ddf0e
   round_trip:
     path: spec/fixtures/emfsvg_golden/EA-test-file-102.svg
-    sha256: e491a2d4912c8372e879e8e78a4d08489a5993619dff1754ccf296883c6ddf0e
+    sha256: a95bd885bbd6d28e01417a09757c030fbadf0ebe5366f3b44004e2adb01cdddc
 - name: image1
   source:
     path: spec/fixtures/simple/image1.emf
@@ -2164,7 +2164,7 @@ fixtures:
     sha256: 2884a0704c041c725f2db0b7d888e1d751f339a129d085cc79164a1c4b6a74e1
   round_trip:
     path: spec/fixtures/emfsvg_golden/image1.svg
-    sha256: 2884a0704c041c725f2db0b7d888e1d751f339a129d085cc79164a1c4b6a74e1
+    sha256: 527bfc30ca9d3fca2379c175ba99757cf93d5056bc74f341a2a296f14a0d2c41
 corrupted:
 - name: bad_corrupted_2014-12-02-215338
   source:
@@ -2272,8 +2272,8 @@ corrupted:
     sha256: 53533b29375da44ee3861b76eada7a68978778db13a31357b685b1736fffc780
   expected_outcome:
 inventories:
-  round_trip_sha256: 235dabfa68b8eab5e94086c2257170e0d7b598a7154535f1433d0a0f4689d21c
-  aggregate_sha256: 433e5e08aa367361cb79eb5c3b713d61f534414d958797426449e81f5f5e37fb
+  round_trip_sha256: 489b6f901a7560bb369df84c085db983f2fc15eec6e8a22bc4ee5c3e2956ad91
+  aggregate_sha256: 20a7cdf272476636c83a83bb6c80d98db14962e6f554624039a56eb3562d9513
   # Generated output must equal the committed C golden in these sorted rows.
   compatibility_columns: [source, golden, generated]
   compatibility_sha256: c657b826704b2325f9fc4e5e1a893b9b0f6147a9d32c6461a047fd9d4880d1ac

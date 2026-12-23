@@ -28,7 +28,7 @@ jobs:
     env:
       # The vectory-rs workspace rev the native lane is gated on. Bump it
       # to the new workspace rev whenever the ABI or the conversion moves.
-      VECTORY_RS_REF: a09e62721a7b9875f30d8a3eb4e98f5d326b2d34
+      VECTORY_RS_REF: 9915d65cc979724f86070cd8c0896f8cb7dd07c7
     steps:
       - uses: actions/checkout@v4
 

@@ -26,6 +26,13 @@ the external corpus revision, the fixed nine-file sample, and the historical
 208/209/426 comparison-group composition. The 1,048 whole-suite count is
 historical context; new setup checks increase the suite size.
 
+Ruby's root `viewBox="0 0 W H"` is the one deliberate difference from libemf2svg.
+C comparisons and the compatibility inventory check W and H against the exact
+root width and height strings, then remove only that attribute and its leading
+space. The C files and hashes stay unchanged. Round trips compare every byte,
+including the viewBox added to the Ruby seeds by
+`bundle exec ruby scripts/migrate_root_view_box.rb` with `EMF_FIXTURE_ROOT` set.
+
 == Materialize the external corpus
 
 The corpus is test data, independent of the `emf` runtime installed by Bundler.

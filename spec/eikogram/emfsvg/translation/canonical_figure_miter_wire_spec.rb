@@ -31,7 +31,9 @@ RSpec.describe "canonical stroked cubic figure miter payloads" do
           file.flush
           reference = Eikogram::Emfsvg::Compat.generate_reference(file.path)
           expect(reference).to include(path)
-          expect(reference).to eq(Eikogram::Emfsvg.from_bytes(bytes))
+          svg = Eikogram::Emfsvg.from_bytes(bytes)
+          ruby_bytes = Eikogram::Emfsvg::SpecSupport::ParityComparison.c_reference_bytes(svg)
+          expect(reference).to eq(ruby_bytes)
         end
       end
     end

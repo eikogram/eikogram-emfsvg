@@ -27,7 +27,8 @@ RSpec.describe "canonical PolylineTo miter wire payloads" do
 
         reference = Eikogram::Emfsvg::Compat.generate_reference(file.path)
         expect(reference).to include(path)
-        expect(reference).to eq(output)
+        ruby_bytes = Eikogram::Emfsvg::SpecSupport::ParityComparison.c_reference_bytes(output)
+        expect(reference).to eq(ruby_bytes)
       end
     end
   end

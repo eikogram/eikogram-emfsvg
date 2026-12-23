@@ -55,9 +55,14 @@ module Eikogram
             matrix.m21.abs < IDENTITY_TOLERANCE
         end
 
+        # The renderer's identity viewBox leaves the header translation intact.
+        def default_viewport?
+          view_box.nil? || view_box == [0, 0, width, height]
+        end
+
         # [min_x, min_y, w, h] for the EMF bounds.
         def bounds
-          return view_box if view_box
+          return view_box unless default_viewport?
 
           group = header_translate_group
           if group

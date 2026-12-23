@@ -2,11 +2,11 @@
 
 require "spec_helper"
 require "support/parity_corpus"
+require "support/parity_comparison"
 require_relative "../scripts/support/font_qualification"
 
-# Golden-master regression spec. Every pinned corpus input must byte-match
-# its committed baseline under spec/fixtures/golden/. The manifest records
-# the known provenance of those artifacts. Any drift fails.
+# Check the Ruby root viewBox, then compare every remaining byte against
+# the committed C baseline under spec/fixtures/golden/.
 #
 # To update the golden set after an intentional change:
 #   bundle exec ruby scripts/regenerate_golden.rb --write
@@ -22,7 +22,8 @@ RSpec.describe "emfsvg golden master" do
     golden_path = Eikogram::Emfsvg::SpecSupport::FixturePath.fixture("golden", "#{name}.svg")
 
     it "emfsvg output for #{name} matches golden baseline" do
-      actual = Eikogram::Emfsvg.from_file(emf, font_provider: font_provider)
+      svg = Eikogram::Emfsvg.from_file(emf, font_provider: font_provider)
+      actual = Eikogram::Emfsvg::SpecSupport::ParityComparison.c_reference_bytes(svg)
       expected = File.read(golden_path)
       expect(actual).to eq(expected),
                         -> { golden_diff(name, expected, actual) }

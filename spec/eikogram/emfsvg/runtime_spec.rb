@@ -163,7 +163,8 @@ RSpec.describe Eikogram::Emfsvg::Runtime do
         paths.each do |path|
           golden = File.join(__dir__, "../../fixtures/golden", "#{File.basename(path, '.emf')}.svg")
           expect do
-            expect(described_class.from_bytes(File.binread(path), font_provider: provider)).to eq(File.read(golden))
+            svg = described_class.from_bytes(File.binread(path), font_provider: provider)
+            expect(Eikogram::Emfsvg::SpecSupport::ParityComparison.c_reference_bytes(svg)).to eq(File.read(golden))
           end.not_to output.to_stderr
         end
         expect(requests).to include("Arial", "David")

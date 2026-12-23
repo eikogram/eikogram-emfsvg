@@ -35,7 +35,8 @@ RSpec.describe "canonical clipped Polyline parity" do
       file.write(bytes)
       file.flush
 
-      expect(Eikogram::Emfsvg::Compat.generate_reference(file.path)).to eq(output)
+      ruby_bytes = Eikogram::Emfsvg::SpecSupport::ParityComparison.c_reference_bytes(output)
+      expect(Eikogram::Emfsvg::Compat.generate_reference(file.path)).to eq(ruby_bytes)
     end
   end
 

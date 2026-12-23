@@ -20,6 +20,22 @@ RSpec.describe "Legacy broken-Y header provenance" do
     expect(header_bounds(svg("8002.0000", "4502.0000", legacy))).to eq([-1, -1, 8000, 4500])
   end
 
+  it "recovers translated and legacy bounds through an identity viewBox" do
+    translated = svg("100", "50", "translate(-10,-20)")
+    broken_y = svg("100", "50", legacy)
+    root = '<svg viewBox="0 0 100 50"'
+    expect(header_bounds(translated.sub("<svg", root))).to eq([10, 20, 110, 70])
+    expect(header_bounds(broken_y.sub("<svg", root))).to eq([-1, -1, 98, 48])
+  end
+
+  it "honors shifted and scaled viewBoxes over header translations" do
+    [legacy, "translate(-10,-20)"].each do |transform|
+      source = svg("100", "50", transform)
+      expect(header_bounds(source.sub("<svg", '<svg viewBox="5 6 100 50"'))).to eq([5, 6, 105, 56])
+      expect(header_bounds(source.sub("<svg", '<svg viewBox="0 0 200 100"'))).to eq([0, 0, 200, 100])
+    end
+  end
+
   it "keeps ordinary zero translate bounds unchanged" do
     expect(header_bounds(svg("100", "50", "translate(0.0000, 0.0000)"))).to eq([0, 0, 100, 50])
   end

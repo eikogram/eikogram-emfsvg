@@ -45,7 +45,8 @@ RSpec.describe "rounded rectangle parity" do
       it "preserves the complete direct rendering baseline" do
         expected = File.read(corpus.artifact_path(entry, "golden"))
 
-        expect(Eikogram::Emfsvg.from_file(corpus.source_path(entry))).to eq(expected)
+        actual = Eikogram::Emfsvg.from_file(corpus.source_path(entry))
+        expect(Eikogram::Emfsvg::SpecSupport::ParityComparison.c_reference_bytes(actual)).to eq(expected)
       end
     end
   end

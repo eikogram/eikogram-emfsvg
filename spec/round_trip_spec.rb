@@ -19,7 +19,7 @@ RSpec.describe "SVG → EMF → SVG round-trip" do
   def shape_only_svg(inner)
     <<~SVG
       <?xml version="1.0"  encoding="UTF-8" standalone="no"?>
-      <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="200.0000" height="200.0000">
+      <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="200.0000" height="200.0000" viewBox="0 0 200.0000 200.0000">
       <g transform="translate(-0.0000, -0.0000)">
       #{inner}</g>
       </svg>
@@ -31,11 +31,11 @@ RSpec.describe "SVG → EMF → SVG round-trip" do
       format(
         "<?xml version=\"1.0\"  encoding=\"UTF-8\" standalone=\"no\"?>\n" \
         "<svg version=\"1.1\" xmlns=\"http://www.w3.org/2000/svg\" " \
-        "xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"%.4f\" height=\"%.4f\">\n" \
+        "xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"%.4f\" height=\"%.4f\" viewBox=\"0 0 %.4f %.4f\">\n" \
         "<g transform=\"translate(%s, %s)\">\n" \
         "%s" \
         "</g>\n</svg>\n",
-        width, height, tx_val, ty_val, inner
+        width, height, width, height, tx_val, ty_val, inner
       )
     end
 

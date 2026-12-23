@@ -112,7 +112,9 @@ Mirrors libemf2svg's `U_emf_onerec_analyse` `wtBeforeSet`/`wtAfterSet` recording
 
 ### Byte-exact parity invariants
 
-Many things in this codebase look weird but exist for one reason: **the SVG output must byte-match libemf2svg's output**. The `golden_spec.rb` enforces this. Examples:
+`golden_spec.rb` enforces byte parity with libemf2svg.
+
+- The one deliberate difference is Ruby's root `viewBox="0 0 W H"`. C comparisons check W and H against the exact root width and height strings, then remove only that attribute and its leading space.
 
 - `FormatHelpers.fmt` uses `BigDecimal("%.20f" % v).round(4, half: :even)` to replicate C `printf("%.4f")` semantics on actual IEEE-754 bits (e.g. `459.04375` is stored as `459.04374999…` and must round to `"459.0437"`, not `"459.0438"`). See `spec/eikogram/emfsvg/format_helpers_spec.rb`.
 - `SvgBuilder` emits `/>` with no leading space (libemf2svg uses `fprintf("/>\n")`, not `" />\n"`). One exception (`emit_path_element_closed`) uses `" />"` to mirror `endFormDraw`'s literal `fprintf(" />\n")`.

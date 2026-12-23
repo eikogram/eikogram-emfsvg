@@ -41,7 +41,8 @@ RSpec.describe "Unused canonical pattern definitions" do
     Dir.mktmpdir("unused-pattern-") do |directory|
       path = File.join(directory, "pattern.emf")
       File.binwrite(path, bytes)
-      expect(Eikogram::Emfsvg::Compat.generate_reference(path)).to eq(output)
+      ruby_bytes = Eikogram::Emfsvg::SpecSupport::ParityComparison.c_reference_bytes(output)
+      expect(Eikogram::Emfsvg::Compat.generate_reference(path)).to eq(ruby_bytes)
     end
   end
 

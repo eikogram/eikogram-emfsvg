@@ -8,6 +8,14 @@ module Eikogram
       module ParityComparison
         module_function
 
+        # Only Ruby emits a viewBox. Check its exact dimensions before comparing C bytes.
+        def c_reference_bytes(svg)
+          root = /\A(<\?xml [^>]+>\n<svg [^>]+ width="([\d.]+)" height="([\d.]+)") viewBox="0 0 \2 \3"(?=>)/
+          svg.sub(root, '\1').tap do |bytes|
+            raise ArgumentError, "Missing or incorrect root viewBox" if bytes == svg
+          end
+        end
+
         def difference(group:, name:, reference:, expected:, actual:)
           offset = (0...[expected.bytesize, actual.bytesize].min).find do |index|
             expected.getbyte(index) != actual.getbyte(index)
