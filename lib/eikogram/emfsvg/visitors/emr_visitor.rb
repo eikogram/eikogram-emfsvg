@@ -138,7 +138,8 @@ module Eikogram
         end
 
         def initialize(builder, dc, object_table, transform_stack, bounds, fix_y, options,
-                       frame: Frame.new, path_actions: {}, path_transforms: {})
+                       frame: Frame.new, path_actions: {}, path_transforms: {},
+                       clip_id_generator: BsdRand.new)
           @builder = builder
           @dc = dc
           @object_table = object_table
@@ -146,6 +147,7 @@ module Eikogram
           @bounds = bounds
           @fix_y = fix_y
           @options = options
+          @clip_id_generator = clip_id_generator
           @scaling = frame.scaling
           @ref_x = frame.ref_x
           @ref_y = frame.ref_y
@@ -1376,7 +1378,7 @@ module Eikogram
         def emit_clip_def(region)
           return if region.nil? || region.empty?
 
-          clip_id = BsdRand.next
+          clip_id = @clip_id_generator.next
           @builder.raw("<defs><clipPath id=\"clip-#{clip_id}\">")
           @builder.raw("<path d=\"")
           @builder.raw(clip_region_path_d(region))
