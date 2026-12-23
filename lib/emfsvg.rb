@@ -27,7 +27,6 @@ module Emfsvg
   autoload :Translation, "emfsvg/translation"
   autoload :DrawingHint, "emfsvg/drawing_hint"
   autoload :RecordAccess, "emfsvg/record_access"
-  autoload :Coverage, "emfsvg/coverage"
   autoload :Native, "emfsvg/native"
   autoload :Runtime, "emfsvg/runtime"
   autoload :RuntimeSteps, "emfsvg/runtime_steps"

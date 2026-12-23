@@ -10,18 +10,14 @@ RuboCop::RakeTask.new
 task default: %i[spec rubocop]
 
 namespace :coverage do
-  desc "Count pinned corpus EMF records (requires EMF_FIXTURE_ROOT)"
+  desc "Count pinned corpus EMF records into docs/coverage/emf_records.json (requires EMF_FIXTURE_ROOT)"
   task :report do
-    require "json"
-    require "fileutils"
-    require_relative "lib/emfsvg"
+    $LOAD_PATH.unshift(File.expand_path("lib", __dir__))
+    require "eikogram/emfsvg"
     require_relative "spec/support/parity_corpus"
 
-    paths = Emfsvg::SpecSupport::ParityCorpus.new.source_paths
-    metafiles = paths.lazy.map { |path| Emf.parse(File.binread(path)) }
-    report = Emfsvg::Coverage.call(metafiles)
-    destination = File.expand_path("docs/coverage/emf_records.json", __dir__)
-    FileUtils.mkdir_p(File.dirname(destination))
-    File.write(destination, "#{JSON.pretty_generate(report)}\n")
+    paths = Eikogram::Emfsvg::SpecSupport::ParityCorpus.new.source_paths
+    json = Eikogram::Emfsvg::Coverage.render_files(paths)
+    File.write(File.expand_path(Eikogram::Emfsvg::Coverage::REPORT_PATH, __dir__), json)
   end
 end

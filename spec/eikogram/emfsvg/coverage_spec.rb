@@ -5,13 +5,13 @@ require "json"
 require "open3"
 require "rbconfig"
 
-RSpec.describe Emfsvg::Coverage do
-  let(:records) { Emf::Emr::Binary::Records }
+RSpec.describe Eikogram::Emfsvg::Coverage do
+  let(:records) { Eikogram::Emf::Emr::Binary::Records }
 
   def metafile(*classes)
-    Emf::Model::Metafile.new(
+    Eikogram::Emf::Model::Metafile.new(
       format: :emf, header: nil,
-      records: classes.map { |klass| Emf::Model::Emr::Records::WireAdapter.build(klass) }
+      records: classes.map { |klass| Eikogram::Emf::Model::Emr::Records::WireAdapter.build(klass) }
     )
   end
 
@@ -42,12 +42,27 @@ RSpec.describe Emfsvg::Coverage do
 
     expect(report.keys).to eq(report.keys.sort)
     expect(report.fetch("handled").keys).to eq(report.fetch("handled").keys.sort)
-    expect(JSON.generate(report)).to eq(JSON.generate(described_class.call(files.reverse)))
+    expect(described_class.render(report)).to eq(described_class.render(described_class.call(files.reverse)))
+  end
+
+  it "renders pretty JSON with a trailing newline" do
+    rendered = described_class.render("handled" => {}, "unhandled" => {})
+
+    expect(rendered).to end_with("}\n")
+    expect(JSON.parse(rendered)).to eq("handled" => {}, "unhandled" => {})
+  end
+
+  it "renders the same bytes twice for the same files" do
+    path = File.expand_path("../../fixtures/image1.emf", __dir__)
+
+    first = described_class.render_files([path])
+    expect(described_class.render_files([path])).to eq(first)
+    expect(JSON.parse(first).fetch("handled")).to include(records::Eof.name => 1)
   end
 
   describe "coverage:report" do
-    let(:project_root) { File.expand_path("../..", __dir__) }
-    let(:report_path) { File.join(project_root, "docs/coverage/emf_records.json") }
+    let(:project_root) { File.expand_path("../../..", __dir__) }
+    let(:report_path) { File.join(project_root, described_class::REPORT_PATH) }
 
     def run_report(environment)
       Open3.capture3(environment, RbConfig.ruby, "-S", "rake", "coverage:report", chdir: project_root)
