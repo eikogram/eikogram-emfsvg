@@ -2,13 +2,13 @@
 
 require "spec_helper"
 require "yaml"
-require "emfsvg/visitors"
+require "eikogram/emfsvg/visitors"
 
 RSpec.describe "EMF to SVG lossiness ledger" do
   let(:path) { File.expand_path("../../data/ledger/emf_to_svg.yml", __dir__) }
   let(:ledger) { YAML.safe_load_file(path) }
-  let(:records) { Emf::Emr::Binary::Records }
-  let(:handlers) { Emfsvg::Visitors::EmrVisitor::HANDLERS }
+  let(:records) { Eikogram::Emf::Emr::Binary::Records }
+  let(:handlers) { Eikogram::Emfsvg::Visitors::EmrVisitor::HANDLERS }
   let(:wire_classes) { records.constants(false).map { |name| records.const_get(name, false) }.grep(Class).uniq }
   let(:points) { [{ x: 2, y: 3 }, { x: 15, y: 3 }, { x: 15, y: 12 }, { x: 2, y: 12 }] }
   let(:box) { { left: 0, top: 0, right: 20, bottom: 20 } }
@@ -67,14 +67,14 @@ RSpec.describe "EMF to SVG lossiness ledger" do
 
   def dispatch(visitor, name, **fields)
     wire = records.const_get(name, false).new(**fields)
-    Emf::Model::Emr::Records::WireAdapter.new(wire: wire).accept(visitor)
+    Eikogram::Emf::Model::Emr::Records::WireAdapter.new(wire: wire).accept(visitor)
   end
 
   def emitted_bytes(name)
-    builder = Emfsvg::SvgBuilder.new
-    visitor = Emfsvg::Visitors::EmrVisitor.new(
-      builder, Emfsvg::DeviceContext.new, Emfsvg::ObjectTable.new,
-      Emfsvg::TransformStack.new, nil, false, Emfsvg::Options.new
+    builder = Eikogram::Emfsvg::SvgBuilder.new
+    visitor = Eikogram::Emfsvg::Visitors::EmrVisitor.new(
+      builder, Eikogram::Emfsvg::DeviceContext.new, Eikogram::Emfsvg::ObjectTable.new,
+      Eikogram::Emfsvg::TransformStack.new, nil, false, Eikogram::Emfsvg::Options.new
     )
     case name
     when "MoveToEx"
@@ -97,6 +97,7 @@ RSpec.describe "EMF to SVG lossiness ledger" do
     keys = Psych.parse_file(path).root.children.each_slice(2).map { |key, _entry| key.value }
     expected = (wire_classes | handlers.keys).map { |klass| klass.name.delete_prefix("#{records}::") }
 
+    expect(expected).to all(match(/\A\w+\z/))
     expect(keys).to match_array(expected)
   end
 

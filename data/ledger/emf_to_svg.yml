@@ -1,6 +1,6 @@
 ---
-# Keys are class names relative to Emf::Emr::Binary::Records.
-# Scope: the Ruby renderer in lib/emfsvg/visitors/emr_visitor.rb.
+# Keys are class names relative to Eikogram::Emf::Emr::Binary::Records.
+# Scope: the Ruby renderer in lib/eikogram/emfsvg/visitors/emr_visitor.rb.
 # See docs/compatibility_matrix.adoc for the separate byte parity contract.
 # Targets include effects on later drawing records. Lossless refers to the
 # represented drawing operation, with the renderer's shared coordinate mapping.
