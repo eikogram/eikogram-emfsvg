@@ -5,8 +5,8 @@ require "stringio"
 require_relative "../scripts/support/calibration_source_identity"
 require_relative "../scripts/support/resource_calibration"
 
-RSpec.describe Emfsvg::ResourceCalibration::SourceIdentity do
-  include Emfsvg::SpecSupport::ResourceCalibrationFixture
+RSpec.describe Eikogram::Emfsvg::ResourceCalibration::SourceIdentity do
+  include Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture
 
   before do
     @directory = Dir.mktmpdir
@@ -19,8 +19,9 @@ RSpec.describe Emfsvg::ResourceCalibration::SourceIdentity do
     path = File.join(@directory, "spec/fixtures/baseline.yml")
     adapter = calibration_adapter
     allow(adapter).to receive(:snapshot) { calibration_provenance.merge(described_class.snapshot(root: @directory)) }
-    runner = Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(calibration_report)
-    session = Emfsvg::ResourceCalibration::Session.new(adapter: adapter, caps: calibration_caps, runner: runner)
+    runner = Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(calibration_report)
+    session = Eikogram::Emfsvg::ResourceCalibration::Session.new(adapter: adapter, caps: calibration_caps,
+                                                                 runner: runner)
     generated = session.execute(mode: "generate", path: path, output: StringIO.new)
     bytes = File.binread(path)
     calibration_git(@directory, "add", ".")
@@ -34,7 +35,7 @@ RSpec.describe Emfsvg::ResourceCalibration::SourceIdentity do
     File.write(File.join(@directory, "lib/implementation.rb"), "dirty changed implementation")
     expect(runner).not_to receive(:run)
     expect { session.execute(mode: "check", path: path, output: StringIO.new) }
-      .to raise_error(Emfsvg::ResourceCalibration::Rejected, /drift before execution/)
+      .to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /drift before execution/)
     expect(File.binread(path)).to eq(bytes)
   end
 

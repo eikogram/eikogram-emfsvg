@@ -4,7 +4,6 @@
 # See scripts/support/font_qualification.md for the external input contract.
 require "fileutils"
 require "optparse"
-require "rbconfig"
 require_relative "support/font_qualification"
 
 if $PROGRAM_NAME == __FILE__
@@ -23,20 +22,9 @@ if $PROGRAM_NAME == __FILE__
     report = File.join(directory, "qualification.json")
     FileUtils.rm_f(report) unless options[:probe]
     qualifier = FontQualification.new(contract, ruby_only: options[:ruby_only])
-    configuration = File.join(directory, "fonts.conf")
-    if options[:probe]
-      puts JSON.pretty_generate(qualifier.probe)
-    else
-      File.write(configuration, qualifier.configuration(File.join(directory, "cache")))
-      env = { "FONTCONFIG_FILE" => configuration, "FONTCONFIG_PATH" => directory }
-      arguments = [contract_path, "--probe"]
-      arguments << "--ruby-only" if options[:ruby_only]
-      stdout, stderr, status = Open3.capture3(env, RbConfig.ruby, __FILE__, *arguments)
-      File.write(report, stdout) if status.success?
-      $stdout.write(stdout)
-      $stderr.write(stderr)
-      exit status.exitstatus
-    end
+    result = JSON.pretty_generate(qualifier.probe)
+    File.write(report, result) unless options[:probe]
+    puts result
   rescue StandardError => e
     warn "Font qualification failed: #{e.message}"
     exit 1

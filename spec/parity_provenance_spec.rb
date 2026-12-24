@@ -16,7 +16,8 @@ RSpec.describe ParityProvenance do
         "status" => "qualified", "source" => "rubygems", "source_revision" => "a" * 40, "package_sha256" => "b" * 64
       )
       provenance.fetch("upstream_contracts").each_value do |contract|
-        contract.merge!("issue" => "https://github.com/claricle/emf/issues/15", "landed_revision" => "c" * 40)
+        contract.merge!("issue" => "https://github.com/eikogram/eikogram-emf-ruby/issues/15",
+                        "landed_revision" => "c" * 40)
       end
       provenance.fetch("native_library").merge!(
         "status" => "qualified", "source_revision" => "d" * 40, "artifact_sha256" => "e" * 64, "abi" => "emf-1"
@@ -126,13 +127,13 @@ RSpec.describe ParityProvenance do
 
   it "records the exact released package selected by the lockfile" do
     runtime = manifest.fetch("provenance").fetch("runtime")
-    locked = Bundler.locked_gems.specs.find { |spec| spec.name == "emf" }
+    locked = Bundler.locked_gems.specs.find { |spec| spec.name == "eikogram-emf" }
 
     expect(locked.source).to be_a(Bundler::Source::Rubygems)
     expect(runtime).to include(
       "status" => "qualified", "source" => "rubygems", "version" => locked.version.to_s,
-      "source_revision" => "327c36b49743bcb9799c20123218f0bae965f1de",
-      "package_sha256" => "6b3add05605260d646ec1d732da139eb972016c6fe4547aa60846a2ac2f542fa"
+      "source_revision" => "7c6e0c5f4d2ed2aea1e752d8deddeac5b1370a1c",
+      "package_sha256" => "cf9f8d3d6cf3ef161e69985cd98c37a68a20227e0e4022d6cd0c010097a70cc7"
     )
     expect(described_class.new.errors).to be_empty
   end
@@ -141,15 +142,15 @@ RSpec.describe ParityProvenance do
     contracts = manifest.fetch("provenance").fetch("upstream_contracts")
 
     expect(contracts.fetch("model")).to eq(
-      "issue" => "https://github.com/claricle/emf/issues/15",
+      "issue" => "https://github.com/eikogram/eikogram-emf-ruby/issues/15",
       "landed_revision" => "318b2d86c4025b5913c595c5055477124199daf9"
     )
     expect(contracts.fetch("diagnostics")).to eq(
-      "issue" => "https://github.com/claricle/emf/issues/65",
+      "issue" => "https://github.com/eikogram/eikogram-emf-ruby/issues/65",
       "landed_revision" => "e0491ed331dff6c5996dcbd9a269b79ffebbcc38"
     )
     expect(contracts.fetch("resources")).to eq(
-      "issue" => "https://github.com/claricle/emf/issues/66",
+      "issue" => "https://github.com/eikogram/eikogram-emf-ruby/issues/66",
       "landed_revision" => "e0491ed331dff6c5996dcbd9a269b79ffebbcc38"
     )
   end
