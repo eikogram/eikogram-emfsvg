@@ -105,11 +105,7 @@ RSpec.describe "Structurally malformed EMF records" do
   end
 
   context "with the pinned corpus's emf-corrupted directory" do
-    # Local runs can put the pinned checkout under the project's tmp directory.
-    # Both locations go through the same revision and inventory checks.
-    corpus_class = Eikogram::Emfsvg::SpecSupport::ParityCorpus
-    root = ENV.fetch("EMF_FIXTURE_ROOT") { File.join(corpus_class::PROJECT_ROOT, "tmp", "emfsvg-parity-corpus") }
-    corpus = corpus_class.new(root: root)
+    corpus = Eikogram::Emfsvg::SpecSupport::ParityCorpus.new
 
     it "returns SVG or a typed error for every corrupted corpus file" do
       corpus.verify!
