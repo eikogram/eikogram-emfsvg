@@ -25,10 +25,11 @@ RSpec.describe "canonical serialization" do
     font_provider = corpus_ready ? FontQualification.for_corpus.font_provider : nil
     emf_paths = corpus_ready ? Eikogram::Emfsvg::SpecSupport::ParityCorpus.new.source_paths : []
 
-    # The corpus is external test data. Without it this half cannot run, so say
-    # so in the report instead of failing the whole file at load time.
+    # The corpus is external test data. A missing corpus must fail loudly, but
+    # only this example, so the file still loads without it.
     it "needs EMF_FIXTURE_ROOT and EMFSVG_FONT_CONTRACT to cover the corpus" do
-      skip "set EMF_FIXTURE_ROOT and EMFSVG_FONT_CONTRACT (see spec/fixtures/README.adoc)" unless corpus_ready
+      expect(corpus_ready).to be(true),
+                              "set EMF_FIXTURE_ROOT and EMFSVG_FONT_CONTRACT (see spec/fixtures/README.adoc)"
       expect(emf_paths).not_to be_empty
     end
 
