@@ -186,7 +186,9 @@ module Eikogram
           klass = RecordAccess.wire_class(adapter)
           method_name = HANDLERS[klass]
           if method_name
+            path_mark = @builder.to_s.bytesize if @in_path
             send(method_name, RecordAccess.fields(adapter, klass))
+            close_path_before_element(path_mark) if path_mark && @in_path
           elsif @options.verbose
             warn "emfsvg: no handler for #{klass.name&.split('::')&.last}"
           end
@@ -201,6 +203,12 @@ module Eikogram
         end
 
         def flush_open_groups
+          # A truncated or desynchronised stream can end inside BeginPath.
+          # Close the open d attribute so the document stays well formed.
+          if @in_path
+            @in_path = false
+            finish_pending_path(@pending_path_action)
+          end
           @open_groups.times { @builder.rawln("</g>") }
           @open_groups = 0
         end
@@ -711,6 +719,20 @@ module Eikogram
         def visit_abort_path(_wire)
           @in_path = false
           @pending_path_action = :abort
+        end
+
+        # A damaged stream can lose the EndPath of an open path. A record that
+        # then writes an element would put it inside the d attribute, which no
+        # well-formed output contains. Close the path before that element.
+        def close_path_before_element(mark)
+          out = @builder.to_s
+          element_start = out.index("<", mark)
+          return unless element_start
+
+          element = out.slice!(element_start..)
+          @in_path = false
+          finish_pending_path(@pending_path_action)
+          @builder.raw(element)
         end
 
         # Emit the closing quote + stroke/fill attrs for a path opened by
@@ -1696,7 +1718,7 @@ module Eikogram
           counts.each_with_index do |count, _idx|
             sub_points = all_points[offset, count]
             offset += count
-            next unless sub_points && sub_points.size == count
+            next unless sub_points && sub_points.size == count && count.positive?
 
             d << "M "
             d << point_str(sub_points.first)
