@@ -6,7 +6,12 @@ RSpec.describe Eikogram::Emfsvg::SvgBuilder, "XML-illegal characters" do
   let(:seed) { 20_261_224 }
   let(:cases) { 600 }
   let(:illegal) do
-    [*(0x00..0x08), 0x0B, 0x0C, *(0x0E..0x1F), 0xFFFE, 0xFFFF].map { |cp| [cp].pack("U") }
+    chars = [*(0x00..0x08), 0x0B, 0x0C, *(0x0E..0x1F), 0xFFFE, 0xFFFF].map { |cp| [cp].pack("U") }
+    # Lone surrogates (U+D800, U+DBFF, U+DC00, U+DFFF) as UTF-8-style byte sequences.
+    surrogates = ["\xED\xA0\x80", "\xED\xAF\xBF", "\xED\xB0\x80", "\xED\xBF\xBF"].map do |bytes|
+      (+bytes).force_encoding("UTF-8")
+    end
+    chars + surrogates
   end
   let(:legal) { ["a", "Z", " ", "\t", "\n", "\r", "&", "<", ">", '"', "]]>", "é", "日", "\u{1F600}"] }
 
