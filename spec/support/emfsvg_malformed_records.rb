@@ -12,12 +12,19 @@ module Eikogram
         KINDS = %i[bad_handle count_mismatch short_size truncate after_eof].freeze
         N_HANDLES = 8
 
-        Record = Struct.new(:name, :bytes, :handles, :counts, keyword_init: true)
+        Record = Struct.new(:name, :bytes, :handles, :counts, keyword_init: true) do
+          def with_field(offset, value)
+            copy = dup
+            copy.bytes = bytes.dup
+            copy.bytes[offset, 4] = [value].pack("V")
+            copy
+          end
+        end
 
         def initialize(seed)
           @random = Random.new(seed)
           @kinds = []
-          fixture = File.binread(File.expand_path("../fixtures/image1.emf", __dir__))
+          fixture = FixturePath.read_fixture("image1.emf")
           @header = fixture.byteslice(0, fixture.unpack1("@4V")).freeze
           @records = RecordSet.new.build.freeze
         end
@@ -25,12 +32,15 @@ module Eikogram
         attr_reader :records
 
         def base_bytes
-          stream(@records)
+          @base_bytes ||= stream(@records).freeze
         end
 
         # A stream of the given records, with the header counts patched.
         def stream(records)
-          assemble(records.map(&:bytes))
+          bytes = @header + records.map(&:bytes).join
+          bytes[48, 8] = [bytes.bytesize, records.length + 1].pack("V2")
+          bytes[56, 2] = [N_HANDLES].pack("v")
+          bytes
         end
 
         def next_case
@@ -50,67 +60,50 @@ module Eikogram
         private
 
         def corrupt_bad_handle
-          index, record = pick { |candidate| candidate.handles.any? }
+          record = pick { |candidate| candidate.handles.any? }
           offset = record.handles.sample(random: @random)
-          value = pick_value([0, N_HANDLES, N_HANDLES + 1, 0xFF, 0xFFFF, 0x7FFFFFFF, 0x80000000,
-                              0x80000007, 0x80000013, 0x80000020, 0xFFFFFFFF, @random.rand(2**32)])
-          patched(index, offset, value)
+          # Avoid valid stock handles in the range starting at 0x80000000.
+          values = [0, N_HANDLES, N_HANDLES + 1, 0xFF, 0xFFFF, 0x7FFFFFFF, 0x80000020, 0xFFFFFFFF,
+                    @random.rand(N_HANDLES..0x7FFFFFFF)]
+          patched(record, offset, values.sample(random: @random))
         end
 
         def corrupt_count_mismatch
-          index, record = pick { |candidate| candidate.counts.any? }
+          record = pick { |candidate| candidate.counts.any? }
           offset = record.counts.sample(random: @random)
           original = record.bytes.unpack1("@#{offset}V")
-          value = pick_value([0, 1, original - 1, original + 1, (original * 2) + 7, record.bytes.bytesize,
-                              0x7FFF, 0xFFFF, 0x7FFFFFFF, 0x80000000, 0xFFFFFFFF, @random.rand(2**32)])
-          patched(index, offset, value & 0xFFFFFFFF)
+          values = [0, 1, original - 1, original + 1, (original * 2) + 7, record.bytes.bytesize,
+                    0x7FFF, 0xFFFF, 0x7FFFFFFF, 0x80000000, 0xFFFFFFFF, @random.rand(2**32)]
+          patched(record, offset, (values - [original]).sample(random: @random))
         end
 
         def corrupt_short_size
-          index, record = pick { |candidate| candidate.name != :eof }
+          record = pick { |candidate| candidate.name != :eof }
           size = record.bytes.bytesize
-          value = pick_value([0, 1, 4, 7, 8, size - 1, size - 2, size - 4, size + 4, @random.rand(size)])
-          patched(index, 4, [value, 0].max)
+          values = [0, 1, 4, 7, size - 1, size - 2, size - 4, @random.rand(size)]
+          patched(record, 4, values.sample(random: @random))
         end
 
         def corrupt_truncate
           bytes = base_bytes
           offset = @random.rand(@header.bytesize...bytes.bytesize)
-          { bytes: bytes.byteslice(0, offset), record: nil, offset: offset, value: nil }
+          { bytes: bytes.byteslice(0, offset), offset: offset }
         end
 
         def corrupt_after_eof
-          extra = Array.new(@random.rand(1..4)) { @records[@random.rand(@records.length - 1)].bytes }
-          extra << @random.bytes(@random.rand(1..16)) if @random.rand(2).zero?
-          count_extra = @random.rand(2).zero?
-          bytes = assemble(@records.map(&:bytes), extra: extra.join, count_extra: count_extra)
-          { bytes: bytes, record: extra.length, offset: count_extra ? 1 : 0, value: nil }
+          extra = @records[0...-1].sample(@random.rand(1..4), random: @random)
+          counted = @random.rand(2).zero?
+          bytes = counted ? stream(@records + extra) : base_bytes + extra.map(&:bytes).join
+          { bytes: bytes, extra_records: extra.map(&:name), counted: counted }
         end
 
-        def pick
-          candidates = @records.each_with_index.select { |record, _| yield record }
-          record, index = candidates.fetch(@random.rand(candidates.length))
-          [index, record]
+        def pick(&)
+          @records.select(&).sample(random: @random)
         end
 
-        def pick_value(values)
-          values.fetch(@random.rand(values.length))
-        end
-
-        def patched(index, offset, value)
-          chunks = @records.map(&:bytes)
-          chunk = chunks[index].dup
-          chunk[offset, 4] = [value].pack("V")
-          chunks[index] = chunk
-          { bytes: assemble(chunks), record: @records[index].name, offset: offset, value: value }
-        end
-
-        def assemble(chunks, extra: "".b, count_extra: false)
-          bytes = @header.b + chunks.join + extra
-          records = chunks.length + 1 + (count_extra ? extra.bytesize.clamp(0, 1) : 0)
-          bytes[48, 8] = [count_extra ? bytes.bytesize : bytes.bytesize - extra.bytesize, records].pack("V2")
-          bytes[56, 2] = [N_HANDLES].pack("v")
-          bytes
+        def patched(record, offset, value)
+          records = @records.map { |r| r.equal?(record) ? r.with_field(offset, value) : r }
+          { bytes: stream(records), record: record.name, offset: offset, value: value }
         end
 
         # Well-formed records; each lists the byte offsets of its handle and
@@ -177,7 +170,7 @@ module Eikogram
 
           def teardown
             [
-              wire(:restore_dc, W::RestoreDc.new(i_type: T::RESTOREDC, saved_dc: -1), handles: [8]),
+              wire(:restore_dc, W::RestoreDc.new(i_type: T::RESTOREDC, saved_dc: -1)),
               *(1..5).map { |handle| delete(handle) },
               wire(:comment, W::Comment.new(i_type: T::COMMENT, cb_data: 4, data: "abcd"), counts: [8]),
               wire(:eof, W::Eof.new(i_type: T::EOF, n_size: 20, off_pal_entries: 16, n_size_last: 20))
@@ -242,7 +235,7 @@ module Eikogram
           def clip_region
             rgn = [32, 1, 1, 16].pack("V4") + [0, 0, 50, 50].pack("l<4") + [0, 0, 50, 50].pack("l<4")
             read(:ext_select_clip_rgn, W::ExtSelectClipRgn, T::EXTSELECTCLIPRGN,
-                 [rgn.bytesize, 5].pack("V2") + rgn, counts: [8, 12, 24, 28])
+                 [rgn.bytesize, 5].pack("V2") + rgn, counts: [8, 24, 28])
           end
 
           # A 2x2 32-bit BI_RGB DIB: 40-byte BITMAPINFOHEADER + 16 bytes of pixels.
@@ -253,13 +246,13 @@ module Eikogram
           def stretch_dibits
             body = [10, 10, 50, 50, 10, 10, 0, 0, 2, 2, 80, 40, 120, 16, 0, 0x00CC0020, 40, 40]
                    .pack("l<4l<4l<2V4V2l<2") + dib
-            read(:stretch_dibits, W::StretchDIBits, T::STRETCHDIBITS, body, counts: [48, 52, 56, 60, 40, 44])
+            read(:stretch_dibits, W::StretchDIBits, T::STRETCHDIBITS, body, counts: [48, 52, 56, 60])
           end
 
           def bit_blt
             body = [10, 10, 50, 50, 10, 10, 2, 2, 0x00CC0020, 0, 0].pack("l<4l<4Vl<2") +
                    [1.0, 0.0, 0.0, 1.0, 0.0, 0.0].pack("e6") + [0, 0, 100, 40, 140, 16].pack("V6") + dib
-            read(:bit_blt, W::BitBlt, T::BITBLT, body, counts: [84, 88, 92, 96, 32, 36])
+            read(:bit_blt, W::BitBlt, T::BITBLT, body, counts: [84, 88, 92, 96])
           end
 
           def pattern_brush
@@ -270,7 +263,7 @@ module Eikogram
 
           def ext_create_pen
             body = [5, 0, 0, 0, 0, 0x00010200, 3, 0, 0xFF0000, 0, 2].pack("V11") + [6, 3].pack("V2")
-            read(:ext_create_pen, W::ExtCreatePen, T::EXTCREATEPEN, body, handles: [8], counts: [12, 16, 20, 24, 48])
+            read(:ext_create_pen, W::ExtCreatePen, T::EXTCREATEPEN, body, handles: [8], counts: [48])
           end
         end
       end

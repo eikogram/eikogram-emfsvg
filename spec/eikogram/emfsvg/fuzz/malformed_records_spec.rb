@@ -3,6 +3,7 @@
 require "spec_helper"
 require "English"
 require "rexml/document"
+require "set"
 require "timeout"
 
 RSpec.describe "Structurally malformed EMF records" do
@@ -22,18 +23,26 @@ RSpec.describe "Structurally malformed EMF records" do
   # (NoMethodError, TypeError, a hang) propagates and fails the example.
   def bounded_outcome(label, timeout: 5)
     Timeout.timeout(timeout) do
-      svg = yield
+      svg = begin
+        yield
+      rescue Eikogram::Emfsvg::Error, Eikogram::Emf::Error => e
+        next e
+      end
       expect(svg).to be_a(String), label
       document = REXML::Document.new(svg.dup.force_encoding(Encoding::UTF_8))
       expect(document.root&.name).to eq("svg"), label
+      expect(document.root.namespace).to eq("http://www.w3.org/2000/svg"), label
       document
-    rescue Eikogram::Emfsvg::Error, Eikogram::Emf::Error => e
-      e
     end
+  ensure
+    warn label if $ERROR_INFO
   end
 
   def svg_for(records)
-    bounded_outcome("records") { Eikogram::Emfsvg.from_bytes(inputs.stream(records)) }
+    bytes = inputs.stream(records)
+    document = bounded_outcome("records") { Eikogram::Emfsvg.from_bytes(bytes) }
+    expect(document).to be_a(REXML::Document)
+    document
   end
 
   it "renders the uncorrupted record stream as SVG" do
@@ -54,28 +63,29 @@ RSpec.describe "Structurally malformed EMF records" do
     expect(kinds.last(5)).to match_array(Eikogram::Emfsvg::SpecSupport::MalformedRecords::KINDS)
   end
 
-  it "returns SVG or a typed error for #{iterations} seeded malformed streams" do
-    iterations.times do |index|
+  it "returns SVG or a typed error for #{iterations} distinct seeded malformed streams" do
+    # Boundary values can repeat. Bound the retries so a broken generator fails promptly.
+    seen = Set.new
+    (iterations * 2).times do |index|
       corruption = inputs.next_case
       bytes = corruption.fetch(:bytes)
-      label = "seed=#{seed} case=#{index} " + corruption.except(:bytes).map { |key, value| "#{key}=#{value}" }.join(" ")
+      next unless seen.add?(bytes)
+
+      label = "seed=#{seed} case=#{index} #{corruption.except(:bytes)}"
+      expect(bytes).not_to eq(inputs.base_bytes), label
       bounded_outcome(label) { Eikogram::Emfsvg.from_bytes(bytes) }
-    ensure
-      warn "#{label} bytes_hex=#{bytes.unpack1('H*')}" if $ERROR_INFO && bytes
+      break if seen.size == iterations
     end
+    expect(seen.size).to eq(iterations), "seed=#{seed}"
   end
 
   it "skips a PolyPolygon16 sub-polygon whose count is zero" do
-    zero = [0].pack("V")
     records = inputs.records.map do |record|
-      next record unless record.name == :polypolygon16
-
-      bytes = record.bytes.dup
-      bytes[36, 4] = zero # a_poly_counts = [3, 0]
-      Eikogram::Emfsvg::SpecSupport::MalformedRecords::Record.new(**record.to_h, bytes: bytes)
+      record.name == :polypolygon16 ? record.with_field(36, 0) : record # a_poly_counts = [3, 0]
     end
     document = svg_for(records)
-    expect(REXML::XPath.match(document, "//path/@d").map(&:value)).to include(match(/\AM [^M]*Z \z/))
+    expect(REXML::XPath.match(document, "//path/@d").map(&:value))
+      .to include("M 10.0000,10.0000 L 30.0000,40.0000 L 50.0000,10.0000 Z ")
   end
 
   it "closes a path the stream ends inside" do
@@ -95,7 +105,11 @@ RSpec.describe "Structurally malformed EMF records" do
   end
 
   context "with the pinned corpus's emf-corrupted directory" do
-    corpus = Eikogram::Emfsvg::SpecSupport::ParityCorpus.new
+    # Local runs can put the pinned checkout under the project's tmp directory.
+    # Both locations go through the same revision and inventory checks.
+    corpus_class = Eikogram::Emfsvg::SpecSupport::ParityCorpus
+    root = ENV.fetch("EMF_FIXTURE_ROOT") { File.join(corpus_class::PROJECT_ROOT, "tmp", "emfsvg-parity-corpus") }
+    corpus = corpus_class.new(root: root)
 
     it "returns SVG or a typed error for every corrupted corpus file" do
       corpus.verify!
