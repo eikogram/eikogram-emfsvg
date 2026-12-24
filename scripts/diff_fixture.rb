@@ -5,16 +5,18 @@
 # highlight where input and round-trip output diverge.
 #
 # Usage: bundle exec ruby scripts/diff_fixture.rb <fixture.svg>
+# Requires EMFSVG_FONT_CONTRACT; see spec/fixtures/README.adoc.
 
 $LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
 $LOAD_PATH.unshift(File.expand_path("../spec", __dir__))
-require "emfsvg"
+require "eikogram/emfsvg"
 require "nokogiri"
+require_relative "support/font_qualification"
 
 path = ARGV[0] or abort "usage: #{$PROGRAM_NAME} <fixture.svg>"
 svg = File.read(path)
-emf = Emfsvg.from_svg(svg)
-result = Emfsvg.from_bytes(emf)
+emf = Eikogram::Emfsvg.from_svg(svg)
+result = Eikogram::Emfsvg.from_bytes(emf, font_provider: FontQualification.for_corpus.font_provider)
 
 in_doc = Nokogiri::XML(svg, &:noblanks).tap(&:remove_namespaces!)
 out_doc = Nokogiri::XML(result, &:noblanks).tap(&:remove_namespaces!)

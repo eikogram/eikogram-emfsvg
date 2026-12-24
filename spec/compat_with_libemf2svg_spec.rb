@@ -2,13 +2,15 @@
 
 require "spec_helper"
 require "support/parity_corpus"
+require_relative "../scripts/support/font_qualification"
 require "support/parity_comparison"
 
 # Committed C artifacts are the oracle; ordinary specs never invoke live C.
 RSpec.describe "emfsvg vs libemf2svg reference" do
-  corpus = Emfsvg::SpecSupport::ParityCorpus.new
+  font_provider = FontQualification.for_corpus.font_provider
+  corpus = Eikogram::Emfsvg::SpecSupport::ParityCorpus.new
   corpus.verify!
-  comparison = Emfsvg::SpecSupport::ParityComparison
+  comparison = Eikogram::Emfsvg::SpecSupport::ParityComparison
 
   describe "for every fixture" do
     corpus.fixtures.each do |entry|
@@ -18,7 +20,7 @@ RSpec.describe "emfsvg vs libemf2svg reference" do
 
       it "#{name}.emf matches C bytes" do
         expected = File.binread(reference)
-        actual = Emfsvg.from_file(source)
+        actual = Eikogram::Emfsvg.from_file(source, font_provider: font_provider)
         message = lambda do
           comparison.difference(group: "ruby_to_c_golden", name: name, reference: reference,
                                 expected: expected, actual: actual)
@@ -44,18 +46,18 @@ RSpec.describe "emfsvg vs libemf2svg reference" do
 
       it "#{name}.emf matches C bytes and contains valid SVG elements" do
         expected = File.binread(reference)
-        actual = Emfsvg.from_file(corpus.source_path(entry))
+        actual = Eikogram::Emfsvg.from_file(corpus.source_path(entry), font_provider: font_provider)
         aggregate_failures do
           message = lambda do
             comparison.difference(group: "fixed_sample", name: name, reference: reference,
                                   expected: expected, actual: actual)
           end
           expect(actual.b == expected).to be(true), message
-          root = Emfsvg::Compat.parse_svg(actual)
+          root = Eikogram::Emfsvg::Compat.parse_svg(actual)
           expect(root).not_to be_nil
           if root
             valid = %w[svg g path rect ellipse line polyline polygon circle text image defs clipPath clippath use]
-            expect(Emfsvg::Compat.count_elements(root).keys - valid).to be_empty
+            expect(Eikogram::Emfsvg::Compat.count_elements(root).keys - valid).to be_empty
           end
         end
       end
@@ -69,7 +71,7 @@ RSpec.describe "emfsvg vs libemf2svg reference" do
       source = corpus.source_path(entry)
       reference = corpus.artifact_path(entry, "golden")
       [entry.fetch("name"), Digest::SHA256.file(source).hexdigest, Digest::SHA256.file(reference).hexdigest,
-       Digest::SHA256.hexdigest(Emfsvg.from_file(source))]
+       Digest::SHA256.hexdigest(Eikogram::Emfsvg.from_file(source, font_provider: font_provider))]
     end
     expect(comparison.inventory_digest(rows)).to eq(inventory.fetch("compatibility_sha256"))
   end

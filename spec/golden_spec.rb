@@ -2,6 +2,7 @@
 
 require "spec_helper"
 require "support/parity_corpus"
+require_relative "../scripts/support/font_qualification"
 
 # Golden-master regression spec. Every pinned corpus input must byte-match
 # its committed baseline under spec/fixtures/golden/. The manifest records
@@ -13,14 +14,15 @@ require "support/parity_corpus"
 #   git commit spec/fixtures/golden/
 
 RSpec.describe "emfsvg golden master" do
-  emf_paths = Emfsvg::SpecSupport::ParityCorpus.new.source_paths
+  font_provider = FontQualification.for_corpus.font_provider
+  emf_paths = Eikogram::Emfsvg::SpecSupport::ParityCorpus.new.source_paths
 
   emf_paths.each do |emf|
     name = File.basename(emf, ".emf")
-    golden_path = Emfsvg::SpecSupport::FixturePath.fixture("golden", "#{name}.svg")
+    golden_path = Eikogram::Emfsvg::SpecSupport::FixturePath.fixture("golden", "#{name}.svg")
 
     it "emfsvg output for #{name} matches golden baseline" do
-      actual = Emfsvg.from_file(emf)
+      actual = Eikogram::Emfsvg.from_file(emf, font_provider: font_provider)
       expected = File.read(golden_path)
       expect(actual).to eq(expected),
                         -> { golden_diff(name, expected, actual) }

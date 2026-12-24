@@ -4,9 +4,9 @@ require "spec_helper"
 require "open3"
 require "tmpdir"
 
-RSpec.describe "exe/emfsvg CLI" do
-  let(:exe) { File.expand_path("../exe/emfsvg", __dir__) }
-  let(:fixture) { Emfsvg::SpecSupport::FixturePath.fixture("image1.emf") }
+RSpec.describe "exe/eikogram-emfsvg CLI" do
+  let(:exe) { File.expand_path("../exe/eikogram-emfsvg", __dir__) }
+  let(:fixture) { Eikogram::Emfsvg::SpecSupport::FixturePath.fixture("image1.emf") }
 
   def run(*args)
     env = { "BUNDLE_GEMFILE" => File.expand_path("../Gemfile", __dir__), "PATH" => ENV.fetch("PATH", nil) }
@@ -16,7 +16,7 @@ RSpec.describe "exe/emfsvg CLI" do
   it "prints version" do
     out, _, status = run("version")
     expect(status.exitstatus).to eq(0)
-    expect(out).to match(/^emfsvg \d/)
+    expect(out).to match(/^eikogram-emfsvg \d/)
   end
 
   it "converts EMF to SVG" do

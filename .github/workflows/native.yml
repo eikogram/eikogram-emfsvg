@@ -1,6 +1,6 @@
-# The native lane (claricle/emfsvg#36): the eikogram-ffi cdylib built from
+# The native lane (eikogram/eikogram-emfsvg#36): the eikogram-ffi cdylib built from
 # the pinned vectory-rs workspace rev (VECTORY_RS_REF — the ETASSIA_RS_REF
-# pattern) drives Emfsvg::Runtime in `native` mode, where the corpus ledger
+# pattern) drives Eikogram::Emfsvg::Runtime in `native` mode, where the corpus ledger
 # gates on byte parity with the Ruby lane over the pinned parity corpus
 # (EMF_FIXTURE_ROOT, materialized at the manifest's pinned revision). Every
 # other CI job (the cimas rake workflow) runs without the library and so
@@ -28,13 +28,13 @@ jobs:
     env:
       # The vectory-rs workspace rev the native lane is gated on. Bump it
       # to the new workspace rev whenever the ABI or the conversion moves.
-      VECTORY_RS_REF: b4eb5766f94351d2cb05a57776d99cba16b7c9d5
+      VECTORY_RS_REF: a09e62721a7b9875f30d8a3eb4e98f5d326b2d34
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/checkout@v4
         with:
-          repository: claricle/vectory
+          repository: eikogram/eikogram-svg-ruby
           ref: ${{ env.VECTORY_RS_REF }}
           path: vectory-rs-pinned
 
@@ -50,8 +50,8 @@ jobs:
           ruby-version: "3.4"
           bundler-cache: true
 
-      - name: Install fontconfig (the renderer resolves glyphs through fc-match)
-        run: sudo apt-get update && sudo apt-get install -y fontconfig
+      - name: Install the native font resolver and pinned font extractor
+        run: sudo apt-get update && sudo apt-get install -y fontconfig p7zip-full
 
       - name: Materialize the pinned parity corpus
         shell: bash
@@ -63,16 +63,27 @@ jobs:
           ')"
           corpus_root="$RUNNER_TEMP/emfsvg-parity-corpus"
           git init "$corpus_root"
-          git -C "$corpus_root" remote add origin https://github.com/claricle/emf.git
+          git -C "$corpus_root" remote add origin https://github.com/eikogram/eikogram-emf-ruby.git
           git -C "$corpus_root" fetch --depth 1 origin "$corpus_revision"
           git -C "$corpus_root" checkout --detach FETCH_HEAD
           test "$(git -C "$corpus_root" rev-parse HEAD)" = "$corpus_revision"
           printf 'EMF_FIXTURE_ROOT=%s\n' "$corpus_root" >> "$GITHUB_ENV"
+
+      - name: Provision the same verified faces for both renderers
+        run: |
+          bundle exec ruby -r./scripts/support/portable_font_inputs -e '
+            directory = Dir.mktmpdir("ledger-fonts-", ENV.fetch("RUNNER_TEMP"))
+            path = File.join(directory, "contract.json")
+            options = { "staging_directory" => directory, "corpus_root" => ENV.fetch("EMF_FIXTURE_ROOT"),
+                        "output_directory" => File.join(directory, "qualified"), "contract_path" => path }
+            PortableFontInputs.new(options).provision
+            File.open(ENV.fetch("GITHUB_ENV"), "a") { |file| file.puts "EMFSVG_FONT_CONTRACT=#{path}" }
+          '
 
       - name: Native ledger and runtime-switch specs under the demanded engine
         env:
           EMFSVG_NATIVE_LIB: ${{ github.workspace }}/vectory-rs-pinned/vectory-rs/target/release/libeikogram_ffi.so
           EMFSVG_RUNTIME: native
         run: >-
-          bundle exec rspec spec/emfsvg/runtime_spec.rb
-          spec/emfsvg/runtime_native_ledger_spec.rb
+          bundle exec rspec spec/eikogram/emfsvg/runtime_spec.rb
+          spec/eikogram/emfsvg/runtime_native_ledger_spec.rb

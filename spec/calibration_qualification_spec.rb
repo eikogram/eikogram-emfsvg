@@ -2,8 +2,8 @@
 
 require "spec_helper"
 
-RSpec.describe Emfsvg::ResourceCalibration::Qualification do
-  include Emfsvg::SpecSupport::CalibrationQualificationFixture
+RSpec.describe Eikogram::Emfsvg::ResourceCalibration::Qualification do
+  include Eikogram::Emfsvg::SpecSupport::CalibrationQualificationFixture
 
   before { qualification_fixture(Dir.mktmpdir) }
 
@@ -11,9 +11,9 @@ RSpec.describe Emfsvg::ResourceCalibration::Qualification do
 
   it "qualifies controlled release evidence and all 30 cases on each public backend" do
     adapter = qualify
-    expect(adapter).to be_a(Emfsvg::ResourceCalibration::ProductionAdapter)
+    expect(adapter).to be_a(Eikogram::Emfsvg::ResourceCalibration::ProductionAdapter)
     expect(adapter.inputs.size).to eq(30)
-    expect(adapter.snapshot).to include(Emfsvg::ResourceCalibration::SourceIdentity.snapshot)
+    expect(adapter.snapshot).to include(Eikogram::Emfsvg::ResourceCalibration::SourceIdentity.snapshot)
     expect(@calls.drop(1).map do |request|
       request.fetch(:command)[-4]
     end.tally).to eq("ruby" => 30, "native" => 30, "auto" => 30)
@@ -29,15 +29,17 @@ RSpec.describe Emfsvg::ResourceCalibration::Qualification do
     write_qualification_evidence
     path = @manifest_path
     expect do
-      Emfsvg::ResourceCalibration::Prerequisites.verify!(path, @directory, runner: @runner)
-    end.to raise_error(Emfsvg::ResourceCalibration::Rejected, /runtime.status.*unqualified/)
+      Eikogram::Emfsvg::ResourceCalibration::Prerequisites.verify!(path, @directory, runner: @runner)
+    end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /runtime.status.*unqualified/)
     expect(@calls).to be_empty
   end
 
   it "preserves exact issue 65 and 66 prerequisites even with otherwise qualified metadata" do
-    @manifest.dig("provenance", "upstream_contracts", "diagnostics")["issue"] = "https://github.com/claricle/emf/issues/66"
+    @manifest.dig("provenance", "upstream_contracts", "diagnostics")["issue"] = "https://github.com/eikogram/eikogram-emf-ruby/issues/66"
     write_qualification_evidence
-    expect { qualify }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /diagnostics: expected upstream issue.*65/)
+    expect do
+      qualify
+    end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /diagnostics: expected upstream issue.*65/)
     expect(@calls).to be_empty
   end
 
@@ -50,7 +52,7 @@ RSpec.describe Emfsvg::ResourceCalibration::Qualification do
       @manifest = JSON.parse(original)
       mutate.call
       write_qualification_evidence
-      expect { qualify }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /inventory mismatch/)
+      expect { qualify }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /inventory mismatch/)
     end
     expect(@calls).to be_empty
   end
@@ -59,16 +61,16 @@ RSpec.describe Emfsvg::ResourceCalibration::Qualification do
     record = @ledger.values.first
     record["reviewed"] = false
     write_qualification_evidence
-    expect { qualify }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /21 independently reviewed/)
+    expect { qualify }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /21 independently reviewed/)
     expect(@calls).to be_empty
   end
 
   it "rejects a changed archive and installed runtime despite complete metadata" do
     File.write(@package_path, "tampered")
-    expect { qualify }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /package SHA/)
+    expect { qualify }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /package SHA/)
     qualification_fixture(@directory)
-    File.write(File.join(@runtime_root, "lib/emf.rb"), "tampered installed runtime")
-    expect { qualify }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /installed release file/)
+    File.write(File.join(@runtime_root, "lib/eikogram-emf.rb"), "tampered installed runtime")
+    expect { qualify }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /installed release file/)
   end
 
   it "preserves bounded child refusal for unsuccessful, breached or noisy results" do
@@ -76,7 +78,9 @@ RSpec.describe Emfsvg::ResourceCalibration::Qualification do
     [{ success: false }, { breach: :timeout }, { stderr: "unexpected warning" },
      { signal: 9 }, { status: :running }, { exitstatus: 1 }].each do |change|
       allow(@runner).to receive(:run).and_return(report.merge(change))
-      expect { qualify }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /bounded qualification child failed/)
+      expect do
+        qualify
+      end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /bounded qualification child failed/)
     end
   end
 
@@ -87,19 +91,24 @@ RSpec.describe Emfsvg::ResourceCalibration::Qualification do
       @mutate_report = ->(value, request) { mutate.call(value) if request.fetch(:basename) == "runtime-identity" }
       expect do
         qualify
-      end.to raise_error(Emfsvg::ResourceCalibration::Rejected, /version mismatch|entrypoint mismatch|ABI mismatch/)
+      end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected,
+                         /version mismatch|entrypoint mismatch|ABI mismatch/)
     end
   end
 
   it "compares native attestation with manifest pins and actual bytes" do
     File.write(@native_path, "changed native")
-    expect { qualify }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /native artifact.source.ABI mismatch/)
+    expect do
+      qualify
+    end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /native artifact.source.ABI mismatch/)
     expect(@calls).to be_empty
     @manifest.dig("provenance", "native_library")["artifact_sha256"] = sha(@native_path)
     write_qualification_evidence
     document = JSON.parse(File.read(@native_provenance)).merge("source_revision" => "b" * 40)
     File.write(@native_provenance, JSON.generate(document))
-    expect { qualify }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /native artifact.source.ABI mismatch/)
+    expect do
+      qualify
+    end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /native artifact.source.ABI mismatch/)
   end
 
   it "rejects auto fallback and backend selection that changes after conversion" do
@@ -107,14 +116,17 @@ RSpec.describe Emfsvg::ResourceCalibration::Qualification do
       @mutate_report = lambda do |value, request|
         value.fetch(phase)["selected"] = "ruby" if request.fetch(:basename).start_with?("auto-")
       end
-      expect { qualify }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /auto conformance identity.selection/)
+      expect do
+        qualify
+      end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /auto conformance identity.selection/)
     end
   end
 
   it "checks ordered warnings, exact valid SVG bytes and corrupt original causes on ruby and native" do
     mutations = [->(value) { value["warnings"] = ["extra warning\n"] },
                  lambda { |value|
-                   value["svg"] = Emfsvg::SpecSupport::CalibrationQualificationFixture::SVG.sub("/>", "><g/></svg>")
+                   value["svg"] =
+                     Eikogram::Emfsvg::SpecSupport::CalibrationQualificationFixture::SVG.sub("/>", "><g/></svg>")
                    value["output_bytes"] = value.fetch("svg").bytesize
                  },
                  ->(value) { value.fetch("exception").fetch("cause")["message"] = "wrong original cause" }]
@@ -125,7 +137,7 @@ RSpec.describe Emfsvg::ResourceCalibration::Qualification do
       end
       expect do
         qualify
-      end.to raise_error(Emfsvg::ResourceCalibration::Rejected, /warning mismatch|SVG digest|exception.cause/)
+      end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /warning mismatch|SVG digest|exception.cause/)
     end
   end
 
@@ -133,18 +145,18 @@ RSpec.describe Emfsvg::ResourceCalibration::Qualification do
     @mutate_report = lambda do |value, request|
       if request.fetch(:basename) == "native-corrupt-0.emf"
         value["svg"] =
-          Emfsvg::SpecSupport::CalibrationQualificationFixture::SVG
+          Eikogram::Emfsvg::SpecSupport::CalibrationQualificationFixture::SVG
       end
     end
-    expect { qualify }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /partial SVG/)
+    expect { qualify }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /partial SVG/)
     @mutate_report = nil
     adapter = qualify
     File.write(@lockfile, "changed lock")
-    expect { adapter.snapshot }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /evidence drift/)
+    expect { adapter.snapshot }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /evidence drift/)
   end
 end
 
-RSpec.describe Emfsvg::ResourceCalibration::QualificationInventory do
+RSpec.describe Eikogram::Emfsvg::ResourceCalibration::QualificationInventory do
   it "projects the pinned real inventory and reviewed ledger without changing manifest bytes" do
     path = File.expand_path("fixtures/parity_manifest.yml", __dir__)
     before = Digest::SHA256.file(path).hexdigest
