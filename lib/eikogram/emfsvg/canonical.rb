@@ -26,8 +26,10 @@ module Eikogram
     #   are separated by one space, commas are dropped, and "(" / ")" bind to
     #   their neighbours, e.g. `translate(0 0)` and `M 1 1 L 2 2 Z`. Compact arc
     #   flags are split (`A10 10 0 0110 10` -> `A 10 10 0 0 1 10 10`).
-    # * libemf2svg typos: the `0.00 00` translate argument is read as 0.
+    #   Dash lengths keep their units and percent signs.
+    # * libemf2svg typos: a split second translate argument `0.00 00` is read as 0.
     # * style: declarations are trimmed and joined with ";" without a trailing ";".
+    #   Numeric properties and dash arrays follow the same rules as attributes.
     # * Input: a binary string is read as UTF-8 bytes; invalid UTF-8 raises
     #   FormatError.
     # * IDs: renamed id1, id2, ... in document order; every url(#...) reference
@@ -62,18 +64,21 @@ module Eikogram
       XML_DECLARATION = %(<?xml version="1.0" encoding="UTF-8"?>\n)
 
       NUMBER = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/
+      # Match CSS arguments and operands without touching digits in identifiers.
+      CSS_NUMBER = %r{(?:\A|(?<=[\s,(*/]))#{NUMBER}}
       SIMPLE_NUMBER = /\A(-?)(\d+)(?:\.(\d{0,#{PRECISION}}))?\z/
       NAME = %r{[^\s<>/=!?"']+}
       START_TAG = /<(#{NAME})/
       END_TAG = %r{</(#{NAME})\s*>}
       ATTRIBUTE = /\s*(#{NAME})\s*=\s*(?:"([^"]*)"|'([^']*)')/
+      NAMESPACE = /\Axmlns(?::|\z)/
       URL_REFERENCE = /url\(\s*(["']?)#([^)\s"']+)\1\s*\)/
       ARC_COMMANDS = %w[A a].freeze
       ARC_FLAG_POSITIONS = [3, 4].freeze
       ENTITY = /&(?:#x([0-9a-fA-F]+)|#(\d+)|(amp|lt|gt|quot|apos));/
       NAMED_ENTITIES = { "amp" => "&", "lt" => "<", "gt" => ">", "quot" => '"', "apos" => "'" }.freeze
       PARENTHESES = %w[( )].freeze
-      TYPO_TRANSLATE = /(?<![\d.])0\.00 00(?![\d.])/
+      TYPO_TRANSLATE = /\btranslate\s*\(\s*(#{NUMBER})(?:\s*,\s*|\s+)0\.00 00\s*\)/
 
       Element = Struct.new(:name, :attributes, :children)
 
@@ -136,7 +141,11 @@ module Eikogram
             end
 
             defined << node.attributes["id"] if node.attributes.key?("id")
-            node.attributes.each { |name, value| collect_references(value, referenced, href: href?(name)) }
+            node.attributes.each do |name, value|
+              next if NAMESPACE.match?(name)
+
+              collect_references(value, referenced, href: href?(name))
+            end
             stack.concat(node.children.reverse)
           end
           generated_names(defined.uniq, (referenced - defined).to_h { |name| [name, true] })
@@ -294,12 +303,14 @@ module Eikogram
         end
 
         def canonical_value(name, value)
+          return value if NAMESPACE.match?(name)
+
           local = name.split(":").last
           return @ids.fetch(value, value) if name == "id"
           return reference(value) if local == "href"
           return style(value) if local == "style"
           return list(local, value) if LIST_ATTRIBUTES.include?(local)
-          return value.strip.gsub(NUMBER) { |token| Canonical.number(token) } if NUMBER_ATTRIBUTES.include?(local)
+          return numbers(value.strip) if NUMBER_ATTRIBUTES.include?(local)
 
           urls(value)
         end
@@ -323,14 +334,36 @@ module Eikogram
         def style(value)
           urls(value).split(";").filter_map do |declaration|
             property, separator, rest = declaration.partition(":")
-            next if property.strip.empty?
+            property = property.strip
+            next if property.empty?
+            next property if separator.empty?
 
-            separator.empty? ? property.strip : "#{property.strip}:#{rest.strip}"
+            "#{property}:#{style_value(property.downcase, rest.strip)}"
           end.join(";")
         end
 
+        def style_value(property, value)
+          return dash_array(value) if property == "stroke-dasharray"
+          return value unless NUMBER_ATTRIBUTES.include?(property) || property == "transform"
+
+          numbers(value, CSS_NUMBER)
+        end
+
+        def numbers(value, pattern = NUMBER)
+          value.gsub(pattern) { |token| Canonical.number(token) }
+        end
+
+        def dash_array(value)
+          lengths = numbers(value, CSS_NUMBER)
+          return lengths if lengths.include?("(") # Commas in CSS functions delimit arguments.
+
+          lengths.gsub(/[\s,]+/, " ")
+        end
+
         def list(local, value)
-          value = value.gsub(TYPO_TRANSLATE, "0") if local == "transform"
+          return dash_array(value.strip) if local == "stroke-dasharray"
+
+          value = value.gsub(TYPO_TRANSLATE, 'translate(\1 0)') if local == "transform"
           word = local == "d" ? /[A-Za-z]/ : /[A-Za-z]+/
           scanner = StringScanner.new(value)
           out = +""

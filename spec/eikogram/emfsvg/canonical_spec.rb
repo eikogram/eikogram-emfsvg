@@ -96,6 +96,36 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
         .to eq(%(<g transform="matrix(1 0 0 1 0 0) scale(2)"/>\n))
     end
 
+    it "keeps separate zero arguments even next to a malformed translate" do
+      svg = %(<g transform="matrix(1 0.00 00 1 0 0) translate(0.00 00) translate(0.0000, 0.00 00) scale(0.00 00)"/>)
+
+      expect(body(svg)).to eq(%(<g transform="matrix(1 0 0 1 0 0) translate(0 0) translate(0 0) scale(0 0)"/>\n))
+    end
+
+    it "keeps units attached to dash lengths while normalising numbers and separators" do
+      svg = %(<path stroke-dasharray=" 5px,10%  2.5000em, 3e-1mm,4.0 "/>)
+      once = canonical(svg)
+
+      expect(once).to end_with(%(<path stroke-dasharray="5px 10% 2.5em 0.3mm 4"/>\n))
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "normalises inline numeric properties and dash lengths without changing other CSS values" do
+      svg = %(<path id="paint" style="stroke-width:1.0000;opacity:-0.0000; font-size: 12.5000px !important; ) +
+            %(stroke-dasharray: 5.0px,10.00%; fill:url(#paint);color:#000123;font-family:Font 2.0;"/>)
+      once = canonical(svg)
+
+      expect(once).to end_with(%(<path id="id1" style="stroke-width:1;opacity:0;font-size:12.5px !important;) +
+                               %(stroke-dasharray:5px 10%;fill:url(#id1);color:#000123;font-family:Font 2.0"/>\n))
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "normalises CSS function arguments without rewriting identifiers or removing commas" do
+      svg = %(<g style="opacity:var(--fade01, .5000);transform:translate(1.5000px, -0.00%) scale(2.0)"/>)
+
+      expect(body(svg)).to eq(%(<g style="opacity:var(--fade01, 0.5);transform:translate(1.5px, 0%) scale(2)"/>\n))
+    end
+
     it "leaves non-numeric attributes alone" do
       expect(body(%(<svg version="1.10" font-family="Arial 2.0"/>)))
         .to eq(%(<svg font-family="Arial 2.0" version="1.10"/>\n))
@@ -204,6 +234,22 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
   end
 
   describe "namespaces" do
+    it "keeps namespace URIs intact when prefixes match SVG attributes" do
+      svg = %(<svg xmlns:d="http://example.org/d" xmlns:x="http://example.org/01.00" x="01.00"><d:item/></svg>)
+
+      expect(body(svg)).to eq(<<~SVG)
+        <svg xmlns:d="http://example.org/d" xmlns:x="http://example.org/01.00" x="1">
+        <d:item/>
+        </svg>
+      SVG
+    end
+
+    it "does not interpret namespace URIs as ID references" do
+      svg = %(<svg xmlns="urn:url(#paint)" xmlns:href="#id1" id="paint"/>)
+
+      expect(body(svg)).to eq(%(<svg xmlns="urn:url(#paint)" xmlns:href="#id1" id="id1"/>\n))
+    end
+
     it "keeps namespace prefixes on elements and attributes" do
       svg = %(<svg:svg xmlns:svg="http://www.w3.org/2000/svg" xmlns:xlink="L">) +
             %(<svg:image xlink:href="data:x" width="2.0"/></svg:svg>)
