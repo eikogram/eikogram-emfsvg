@@ -32,6 +32,7 @@ module Eikogram
     autoload :Runtime, "eikogram/emfsvg/runtime"
     autoload :RuntimeSteps, "eikogram/emfsvg/runtime_steps"
     autoload :Coverage, "eikogram/emfsvg/coverage"
+    autoload :Visitors, "eikogram/emfsvg/visitors"
 
     const_get(:Error)
 
