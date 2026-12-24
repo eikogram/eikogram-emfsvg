@@ -21,15 +21,16 @@ RSpec.describe "canonical serialization" do
   }.freeze
 
   describe "EMF to SVG over the parity corpus" do
-    corpus_ready = ENV.key?("EMF_FIXTURE_ROOT") && ENV.key?("EMFSVG_FONT_CONTRACT")
-    font_provider = corpus_ready ? FontQualification.for_corpus.font_provider : nil
+    corpus_ready = ENV.key?("EMF_FIXTURE_ROOT")
     emf_paths = corpus_ready ? Eikogram::Emfsvg::SpecSupport::ParityCorpus.new.source_paths : []
+    # Determinism does not depend on which fonts are installed, so the
+    # qualified font set is used when CI provides it and is optional otherwise.
+    font_provider = ENV.key?("EMFSVG_FONT_CONTRACT") ? FontQualification.for_corpus.font_provider : nil
 
     # The corpus is external test data. A missing corpus must fail loudly, but
     # only this example, so the file still loads without it.
-    it "needs EMF_FIXTURE_ROOT and EMFSVG_FONT_CONTRACT to cover the corpus" do
-      expect(corpus_ready).to be(true),
-                              "set EMF_FIXTURE_ROOT and EMFSVG_FONT_CONTRACT (see spec/fixtures/README.adoc)"
+    it "needs EMF_FIXTURE_ROOT to cover the corpus" do
+      expect(corpus_ready).to be(true), "set EMF_FIXTURE_ROOT (see spec/fixtures/README.adoc)"
       expect(emf_paths).not_to be_empty
     end
 
