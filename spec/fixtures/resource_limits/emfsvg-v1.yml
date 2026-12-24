@@ -1,9 +1,9 @@
 ---
 schema_version: 1
 provenance:
-  manifest_sha256: ef748cd1e29dcc231ddfc6f4de47cf6120af8c6dab25be609508a0e8f0f737bc
+  manifest_sha256: 7d8e405f28594bdbdaab00ac1c1b9a1b4eedb8a380bb55ddc70670f6a6c31325
   emfsvg_revision: 09ec2695085c25a7604c06816f1d77a56a13c6a6
-  emfsvg_source_sha256: 7abbe570aade5da70fd9ddff2a4342b0a0bbb98f5ee440115cafa3fc02d9fd1c
+  emfsvg_source_sha256: b3b581caf60cfe1178c71a12ca67c0fe0aee55f1336bfde5394838cfdef8d856
   runtime:
     version: 0.2.2
     package_sha256: cf9f8d3d6cf3ef161e69985cd98c37a68a20227e0e4022d6cd0c010097a70cc7
@@ -218,9 +218,9 @@ samples:
   output_bytes: 20510
   warnings: []
   exception:
-  elapsed_seconds: 1.143815461999992
-  rss_peak_kib: 59776
-  as_peak_kib: 652840
+  elapsed_seconds: 0.9615748179999741
+  rss_peak_kib: 61220
+  as_peak_kib: 654264
   exitstatus: 0
   signal:
   safe: true
@@ -234,9 +234,9 @@ samples:
   output_bytes: 20510
   warnings: []
   exception:
-  elapsed_seconds: 1.1422333609999953
-  rss_peak_kib: 59800
-  as_peak_kib: 653020
+  elapsed_seconds: 0.9950929160000044
+  rss_peak_kib: 61332
+  as_peak_kib: 654448
   exitstatus: 0
   signal:
   safe: true
@@ -250,9 +250,9 @@ samples:
   output_bytes: 20510
   warnings: []
   exception:
-  elapsed_seconds: 1.1418488040000057
-  rss_peak_kib: 59788
-  as_peak_kib: 652824
+  elapsed_seconds: 0.9564311389999887
+  rss_peak_kib: 61288
+  as_peak_kib: 654256
   exitstatus: 0
   signal:
   safe: true
@@ -266,9 +266,9 @@ samples:
   output_bytes: 211503
   warnings: []
   exception:
-  elapsed_seconds: 1.0536338490000219
-  rss_peak_kib: 53880
-  as_peak_kib: 515780
+  elapsed_seconds: 0.8869965480000133
+  rss_peak_kib: 55184
+  as_peak_kib: 516792
   exitstatus: 0
   signal:
   safe: true
@@ -282,9 +282,9 @@ samples:
   output_bytes: 211503
   warnings: []
   exception:
-  elapsed_seconds: 1.0159179679999966
-  rss_peak_kib: 54100
-  as_peak_kib: 516000
+  elapsed_seconds: 0.9152116690000014
+  rss_peak_kib: 54616
+  as_peak_kib: 516828
   exitstatus: 0
   signal:
   safe: true
@@ -298,504 +298,9 @@ samples:
   output_bytes: 211503
   warnings: []
   exception:
-  elapsed_seconds: 1.0176648320000083
-  rss_peak_kib: 53692
-  as_peak_kib: 515996
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf/test-002.emf
-  repetition: 1
-  input_bytes: 52416
-  output_bytes: 253867
-  warnings: []
-  exception:
-  elapsed_seconds: 1.0259986869999977
-  rss_peak_kib: 53844
-  as_peak_kib: 516096
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf/test-002.emf
-  repetition: 2
-  input_bytes: 52416
-  output_bytes: 253867
-  warnings: []
-  exception:
-  elapsed_seconds: 1.0389937429999918
-  rss_peak_kib: 53572
-  as_peak_kib: 515852
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf/test-002.emf
-  repetition: 3
-  input_bytes: 52416
-  output_bytes: 253867
-  warnings: []
-  exception:
-  elapsed_seconds: 1.032734849999997
-  rss_peak_kib: 53572
-  as_peak_kib: 515848
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf/test-003.emf
-  repetition: 1
-  input_bytes: 52668
-  output_bytes: 254476
-  warnings: []
-  exception:
-  elapsed_seconds: 1.0252710670000056
-  rss_peak_kib: 53820
-  as_peak_kib: 516092
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf/test-003.emf
-  repetition: 2
-  input_bytes: 52668
-  output_bytes: 254476
-  warnings: []
-  exception:
-  elapsed_seconds: 1.015136474000002
-  rss_peak_kib: 54360
-  as_peak_kib: 516116
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf/test-003.emf
-  repetition: 3
-  input_bytes: 52668
-  output_bytes: 254476
-  warnings: []
-  exception:
-  elapsed_seconds: 1.0289376510000068
-  rss_peak_kib: 54396
-  as_peak_kib: 516140
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf/test-004.emf
-  repetition: 1
-  input_bytes: 92840
-  output_bytes: 484248
-  warnings: []
-  exception:
-  elapsed_seconds: 1.0848902659999737
-  rss_peak_kib: 55264
-  as_peak_kib: 518048
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf/test-004.emf
-  repetition: 2
-  input_bytes: 92840
-  output_bytes: 484248
-  warnings: []
-  exception:
-  elapsed_seconds: 1.0786404149999953
-  rss_peak_kib: 54924
-  as_peak_kib: 518068
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf/test-004.emf
-  repetition: 3
-  input_bytes: 92840
-  output_bytes: 484248
-  warnings: []
-  exception:
-  elapsed_seconds: 1.0682966619999945
-  rss_peak_kib: 55028
-  as_peak_kib: 518048
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-ea/EA-test-file-001.emf
-  repetition: 1
-  input_bytes: 18884
-  output_bytes: 13792
-  warnings: []
-  exception:
-  elapsed_seconds: 0.985055960000011
-  rss_peak_kib: 53084
-  as_peak_kib: 514592
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-ea/EA-test-file-001.emf
-  repetition: 2
-  input_bytes: 18884
-  output_bytes: 13792
-  warnings: []
-  exception:
-  elapsed_seconds: 0.9844079140000019
-  rss_peak_kib: 54192
-  as_peak_kib: 515732
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-ea/EA-test-file-001.emf
-  repetition: 3
-  input_bytes: 18884
-  output_bytes: 13792
-  warnings: []
-  exception:
-  elapsed_seconds: 0.9857264479999799
-  rss_peak_kib: 53208
-  as_peak_kib: 514600
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-ea/EA-test-file-002.emf
-  repetition: 1
-  input_bytes: 89048
-  output_bytes: 122588
-  warnings: []
-  exception:
-  elapsed_seconds: 1.0997663050000028
-  rss_peak_kib: 55516
-  as_peak_kib: 517152
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-ea/EA-test-file-002.emf
-  repetition: 2
-  input_bytes: 89048
-  output_bytes: 122588
-  warnings: []
-  exception:
-  elapsed_seconds: 1.100786075000002
-  rss_peak_kib: 54992
-  as_peak_kib: 516688
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-ea/EA-test-file-002.emf
-  repetition: 3
-  input_bytes: 89048
-  output_bytes: 122588
-  warnings: []
-  exception:
-  elapsed_seconds: 1.113498146000012
-  rss_peak_kib: 55620
-  as_peak_kib: 517152
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-ea/EA-test-file-003.emf
-  repetition: 1
-  input_bytes: 14752
-  output_bytes: 9132
-  warnings: []
-  exception:
-  elapsed_seconds: 0.9900551690000157
-  rss_peak_kib: 53012
-  as_peak_kib: 514576
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-ea/EA-test-file-003.emf
-  repetition: 2
-  input_bytes: 14752
-  output_bytes: 9132
-  warnings: []
-  exception:
-  elapsed_seconds: 0.9991911459999869
-  rss_peak_kib: 53048
-  as_peak_kib: 514580
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-ea/EA-test-file-003.emf
-  repetition: 3
-  input_bytes: 14752
-  output_bytes: 9132
-  warnings: []
-  exception:
-  elapsed_seconds: 0.9899347319999947
-  rss_peak_kib: 53864
-  as_peak_kib: 515348
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/simple/image1.emf
-  repetition: 1
-  input_bytes: 92904
-  output_bytes: 39849
-  warnings: []
-  exception:
-  elapsed_seconds: 1.1525978159999966
-  rss_peak_kib: 56196
-  as_peak_kib: 517580
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/simple/image1.emf
-  repetition: 2
-  input_bytes: 92904
-  output_bytes: 39849
-  warnings: []
-  exception:
-  elapsed_seconds: 1.151982098000019
-  rss_peak_kib: 56132
-  as_peak_kib: 517592
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/simple/image1.emf
-  repetition: 3
-  input_bytes: 92904
-  output_bytes: 39849
-  warnings: []
-  exception:
-  elapsed_seconds: 1.1624949870000023
-  rss_peak_kib: 56040
-  as_peak_kib: 517336
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215338.emf
-  repetition: 1
-  input_bytes: 1444
-  output_bytes: 0
-  warnings: []
-  exception:
-    class: Eikogram::Emfsvg::ParseError
-    message: truncated EMF header (claimed 59296, got 1444)
-    cause:
-      class: Eikogram::Emf::FormatError
-      message: truncated EMF header (claimed 59296, got 1444)
-  elapsed_seconds: 0.8651310600000102
-  rss_peak_kib: 51476
-  as_peak_kib: 513076
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215338.emf
-  repetition: 2
-  input_bytes: 1444
-  output_bytes: 0
-  warnings: []
-  exception:
-    class: Eikogram::Emfsvg::ParseError
-    message: truncated EMF header (claimed 59296, got 1444)
-    cause:
-      class: Eikogram::Emf::FormatError
-      message: truncated EMF header (claimed 59296, got 1444)
-  elapsed_seconds: 0.8718014729999766
-  rss_peak_kib: 51444
-  as_peak_kib: 513080
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215338.emf
-  repetition: 3
-  input_bytes: 1444
-  output_bytes: 0
-  warnings: []
-  exception:
-    class: Eikogram::Emfsvg::ParseError
-    message: truncated EMF header (claimed 59296, got 1444)
-    cause:
-      class: Eikogram::Emf::FormatError
-      message: truncated EMF header (claimed 59296, got 1444)
-  elapsed_seconds: 0.854844436999997
-  rss_peak_kib: 51344
-  as_peak_kib: 512960
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215339.emf
-  repetition: 1
-  input_bytes: 144416
-  output_bytes: 116191
-  warnings: []
-  exception:
-  elapsed_seconds: 1.1858519700000159
-  rss_peak_kib: 60984
-  as_peak_kib: 653112
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215339.emf
-  repetition: 2
-  input_bytes: 144416
-  output_bytes: 116191
-  warnings: []
-  exception:
-  elapsed_seconds: 1.185200707000007
-  rss_peak_kib: 61068
-  as_peak_kib: 652984
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215339.emf
-  repetition: 3
-  input_bytes: 144416
-  output_bytes: 116191
-  warnings: []
-  exception:
-  elapsed_seconds: 1.182880842000003
-  rss_peak_kib: 61052
-  as_peak_kib: 653084
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215358.emf
-  repetition: 1
-  input_bytes: 53120
-  output_bytes: 198813
-  warnings: []
-  exception:
-  elapsed_seconds: 1.0496746740000162
-  rss_peak_kib: 54768
-  as_peak_kib: 516304
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215358.emf
-  repetition: 2
-  input_bytes: 53120
-  output_bytes: 198813
-  warnings: []
-  exception:
-  elapsed_seconds: 1.058964661999994
-  rss_peak_kib: 54360
-  as_peak_kib: 515968
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215358.emf
-  repetition: 3
-  input_bytes: 53120
-  output_bytes: 198813
-  warnings: []
-  exception:
-  elapsed_seconds: 1.0560893709999846
+  elapsed_seconds: 0.8868320329999904
   rss_peak_kib: 55016
-  as_peak_kib: 516324
+  as_peak_kib: 516828
   exitstatus: 0
   signal:
   safe: true
@@ -803,15 +308,15 @@ samples:
     rss: "/proc/status"
     time: monotonic parent watchdog
     address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215400.emf
+- case: spec/fixtures/emf/test-002.emf
   repetition: 1
-  input_bytes: 912
-  output_bytes: 2452
+  input_bytes: 52416
+  output_bytes: 253867
   warnings: []
   exception:
-  elapsed_seconds: 0.9493120580000038
-  rss_peak_kib: 52912
-  as_peak_kib: 514432
+  elapsed_seconds: 0.8704148770000018
+  rss_peak_kib: 54740
+  as_peak_kib: 516876
   exitstatus: 0
   signal:
   safe: true
@@ -819,15 +324,15 @@ samples:
     rss: "/proc/status"
     time: monotonic parent watchdog
     address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215400.emf
+- case: spec/fixtures/emf/test-002.emf
   repetition: 2
-  input_bytes: 912
-  output_bytes: 2452
+  input_bytes: 52416
+  output_bytes: 253867
   warnings: []
   exception:
-  elapsed_seconds: 0.9320269589999839
-  rss_peak_kib: 52940
-  as_peak_kib: 514560
+  elapsed_seconds: 0.8535280639999883
+  rss_peak_kib: 57428
+  as_peak_kib: 519084
   exitstatus: 0
   signal:
   safe: true
@@ -835,15 +340,15 @@ samples:
     rss: "/proc/status"
     time: monotonic parent watchdog
     address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215400.emf
+- case: spec/fixtures/emf/test-002.emf
   repetition: 3
-  input_bytes: 912
-  output_bytes: 2452
+  input_bytes: 52416
+  output_bytes: 253867
   warnings: []
   exception:
-  elapsed_seconds: 0.9624558280000031
-  rss_peak_kib: 52936
-  as_peak_kib: 514544
+  elapsed_seconds: 0.8763608940000154
+  rss_peak_kib: 55228
+  as_peak_kib: 516980
   exitstatus: 0
   signal:
   safe: true
@@ -851,15 +356,15 @@ samples:
     rss: "/proc/status"
     time: monotonic parent watchdog
     address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215425.emf
+- case: spec/fixtures/emf/test-003.emf
   repetition: 1
-  input_bytes: 1880
-  output_bytes: 5535
+  input_bytes: 52668
+  output_bytes: 254476
   warnings: []
   exception:
-  elapsed_seconds: 0.9470014030000016
-  rss_peak_kib: 52736
-  as_peak_kib: 514320
+  elapsed_seconds: 0.8733432629999811
+  rss_peak_kib: 55464
+  as_peak_kib: 516984
   exitstatus: 0
   signal:
   safe: true
@@ -867,15 +372,15 @@ samples:
     rss: "/proc/status"
     time: monotonic parent watchdog
     address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215425.emf
+- case: spec/fixtures/emf/test-003.emf
   repetition: 2
-  input_bytes: 1880
-  output_bytes: 5535
+  input_bytes: 52668
+  output_bytes: 254476
   warnings: []
   exception:
-  elapsed_seconds: 0.9591586929999778
-  rss_peak_kib: 52068
-  as_peak_kib: 513596
+  elapsed_seconds: 0.872955356999995
+  rss_peak_kib: 55352
+  as_peak_kib: 517004
   exitstatus: 0
   signal:
   safe: true
@@ -883,15 +388,15 @@ samples:
     rss: "/proc/status"
     time: monotonic parent watchdog
     address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215425.emf
+- case: spec/fixtures/emf/test-003.emf
   repetition: 3
-  input_bytes: 1880
-  output_bytes: 5535
+  input_bytes: 52668
+  output_bytes: 254476
   warnings: []
   exception:
-  elapsed_seconds: 0.9494969790000027
-  rss_peak_kib: 52032
-  as_peak_kib: 513596
+  elapsed_seconds: 0.9145242939999889
+  rss_peak_kib: 55236
+  as_peak_kib: 516988
   exitstatus: 0
   signal:
   safe: true
@@ -899,20 +404,15 @@ samples:
     rss: "/proc/status"
     time: monotonic parent watchdog
     address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215428.emf
+- case: spec/fixtures/emf/test-004.emf
   repetition: 1
-  input_bytes: 1460
-  output_bytes: 0
+  input_bytes: 92840
+  output_bytes: 484248
   warnings: []
   exception:
-    class: Eikogram::Emfsvg::ParseError
-    message: unrecognised format (first uint32=0x00000073)
-    cause:
-      class: Eikogram::Emf::FormatError
-      message: unrecognised format (first uint32=0x00000073)
-  elapsed_seconds: 0.874355922999996
-  rss_peak_kib: 51076
-  as_peak_kib: 513076
+  elapsed_seconds: 0.9239073569999903
+  rss_peak_kib: 58876
+  as_peak_kib: 520360
   exitstatus: 0
   signal:
   safe: true
@@ -920,20 +420,15 @@ samples:
     rss: "/proc/status"
     time: monotonic parent watchdog
     address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215428.emf
+- case: spec/fixtures/emf/test-004.emf
   repetition: 2
-  input_bytes: 1460
-  output_bytes: 0
+  input_bytes: 92840
+  output_bytes: 484248
   warnings: []
   exception:
-    class: Eikogram::Emfsvg::ParseError
-    message: unrecognised format (first uint32=0x00000073)
-    cause:
-      class: Eikogram::Emf::FormatError
-      message: unrecognised format (first uint32=0x00000073)
-  elapsed_seconds: 0.8670857829999932
-  rss_peak_kib: 50904
-  as_peak_kib: 512964
+  elapsed_seconds: 0.9131965230000105
+  rss_peak_kib: 58752
+  as_peak_kib: 520272
   exitstatus: 0
   signal:
   safe: true
@@ -941,20 +436,15 @@ samples:
     rss: "/proc/status"
     time: monotonic parent watchdog
     address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215428.emf
+- case: spec/fixtures/emf/test-004.emf
   repetition: 3
-  input_bytes: 1460
-  output_bytes: 0
+  input_bytes: 92840
+  output_bytes: 484248
   warnings: []
   exception:
-    class: Eikogram::Emfsvg::ParseError
-    message: unrecognised format (first uint32=0x00000073)
-    cause:
-      class: Eikogram::Emf::FormatError
-      message: unrecognised format (first uint32=0x00000073)
-  elapsed_seconds: 0.8758264850000046
-  rss_peak_kib: 51048
-  as_peak_kib: 513080
+  elapsed_seconds: 0.925625961999998
+  rss_peak_kib: 57784
+  as_peak_kib: 519588
   exitstatus: 0
   signal:
   safe: true
@@ -962,15 +452,15 @@ samples:
     rss: "/proc/status"
     time: monotonic parent watchdog
     address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-140817.emf
+- case: spec/fixtures/emf-ea/EA-test-file-001.emf
   repetition: 1
-  input_bytes: 11112
-  output_bytes: 22210
+  input_bytes: 18884
+  output_bytes: 13792
   warnings: []
   exception:
-  elapsed_seconds: 1.0108570989999919
-  rss_peak_kib: 52512
-  as_peak_kib: 513992
+  elapsed_seconds: 0.8460257119999994
+  rss_peak_kib: 55844
+  as_peak_kib: 517224
   exitstatus: 0
   signal:
   safe: true
@@ -978,15 +468,15 @@ samples:
     rss: "/proc/status"
     time: monotonic parent watchdog
     address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-140817.emf
+- case: spec/fixtures/emf-ea/EA-test-file-001.emf
   repetition: 2
-  input_bytes: 11112
-  output_bytes: 22210
+  input_bytes: 18884
+  output_bytes: 13792
   warnings: []
   exception:
-  elapsed_seconds: 0.9885681979999958
-  rss_peak_kib: 52516
-  as_peak_kib: 513988
+  elapsed_seconds: 0.8626741409999852
+  rss_peak_kib: 55936
+  as_peak_kib: 517288
   exitstatus: 0
   signal:
   safe: true
@@ -994,15 +484,15 @@ samples:
     rss: "/proc/status"
     time: monotonic parent watchdog
     address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-140817.emf
+- case: spec/fixtures/emf-ea/EA-test-file-001.emf
   repetition: 3
-  input_bytes: 11112
-  output_bytes: 22210
+  input_bytes: 18884
+  output_bytes: 13792
   warnings: []
   exception:
-  elapsed_seconds: 0.9782414549999885
-  rss_peak_kib: 52040
-  as_peak_kib: 513484
+  elapsed_seconds: 0.853269417000007
+  rss_peak_kib: 55900
+  as_peak_kib: 517304
   exitstatus: 0
   signal:
   safe: true
@@ -1010,15 +500,15 @@ samples:
     rss: "/proc/status"
     time: monotonic parent watchdog
     address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-160856.emf
+- case: spec/fixtures/emf-ea/EA-test-file-002.emf
   repetition: 1
-  input_bytes: 144416
-  output_bytes: 141447
+  input_bytes: 89048
+  output_bytes: 122588
   warnings: []
   exception:
-  elapsed_seconds: 1.1924188119999997
-  rss_peak_kib: 69696
-  as_peak_kib: 655628
+  elapsed_seconds: 0.9386987210000086
+  rss_peak_kib: 58344
+  as_peak_kib: 519776
   exitstatus: 0
   signal:
   safe: true
@@ -1026,15 +516,15 @@ samples:
     rss: "/proc/status"
     time: monotonic parent watchdog
     address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-160856.emf
+- case: spec/fixtures/emf-ea/EA-test-file-002.emf
   repetition: 2
-  input_bytes: 144416
-  output_bytes: 141447
+  input_bytes: 89048
+  output_bytes: 122588
   warnings: []
   exception:
-  elapsed_seconds: 1.2127141450000067
-  rss_peak_kib: 69824
-  as_peak_kib: 655860
+  elapsed_seconds: 0.9189954759999921
+  rss_peak_kib: 58696
+  as_peak_kib: 520180
   exitstatus: 0
   signal:
   safe: true
@@ -1042,62 +532,14 @@ samples:
     rss: "/proc/status"
     time: monotonic parent watchdog
     address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-160856.emf
+- case: spec/fixtures/emf-ea/EA-test-file-002.emf
   repetition: 3
-  input_bytes: 144416
-  output_bytes: 141447
+  input_bytes: 89048
+  output_bytes: 122588
   warnings: []
   exception:
-  elapsed_seconds: 1.195052024000006
-  rss_peak_kib: 69780
-  as_peak_kib: 655588
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-163010.emf
-  repetition: 1
-  input_bytes: 201616
-  output_bytes: 248
-  warnings: []
-  exception:
-  elapsed_seconds: 1.1828774770000052
-  rss_peak_kib: 58572
-  as_peak_kib: 520168
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-163010.emf
-  repetition: 2
-  input_bytes: 201616
-  output_bytes: 248
-  warnings: []
-  exception:
-  elapsed_seconds: 1.1531353499999852
-  rss_peak_kib: 58744
-  as_peak_kib: 520228
-  exitstatus: 0
-  signal:
-  safe: true
-  mechanism:
-    rss: "/proc/status"
-    time: monotonic parent watchdog
-    address_space: child RLIMIT_AS
-- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-163010.emf
-  repetition: 3
-  input_bytes: 201616
-  output_bytes: 248
-  warnings: []
-  exception:
-  elapsed_seconds: 1.1407333739999785
-  rss_peak_kib: 58832
+  elapsed_seconds: 0.9039743120000026
+  rss_peak_kib: 58636
   as_peak_kib: 520176
   exitstatus: 0
   signal:
@@ -1106,15 +548,573 @@ samples:
     rss: "/proc/status"
     time: monotonic parent watchdog
     address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-ea/EA-test-file-003.emf
+  repetition: 1
+  input_bytes: 14752
+  output_bytes: 9132
+  warnings: []
+  exception:
+  elapsed_seconds: 0.8431974610000168
+  rss_peak_kib: 55584
+  as_peak_kib: 517032
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-ea/EA-test-file-003.emf
+  repetition: 2
+  input_bytes: 14752
+  output_bytes: 9132
+  warnings: []
+  exception:
+  elapsed_seconds: 0.8154330479999885
+  rss_peak_kib: 55780
+  as_peak_kib: 517192
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-ea/EA-test-file-003.emf
+  repetition: 3
+  input_bytes: 14752
+  output_bytes: 9132
+  warnings: []
+  exception:
+  elapsed_seconds: 0.8565550880000217
+  rss_peak_kib: 55604
+  as_peak_kib: 517012
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/simple/image1.emf
+  repetition: 1
+  input_bytes: 92904
+  output_bytes: 39849
+  warnings: []
+  exception:
+  elapsed_seconds: 1.0272309329999985
+  rss_peak_kib: 57312
+  as_peak_kib: 518688
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/simple/image1.emf
+  repetition: 2
+  input_bytes: 92904
+  output_bytes: 39849
+  warnings: []
+  exception:
+  elapsed_seconds: 1.008154960000013
+  rss_peak_kib: 57256
+  as_peak_kib: 518644
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/simple/image1.emf
+  repetition: 3
+  input_bytes: 92904
+  output_bytes: 39849
+  warnings: []
+  exception:
+  elapsed_seconds: 0.9957795349999969
+  rss_peak_kib: 57252
+  as_peak_kib: 518576
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215338.emf
+  repetition: 1
+  input_bytes: 1444
+  output_bytes: 0
+  warnings: []
+  exception:
+    class: Eikogram::Emfsvg::ParseError
+    message: truncated EMF header (claimed 59296, got 1444)
+    cause:
+      class: Eikogram::Emf::FormatError
+      message: truncated EMF header (claimed 59296, got 1444)
+  elapsed_seconds: 0.8223856129999945
+  rss_peak_kib: 52704
+  as_peak_kib: 514296
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215338.emf
+  repetition: 2
+  input_bytes: 1444
+  output_bytes: 0
+  warnings: []
+  exception:
+    class: Eikogram::Emfsvg::ParseError
+    message: truncated EMF header (claimed 59296, got 1444)
+    cause:
+      class: Eikogram::Emf::FormatError
+      message: truncated EMF header (claimed 59296, got 1444)
+  elapsed_seconds: 0.7414201770000091
+  rss_peak_kib: 52720
+  as_peak_kib: 514292
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215338.emf
+  repetition: 3
+  input_bytes: 1444
+  output_bytes: 0
+  warnings: []
+  exception:
+    class: Eikogram::Emfsvg::ParseError
+    message: truncated EMF header (claimed 59296, got 1444)
+    cause:
+      class: Eikogram::Emf::FormatError
+      message: truncated EMF header (claimed 59296, got 1444)
+  elapsed_seconds: 0.8038427010000078
+  rss_peak_kib: 52764
+  as_peak_kib: 514316
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215339.emf
+  repetition: 1
+  input_bytes: 144416
+  output_bytes: 116191
+  warnings: []
+  exception:
+  elapsed_seconds: 0.9647621109999989
+  rss_peak_kib: 64596
+  as_peak_kib: 654156
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215339.emf
+  repetition: 2
+  input_bytes: 144416
+  output_bytes: 116191
+  warnings: []
+  exception:
+  elapsed_seconds: 0.9888810249999835
+  rss_peak_kib: 63780
+  as_peak_kib: 654268
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215339.emf
+  repetition: 3
+  input_bytes: 144416
+  output_bytes: 116191
+  warnings: []
+  exception:
+  elapsed_seconds: 1.0286039450000146
+  rss_peak_kib: 64416
+  as_peak_kib: 653884
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215358.emf
+  repetition: 1
+  input_bytes: 53120
+  output_bytes: 198813
+  warnings: []
+  exception:
+  elapsed_seconds: 0.8856588820000013
+  rss_peak_kib: 57444
+  as_peak_kib: 518960
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215358.emf
+  repetition: 2
+  input_bytes: 53120
+  output_bytes: 198813
+  warnings: []
+  exception:
+  elapsed_seconds: 0.873302496000008
+  rss_peak_kib: 58104
+  as_peak_kib: 519600
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215358.emf
+  repetition: 3
+  input_bytes: 53120
+  output_bytes: 198813
+  warnings: []
+  exception:
+  elapsed_seconds: 0.8127694080000083
+  rss_peak_kib: 58012
+  as_peak_kib: 519536
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215400.emf
+  repetition: 1
+  input_bytes: 912
+  output_bytes: 2452
+  warnings: []
+  exception:
+  elapsed_seconds: 0.8163625630000126
+  rss_peak_kib: 53916
+  as_peak_kib: 515532
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215400.emf
+  repetition: 2
+  input_bytes: 912
+  output_bytes: 2452
+  warnings: []
+  exception:
+  elapsed_seconds: 0.8421780239999919
+  rss_peak_kib: 53532
+  as_peak_kib: 514852
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215400.emf
+  repetition: 3
+  input_bytes: 912
+  output_bytes: 2452
+  warnings: []
+  exception:
+  elapsed_seconds: 0.8147165130000076
+  rss_peak_kib: 53464
+  as_peak_kib: 514860
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215425.emf
+  repetition: 1
+  input_bytes: 1880
+  output_bytes: 5535
+  warnings: []
+  exception:
+  elapsed_seconds: 0.8110940450000044
+  rss_peak_kib: 53288
+  as_peak_kib: 514716
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215425.emf
+  repetition: 2
+  input_bytes: 1880
+  output_bytes: 5535
+  warnings: []
+  exception:
+  elapsed_seconds: 0.8048870420000185
+  rss_peak_kib: 54672
+  as_peak_kib: 516168
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215425.emf
+  repetition: 3
+  input_bytes: 1880
+  output_bytes: 5535
+  warnings: []
+  exception:
+  elapsed_seconds: 0.8584109589999969
+  rss_peak_kib: 53300
+  as_peak_kib: 514728
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215428.emf
+  repetition: 1
+  input_bytes: 1460
+  output_bytes: 0
+  warnings: []
+  exception:
+    class: Eikogram::Emfsvg::ParseError
+    message: unrecognised format (first uint32=0x00000073)
+    cause:
+      class: Eikogram::Emf::FormatError
+      message: unrecognised format (first uint32=0x00000073)
+  elapsed_seconds: 0.7522071510000217
+  rss_peak_kib: 52260
+  as_peak_kib: 514300
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215428.emf
+  repetition: 2
+  input_bytes: 1460
+  output_bytes: 0
+  warnings: []
+  exception:
+    class: Eikogram::Emfsvg::ParseError
+    message: unrecognised format (first uint32=0x00000073)
+    cause:
+      class: Eikogram::Emf::FormatError
+      message: unrecognised format (first uint32=0x00000073)
+  elapsed_seconds: 0.7136687210000048
+  rss_peak_kib: 52212
+  as_peak_kib: 514300
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-02-215428.emf
+  repetition: 3
+  input_bytes: 1460
+  output_bytes: 0
+  warnings: []
+  exception:
+    class: Eikogram::Emfsvg::ParseError
+    message: unrecognised format (first uint32=0x00000073)
+    cause:
+      class: Eikogram::Emf::FormatError
+      message: unrecognised format (first uint32=0x00000073)
+  elapsed_seconds: 0.7227018839999744
+  rss_peak_kib: 52232
+  as_peak_kib: 514316
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-140817.emf
+  repetition: 1
+  input_bytes: 11112
+  output_bytes: 22210
+  warnings: []
+  exception:
+  elapsed_seconds: 0.8367466740000111
+  rss_peak_kib: 55104
+  as_peak_kib: 516476
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-140817.emf
+  repetition: 2
+  input_bytes: 11112
+  output_bytes: 22210
+  warnings: []
+  exception:
+  elapsed_seconds: 0.8172347230000128
+  rss_peak_kib: 54872
+  as_peak_kib: 516300
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-140817.emf
+  repetition: 3
+  input_bytes: 11112
+  output_bytes: 22210
+  warnings: []
+  exception:
+  elapsed_seconds: 0.8130648380000025
+  rss_peak_kib: 54964
+  as_peak_kib: 516420
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-160856.emf
+  repetition: 1
+  input_bytes: 144416
+  output_bytes: 141447
+  warnings: []
+  exception:
+  elapsed_seconds: 1.0009650579999914
+  rss_peak_kib: 70932
+  as_peak_kib: 655820
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-160856.emf
+  repetition: 2
+  input_bytes: 144416
+  output_bytes: 141447
+  warnings: []
+  exception:
+  elapsed_seconds: 0.952783390999997
+  rss_peak_kib: 71712
+  as_peak_kib: 657952
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-160856.emf
+  repetition: 3
+  input_bytes: 144416
+  output_bytes: 141447
+  warnings: []
+  exception:
+  elapsed_seconds: 0.970350418999999
+  rss_peak_kib: 70992
+  as_peak_kib: 655824
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-163010.emf
+  repetition: 1
+  input_bytes: 201616
+  output_bytes: 248
+  warnings: []
+  exception:
+  elapsed_seconds: 0.9328917209999759
+  rss_peak_kib: 59540
+  as_peak_kib: 520960
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-163010.emf
+  repetition: 2
+  input_bytes: 201616
+  output_bytes: 248
+  warnings: []
+  exception:
+  elapsed_seconds: 0.9358692120000001
+  rss_peak_kib: 59520
+  as_peak_kib: 521008
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
+- case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-163010.emf
+  repetition: 3
+  input_bytes: 201616
+  output_bytes: 248
+  warnings: []
+  exception:
+  elapsed_seconds: 0.9487528279999822
+  rss_peak_kib: 59396
+  as_peak_kib: 520828
+  exitstatus: 0
+  signal:
+  safe: true
+  mechanism:
+    rss: "/proc/status"
+    time: monotonic parent watchdog
+    address_space: child RLIMIT_AS
 - case: spec/fixtures/emf-corrupted/bad_corrupted_2014-12-07-235709.emf
   repetition: 1
   input_bytes: 106632
   output_bytes: 540711
   warnings: []
   exception:
-  elapsed_seconds: 1.1144783189999998
-  rss_peak_kib: 55920
-  as_peak_kib: 518608
+  elapsed_seconds: 0.863177989999997
+  rss_peak_kib: 60080
+  as_peak_kib: 522380
   exitstatus: 0
   signal:
   safe: true
@@ -1128,9 +1128,9 @@ samples:
   output_bytes: 540711
   warnings: []
   exception:
-  elapsed_seconds: 1.111436174000005
-  rss_peak_kib: 55820
-  as_peak_kib: 518616
+  elapsed_seconds: 0.8531070090000128
+  rss_peak_kib: 58992
+  as_peak_kib: 521368
   exitstatus: 0
   signal:
   safe: true
@@ -1144,9 +1144,9 @@ samples:
   output_bytes: 540711
   warnings: []
   exception:
-  elapsed_seconds: 1.0805174779999902
-  rss_peak_kib: 58508
-  as_peak_kib: 520664
+  elapsed_seconds: 0.8105656040000042
+  rss_peak_kib: 60288
+  as_peak_kib: 522384
   exitstatus: 0
   signal:
   safe: true
@@ -1160,9 +1160,9 @@ samples:
   output_bytes: 3510057
   warnings: []
   exception:
-  elapsed_seconds: 2.2128997170000275
-  rss_peak_kib: 110872
-  as_peak_kib: 679676
+  elapsed_seconds: 1.7770731589999968
+  rss_peak_kib: 113076
+  as_peak_kib: 681004
   exitstatus: 0
   signal:
   safe: true
@@ -1176,9 +1176,9 @@ samples:
   output_bytes: 3510057
   warnings: []
   exception:
-  elapsed_seconds: 2.1993788600000244
-  rss_peak_kib: 110888
-  as_peak_kib: 680196
+  elapsed_seconds: 1.7496917029999963
+  rss_peak_kib: 113208
+  as_peak_kib: 680992
   exitstatus: 0
   signal:
   safe: true
@@ -1192,9 +1192,9 @@ samples:
   output_bytes: 3510057
   warnings: []
   exception:
-  elapsed_seconds: 2.1884037650000323
-  rss_peak_kib: 110856
-  as_peak_kib: 680192
+  elapsed_seconds: 1.7288517320000096
+  rss_peak_kib: 113184
+  as_peak_kib: 680972
   exitstatus: 0
   signal:
   safe: true
@@ -1208,9 +1208,9 @@ samples:
   output_bytes: 141139
   warnings: []
   exception:
-  elapsed_seconds: 1.2251928339999836
-  rss_peak_kib: 70796
-  as_peak_kib: 654292
+  elapsed_seconds: 0.9648810299999866
+  rss_peak_kib: 71336
+  as_peak_kib: 656080
   exitstatus: 0
   signal:
   safe: true
@@ -1224,9 +1224,9 @@ samples:
   output_bytes: 141139
   warnings: []
   exception:
-  elapsed_seconds: 1.194455994000009
-  rss_peak_kib: 69848
-  as_peak_kib: 655776
+  elapsed_seconds: 0.963503865000007
+  rss_peak_kib: 71396
+  as_peak_kib: 656176
   exitstatus: 0
   signal:
   safe: true
@@ -1240,9 +1240,9 @@ samples:
   output_bytes: 141139
   warnings: []
   exception:
-  elapsed_seconds: 1.1829885370000284
-  rss_peak_kib: 69768
-  as_peak_kib: 655780
+  elapsed_seconds: 0.9625872549999883
+  rss_peak_kib: 71388
+  as_peak_kib: 656180
   exitstatus: 0
   signal:
   safe: true
@@ -1259,9 +1259,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 1.0386593110000035
-  rss_peak_kib: 53008
-  as_peak_kib: 514352
+  elapsed_seconds: 0.8335176399999966
+  rss_peak_kib: 56144
+  as_peak_kib: 517364
   exitstatus: 0
   signal:
   safe: true
@@ -1278,9 +1278,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 1.0409976880000045
-  rss_peak_kib: 53000
-  as_peak_kib: 514344
+  elapsed_seconds: 0.8332866679999995
+  rss_peak_kib: 56204
+  as_peak_kib: 517360
   exitstatus: 0
   signal:
   safe: true
@@ -1297,9 +1297,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 1.0409714560000225
-  rss_peak_kib: 53068
-  as_peak_kib: 514348
+  elapsed_seconds: 0.8558022290000054
+  rss_peak_kib: 56232
+  as_peak_kib: 517448
   exitstatus: 0
   signal:
   safe: true
@@ -1313,9 +1313,9 @@ samples:
   output_bytes: 638656
   warnings: []
   exception:
-  elapsed_seconds: 1.1781817339999634
-  rss_peak_kib: 63792
-  as_peak_kib: 654872
+  elapsed_seconds: 0.9774209429999985
+  rss_peak_kib: 65156
+  as_peak_kib: 655564
   exitstatus: 0
   signal:
   safe: true
@@ -1329,9 +1329,9 @@ samples:
   output_bytes: 638656
   warnings: []
   exception:
-  elapsed_seconds: 1.17102470399999
-  rss_peak_kib: 63820
-  as_peak_kib: 654868
+  elapsed_seconds: 0.9801981109999929
+  rss_peak_kib: 65136
+  as_peak_kib: 655560
   exitstatus: 0
   signal:
   safe: true
@@ -1345,9 +1345,9 @@ samples:
   output_bytes: 638656
   warnings: []
   exception:
-  elapsed_seconds: 1.161576389000004
-  rss_peak_kib: 65176
-  as_peak_kib: 655732
+  elapsed_seconds: 0.9972071889999938
+  rss_peak_kib: 65088
+  as_peak_kib: 655556
   exitstatus: 0
   signal:
   safe: true
@@ -1361,9 +1361,9 @@ samples:
   output_bytes: 7901
   warnings: []
   exception:
-  elapsed_seconds: 0.9479214360000014
-  rss_peak_kib: 52904
-  as_peak_kib: 514548
+  elapsed_seconds: 0.791179642000003
+  rss_peak_kib: 53344
+  as_peak_kib: 514988
   exitstatus: 0
   signal:
   safe: true
@@ -1377,9 +1377,9 @@ samples:
   output_bytes: 7901
   warnings: []
   exception:
-  elapsed_seconds: 0.955418925999993
-  rss_peak_kib: 52864
-  as_peak_kib: 514408
+  elapsed_seconds: 0.8105491259999837
+  rss_peak_kib: 53272
+  as_peak_kib: 514852
   exitstatus: 0
   signal:
   safe: true
@@ -1393,9 +1393,9 @@ samples:
   output_bytes: 7901
   warnings: []
   exception:
-  elapsed_seconds: 0.9524817180000014
-  rss_peak_kib: 53092
-  as_peak_kib: 514560
+  elapsed_seconds: 0.8376822200000049
+  rss_peak_kib: 53452
+  as_peak_kib: 515020
   exitstatus: 0
   signal:
   safe: true
@@ -1409,9 +1409,9 @@ samples:
   output_bytes: 391207
   warnings: []
   exception:
-  elapsed_seconds: 1.0663111139999728
-  rss_peak_kib: 55628
-  as_peak_kib: 649228
+  elapsed_seconds: 0.8835831840000026
+  rss_peak_kib: 59956
+  as_peak_kib: 653404
   exitstatus: 0
   signal:
   safe: true
@@ -1425,9 +1425,9 @@ samples:
   output_bytes: 391207
   warnings: []
   exception:
-  elapsed_seconds: 1.081278320000024
-  rss_peak_kib: 54804
-  as_peak_kib: 649232
+  elapsed_seconds: 0.8843569729999956
+  rss_peak_kib: 59912
+  as_peak_kib: 653396
   exitstatus: 0
   signal:
   safe: true
@@ -1441,9 +1441,9 @@ samples:
   output_bytes: 391207
   warnings: []
   exception:
-  elapsed_seconds: 1.0603979939999704
-  rss_peak_kib: 55736
-  as_peak_kib: 649232
+  elapsed_seconds: 0.8685564230000011
+  rss_peak_kib: 59984
+  as_peak_kib: 653400
   exitstatus: 0
   signal:
   safe: true
@@ -1460,9 +1460,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 1.0416984280000179
-  rss_peak_kib: 58408
-  as_peak_kib: 652580
+  elapsed_seconds: 0.8430657309999958
+  rss_peak_kib: 58892
+  as_peak_kib: 652732
   exitstatus: 0
   signal:
   safe: true
@@ -1479,9 +1479,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 1.0318571199999838
-  rss_peak_kib: 58328
-  as_peak_kib: 652584
+  elapsed_seconds: 0.8720038149999993
+  rss_peak_kib: 58716
+  as_peak_kib: 652828
   exitstatus: 0
   signal:
   safe: true
@@ -1498,9 +1498,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 1.0599671200000103
-  rss_peak_kib: 58364
-  as_peak_kib: 652548
+  elapsed_seconds: 0.8802682989999937
+  rss_peak_kib: 58704
+  as_peak_kib: 652740
   exitstatus: 0
   signal:
   safe: true
@@ -1517,9 +1517,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 1.0594548070000087
-  rss_peak_kib: 58828
-  as_peak_kib: 651504
+  elapsed_seconds: 0.8785816430000182
+  rss_peak_kib: 60320
+  as_peak_kib: 652908
   exitstatus: 0
   signal:
   safe: true
@@ -1536,9 +1536,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 1.0456574749999845
-  rss_peak_kib: 59732
-  as_peak_kib: 652480
+  elapsed_seconds: 0.8991916200000105
+  rss_peak_kib: 60408
+  as_peak_kib: 652892
   exitstatus: 0
   signal:
   safe: true
@@ -1555,9 +1555,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 1.0460639210000409
-  rss_peak_kib: 58840
-  as_peak_kib: 651588
+  elapsed_seconds: 0.9004726799999787
+  rss_peak_kib: 60344
+  as_peak_kib: 652872
   exitstatus: 0
   signal:
   safe: true
@@ -1574,9 +1574,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 1.0168878399999812
-  rss_peak_kib: 53180
-  as_peak_kib: 514588
+  elapsed_seconds: 0.8538415139999813
+  rss_peak_kib: 56256
+  as_peak_kib: 517544
   exitstatus: 0
   signal:
   safe: true
@@ -1593,9 +1593,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 1.0228985740000098
-  rss_peak_kib: 53220
-  as_peak_kib: 514732
+  elapsed_seconds: 0.8218120129999988
+  rss_peak_kib: 56268
+  as_peak_kib: 517584
   exitstatus: 0
   signal:
   safe: true
@@ -1612,9 +1612,9 @@ samples:
 
     '
   exception:
-  elapsed_seconds: 1.0383746989999736
-  rss_peak_kib: 53224
-  as_peak_kib: 514724
+  elapsed_seconds: 0.8360860640000283
+  rss_peak_kib: 56460
+  as_peak_kib: 517584
   exitstatus: 0
   signal:
   safe: true
@@ -1628,9 +1628,9 @@ samples:
   output_bytes: 17093
   warnings: []
   exception:
-  elapsed_seconds: 1.1169139619999555
-  rss_peak_kib: 59416
-  as_peak_kib: 652748
+  elapsed_seconds: 0.9550676709999948
+  rss_peak_kib: 60616
+  as_peak_kib: 654008
   exitstatus: 0
   signal:
   safe: true
@@ -1644,9 +1644,9 @@ samples:
   output_bytes: 17093
   warnings: []
   exception:
-  elapsed_seconds: 1.1192716949999522
-  rss_peak_kib: 59388
-  as_peak_kib: 652748
+  elapsed_seconds: 0.9422859930000413
+  rss_peak_kib: 60644
+  as_peak_kib: 653736
   exitstatus: 0
   signal:
   safe: true
@@ -1660,9 +1660,9 @@ samples:
   output_bytes: 17093
   warnings: []
   exception:
-  elapsed_seconds: 1.1195156869999892
-  rss_peak_kib: 59460
-  as_peak_kib: 652748
+  elapsed_seconds: 0.943201705999968
+  rss_peak_kib: 60660
+  as_peak_kib: 653748
   exitstatus: 0
   signal:
   safe: true
@@ -1676,9 +1676,9 @@ samples:
   output_bytes: 5797
   warnings: []
   exception:
-  elapsed_seconds: 0.997375270999953
-  rss_peak_kib: 53044
-  as_peak_kib: 514508
+  elapsed_seconds: 0.8222945360000153
+  rss_peak_kib: 54648
+  as_peak_kib: 516052
   exitstatus: 0
   signal:
   safe: true
@@ -1692,9 +1692,9 @@ samples:
   output_bytes: 5797
   warnings: []
   exception:
-  elapsed_seconds: 1.0014410109999972
-  rss_peak_kib: 54388
-  as_peak_kib: 515824
+  elapsed_seconds: 0.824156677000019
+  rss_peak_kib: 54708
+  as_peak_kib: 516060
   exitstatus: 0
   signal:
   safe: true
@@ -1708,9 +1708,9 @@ samples:
   output_bytes: 5797
   warnings: []
   exception:
-  elapsed_seconds: 0.9892204739999784
-  rss_peak_kib: 53040
-  as_peak_kib: 514500
+  elapsed_seconds: 0.8446177530000227
+  rss_peak_kib: 54780
+  as_peak_kib: 516176
   exitstatus: 0
   signal:
   safe: true
@@ -1719,6 +1719,6 @@ samples:
     time: monotonic parent watchdog
     address_space: child RLIMIT_AS
 derived_limits:
-  timeout_seconds: 9
-  rss_cap_mib: 281
-  as_cap_mib: 1457
+  timeout_seconds: 8
+  rss_cap_mib: 286
+  as_cap_mib: 1459
