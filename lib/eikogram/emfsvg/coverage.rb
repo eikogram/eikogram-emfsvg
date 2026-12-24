@@ -4,12 +4,16 @@ require "json"
 
 module Eikogram
   module Emfsvg
-    # Counts record occurrences, including no-op handlers, by wire class.
-    # The metafile header is separate from its records and is not counted.
+    # Conversion coverage: what a render did with each EMF record class.
     #
-    # The committed report lives at REPORT_PATH and is refreshed with
-    # `rake coverage:report` over the pinned parity corpus.
+    # Coverage.call counts record occurrences across a corpus, including
+    # no-op handlers, by wire class. The metafile header is separate from its
+    # records and is not counted. The committed report lives at REPORT_PATH
+    # and is refreshed with `rake coverage:report` over the pinned parity
+    # corpus.
     module Coverage
+      autoload :Recorder, "eikogram/emfsvg/coverage/recorder"
+
       REPORT_PATH = "docs/coverage/emf_records.json"
 
       module_function
