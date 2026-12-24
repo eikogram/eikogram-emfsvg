@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
+require "rexml/document"
 
 RSpec.describe Eikogram::Emfsvg::Canonical do
   def canonical(svg)
@@ -39,6 +40,13 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
 
     it "rejects mismatched tags" do
       expect { canonical("<svg><g></svg>") }.to raise_error(Eikogram::Emfsvg::FormatError)
+    end
+
+    ["&#xD800;", "&#99999999;"].each do |reference|
+      it "reports invalid numeric reference #{reference} as a format error" do
+        expect { canonical("<svg><text>#{reference}</text></svg>") }.to raise_error(Eikogram::Emfsvg::FormatError)
+        expect { canonical(%(<svg title="#{reference}"/>)) }.to raise_error(Eikogram::Emfsvg::FormatError)
+      end
     end
   end
 
@@ -149,6 +157,56 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
   end
 
   describe "ID renaming" do
+    it "rewrites CSS ID selectors without changing colours, strings or comments" do
+      svg = <<~SVG
+        <svg>
+        <style>#a, rect#abc:hover{fill:#abc;clip-path:url(#a);content:'#a'} /* #a */ @media print {#a{fill:red}}</style>
+        <rect id="a"/><g id="abc"/>
+        </svg>
+      SVG
+      once = canonical(svg)
+
+      expect(once).to include(<<~SVG)
+        <style>#id1, rect#id2:hover{fill:#abc;clip-path:url(#id1);content:'#a'} /* #a */ @media print {#id1{fill:red}}</style>
+        <rect id="id1"/>
+        <g id="id2"/>
+      SVG
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "rewrites SMIL begin and end references in timing lists while keeping offsets" do
+      svg = %(<svg><rect id="r"><animate id="an" begin="r.click; 1.5s" end="r.mouseout+0.5s"/></rect>) +
+            %(<set begin="an.end; r.repeat(2)-1s" end="indefinite"/></svg>)
+      once = canonical(svg)
+
+      expect(once).to include(%(<animate id="id2" begin="id1.click; 1.5s" end="id1.mouseout+0.5s"/>),
+                              %(<set begin="id2.end; id1.repeat(2)-1s" end="indefinite"/>))
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "keeps dangling CSS and SMIL references from capturing renamed elements" do
+      svg = %(<svg><style>#id1{fill:red}</style><rect id="r"/><set begin="id2.end" end="id3.click"/></svg>)
+      once = canonical(svg)
+
+      expect(once).to include(%(<rect id="id4"/>))
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "matches escaped CSS identifiers and preserves selectors for unknown IDs" do
+      svg = %(<svg><style>#a\\.b, #a\\:b, #missing\\.name{fill:blue}</style><g id="a.b"/><g id="a:b"/></svg>)
+
+      expect(body(svg)).to include(%(<style>#id1, #id2, #missing\\.name{fill:blue}</style>))
+    end
+
+    it "keeps ARIA ID references and lists connected to renamed elements" do
+      svg = %(<svg aria-labelledby="title desc" aria-describedby="id1"><title id="title"/><desc id="desc"/></svg>)
+      once = canonical(svg)
+
+      expect(once).to include(%(<svg aria-describedby="id1" aria-labelledby="id2 id3">),
+                              %(<title id="id2"/>), %(<desc id="id3"/>))
+      expect(canonical(once)).to eq(once)
+    end
+
     it "renames IDs in document order and rewrites url() and href references" do
       svg = <<~SVG
         <svg xmlns:xlink="L">
@@ -234,6 +292,39 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
   end
 
   describe "namespaces" do
+    it "keeps namespace and text entities declared in the internal DOCTYPE subset" do
+      doctype = %(<!DOCTYPE svg [<!ENTITY ns_svg "http://www.w3.org/2000/svg"><!ENTITY nbsp '&#160;'>]>)
+      svg = %(#{doctype}<svg xmlns="&ns_svg;"><text title="a&nbsp;b">a&nbsp;b</text></svg>)
+      once = canonical(svg)
+      root = REXML::Document.new(once).root
+
+      expect(root.namespace).to eq("http://www.w3.org/2000/svg")
+      expect(root.elements[1].text).to eq("a\u00a0b")
+      expect(root.elements[1].attributes["title"]).to eq("a\u00a0b")
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "distinguishes declared entity references from escaped literals and CDATA" do
+      doctype = %(<!DOCTYPE svg [<!ENTITY word "text">]>)
+      svg = %(#{doctype}<svg><text>&word; &amp;word; <![CDATA[&word;]]></text></svg>)
+      once = canonical(svg)
+
+      expect(REXML::Document.new(once).root.elements[1].text).to eq("text &word; &word;")
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "keeps declared entities intact inside list, numeric and style attributes" do
+      doctype = %(<!DOCTYPE svg [<!ENTITY path "M0 0"><!ENTITY w01 "20"><!ENTITY paint "red">]>)
+      svg = %(#{doctype}<svg width="&w01;"><path d="&path;" style="fill:&paint;"/></svg>)
+      once = canonical(svg)
+      root = REXML::Document.new(once).root
+
+      expect(root.attributes["width"]).to eq("20")
+      expect(root.elements[1].attributes["d"]).to eq("M0 0")
+      expect(root.elements[1].attributes["style"]).to eq("fill:red")
+      expect(canonical(once)).to eq(once)
+    end
+
     it "keeps namespace URIs intact when prefixes match SVG attributes" do
       svg = %(<svg xmlns:d="http://example.org/d" xmlns:x="http://example.org/01.00" x="01.00"><d:item/></svg>)
 
@@ -263,6 +354,21 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
   end
 
   describe "text and escaping" do
+    it "strips illegal bytes from CDATA without creating a premature closing delimiter" do
+      svg = "<svg><text><![CDATA[a]]\x01>b]]></text></svg>"
+
+      expect(body(svg)).to eq("<svg>\n<text>a]]&gt;b</text>\n</svg>\n")
+    end
+
+    it "strips XML-illegal characters from attributes, text and CDATA before writing XML" do
+      svg = %(<svg><text class="a&#1;b">a&#1;b<![CDATA[\x02c\uFFFF]]></text><text>&#xFFFE;</text></svg>)
+      once = canonical(svg)
+
+      expect(once).to include(%(<text class="ab">abc</text>\n<text/>))
+      expect { REXML::Document.new(once) }.not_to raise_error
+      expect(canonical(once)).to eq(once)
+    end
+
     it "turns CDATA into escaped text and keeps text whitespace exactly" do
       expect(body(%(<svg><text>  a&amp;<![CDATA[<b> & "c"]]><tspan> d </tspan></text></svg>)))
         .to eq(%(<svg>\n<text>  a&amp;&lt;b&gt; &amp; "c"<tspan> d </tspan></text>\n</svg>\n))

@@ -15,7 +15,8 @@ module Eikogram
     #
     # * Document: one fixed XML declaration (<?xml version="1.0" encoding="UTF-8"?>),
     #   then the root element, then a final LF. Comments and processing
-    #   instructions are dropped. A DOCTYPE is kept verbatim. CR and CRLF become LF.
+    #   instructions are dropped. A DOCTYPE and references to its internal
+    #   entities are preserved without expanding them. CR and CRLF become LF.
     # * Attribute order: xmlns, then xmlns:* sorted by prefix, then id, then
     #   every other attribute sorted by qualified name (byte order). Whitespace
     #   around "=" is dropped, so libemf2svg's `style ="..."` becomes `style="..."`.
@@ -34,8 +35,8 @@ module Eikogram
     #   FormatError.
     # * IDs: renamed id1, id2, ... in document order; every url(#...) reference
     #   (quoted or not, in attributes and in <style> text; a rewritten one is
-    #   written unquoted)
-    #   and every "#..." href / xlink:href that names a known ID is rewritten.
+    #   written unquoted), fragment href, CSS ID selector, SMIL timing reference
+    #   and ARIA ID reference that names a known ID is rewritten.
     #   A reference to an undefined ID is kept as written, and generated names
     #   skip it so it stays dangling.
     # * Elements: element and attribute names and namespace prefixes are kept.
@@ -44,7 +45,8 @@ module Eikogram
     #   (TEXT_ELEMENTS and their descendants) text is kept exactly and no
     #   whitespace is added. Elsewhere text is stripped, whitespace-only text is
     #   dropped, and each tag or text run ends with LF.
-    # * Escaping follows SvgBuilder: text escapes & < >, attributes also escape ".
+    # * Escaping follows SvgBuilder: strip XML-illegal characters, escape & < >
+    #   in text and also escape " in attributes.
     #   A carriage return (only possible from &#13;) is written as &#13;.
     module Canonical
       PRECISION = 4
@@ -75,12 +77,74 @@ module Eikogram
       URL_REFERENCE = /url\(\s*(["']?)#([^)\s"']+)\1\s*\)/
       ARC_COMMANDS = %w[A a].freeze
       ARC_FLAG_POSITIONS = [3, 4].freeze
-      ENTITY = /&(?:#x([0-9a-fA-F]+)|#(\d+)|(amp|lt|gt|quot|apos));/
+      ENTITY_NAME = /[[:alpha:]_:][[:alnum:]_.:-]*/
+      ENTITY = /&(?:#x([0-9a-fA-F]+)|#(\d+)|(#{ENTITY_NAME}));/
+      INTERNAL_ENTITY = /<!ENTITY\s+(#{ENTITY_NAME})\s+["']/
+      # XML-illegal characters cannot survive decoding. Reserve one to mark
+      # declared references, distinct from literal "&name;" in CDATA or text.
+      ENTITY_MARK = "\x01"
       NAMED_ENTITIES = { "amp" => "&", "lt" => "<", "gt" => ">", "quot" => '"', "apos" => "'" }.freeze
       PARENTHESES = %w[( )].freeze
       TYPO_TRANSLATE = /\btranslate\s*\(\s*(#{NUMBER})(?:\s*,\s*|\s+)0\.00 00\s*\)/
 
       Element = Struct.new(:name, :attributes, :children)
+
+      # Use the same matches to reserve dangling names and to rewrite known IDs.
+      module References
+        ARIA = %w[aria-activedescendant aria-controls aria-describedby aria-details
+                  aria-errormessage aria-flowto aria-labelledby aria-owns].freeze
+        TIMING = /(?:\A|(?<=;))\s*\K[[:alpha:]_][[:alnum:]_.:-]*(?=\.[[:alpha:]_])/
+        CSS_ESCAPE = /\\(?:([0-9a-fA-F]{1,6})\s?|(.))/
+        CSS_TOKEN = %r{/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#{URL_REFERENCE}|
+                       @[\w-]+|[{};]|\#(?:[[:alnum:]_-]|#{CSS_ESCAPE})+}mx
+
+        def self.attribute(local)
+          case local
+          when "href" then /\A#\K.+\z/m
+          when "begin", "end" then TIMING
+          when *ARIA then /\S+/
+          end
+        end
+
+        # A hash in a declaration can be a colour. Match selectors only in
+        # rule headers, skipping comments and strings as complete tokens.
+        def self.stylesheet(value)
+          selectors = true
+          at_rule = nil
+          value.gsub(CSS_TOKEN) do |token|
+            if (url_id = Regexp.last_match(2))
+              target = yield url_id
+              next target ? "url(##{target})" : token
+            end
+
+            case token[0]
+            when "{"
+              selectors = %w[@media @supports @layer @container @scope].include?(at_rule)
+              at_rule = nil
+            when "}"
+              selectors = true
+            when "@"
+              at_rule = token.downcase
+            when ";"
+              at_rule = nil
+            when "#"
+              next token unless selectors && !at_rule
+
+              target = yield css_id(token)
+              next "##{target}" if target
+            end
+            token
+          end
+        end
+
+        def self.css_id(token)
+          token.delete_prefix("#").gsub(CSS_ESCAPE) do
+            Regexp.last_match(2) || Regexp.last_match(1).to_i(16).chr(Encoding::UTF_8)
+          rescue RangeError
+            "\uFFFD"
+          end
+        end
+      end
 
       class << self
         def call(svg)
@@ -135,18 +199,24 @@ module Eikogram
           stack = [root]
           until stack.empty?
             node = stack.pop
-            unless node.is_a?(Element)
-              collect_references(node, referenced)
-              next
-            end
-
             defined << node.attributes["id"] if node.attributes.key?("id")
             node.attributes.each do |name, value|
               next if NAMESPACE.match?(name)
 
-              collect_references(value, referenced, href: href?(name))
+              pattern = References.attribute(name.split(":").last)
+              referenced.concat(value.scan(pattern)) if pattern
+              value.scan(URL_REFERENCE) { referenced << Regexp.last_match(2) }
             end
-            stack.concat(node.children.reverse)
+            node.children.reverse_each do |child|
+              if child.is_a?(Element)
+                stack << child
+              elsif node.name.split(":").last == "style"
+                References.stylesheet(child) do |id|
+                  referenced << id
+                  nil
+                end
+              end
+            end
           end
           generated_names(defined.uniq, (referenced - defined).to_h { |name| [name, true] })
         end
@@ -159,17 +229,6 @@ module Eikogram
             [id, "id#{counter}"]
           end
         end
-
-        def href?(name)
-          name.split(":").last == "href"
-        end
-
-        # Only <style> text is rewritten, but scanning all text is harmless: an
-        # extra reserved name only skips a generated number.
-        def collect_references(value, referenced, href: false)
-          referenced << value.delete_prefix("#") if href && value.start_with?("#")
-          value.scan(URL_REFERENCE) { referenced << Regexp.last_match(2) }
-        end
       end
 
       # Minimal XML reader for SVG: elements, attributes, text, CDATA,
@@ -177,6 +236,7 @@ module Eikogram
       class Parser
         def initialize(source)
           @scanner = StringScanner.new(source)
+          @entities = NAMED_ENTITIES.dup
         end
 
         def parse
@@ -185,12 +245,15 @@ module Eikogram
           stack = []
           until @scanner.eos?
             if (text = @scanner.scan(/[^<]+/))
-              append_text(stack, Parser.decode(text))
+              append_text(stack, decode(text))
             elsif @scanner.scan(/<!--.*?-->/m) || @scanner.scan(/<\?.*?\?>/m)
               next
             elsif @scanner.scan(/<!\[CDATA\[(.*?)\]\]>/m)
-              append_text(stack, @scanner[1])
+              append_text(stack, strip_illegal(@scanner[1]))
             elsif (doctype = @scanner.scan(/<!DOCTYPE(?:[^\[>]|\[[^\]]*\])*>/m))
+              doctype.scan(INTERNAL_ENTITY) do |name,|
+                @entities[name] ||= "#{ENTITY_MARK}#{name};"
+              end
               prolog << doctype
             elsif @scanner.scan(END_TAG)
               close(stack, @scanner[1])
@@ -210,22 +273,32 @@ module Eikogram
           [prolog, root]
         end
 
-        def self.decode(text)
+        private
+
+        def strip_illegal(text)
+          bytes = text.b
+          return text unless bytes.match?(SvgBuilder::ILLEGAL_XML_BYTES)
+
+          bytes.gsub(SvgBuilder::ILLEGAL_XML_BYTES, "").force_encoding(Encoding::UTF_8)
+        end
+
+        def decode(text)
+          text = strip_illegal(text)
           return text unless text.include?("&")
 
-          text.gsub(ENTITY) do
-            if Regexp.last_match(3) then NAMED_ENTITIES.fetch(Regexp.last_match(3))
-            else
-              (Regexp.last_match(1)&.to_i(16) || Regexp.last_match(2).to_i).chr(Encoding::UTF_8)
-            end
+          text.gsub(ENTITY) do |reference|
+            hex, decimal, name = Regexp.last_match.captures
+            next @entities.fetch(name, reference) if name
+
+            strip_illegal((hex ? hex.to_i(16) : decimal.to_i).chr(Encoding::UTF_8))
+          rescue RangeError
+            raise FormatError, "invalid SVG character reference #{reference}"
           end
         end
 
-        private
-
         def start_tag(name)
           attributes = {}
-          attributes[@scanner[1]] = Parser.decode(@scanner[2] || @scanner[3]) while @scanner.scan(ATTRIBUTE)
+          attributes[@scanner[1]] = decode(@scanner[2] || @scanner[3]) while @scanner.scan(ATTRIBUTE)
           raise FormatError, "malformed start tag <#{name}> at byte #{@scanner.pos}" unless @scanner.scan(%r{\s*/?>})
 
           Element.new(name, attributes, [])
@@ -265,7 +338,8 @@ module Eikogram
           stylesheet = node.name.split(":").last == "style"
           children.each do |child|
             if child.is_a?(String)
-              @out << escape_text(stylesheet ? urls(child) : child)
+              child = References.stylesheet(child) { |id| @ids[id] } if stylesheet
+              @out << escape_text(child)
             else
               element(child, preserve: preserve)
             end
@@ -307,19 +381,17 @@ module Eikogram
 
           local = name.split(":").last
           return @ids.fetch(value, value) if name == "id"
-          return reference(value) if local == "href"
+          if (pattern = References.attribute(local))
+            return value.gsub(pattern) { |id| @ids.fetch(id, id) }
+          end
+          # An entity can supply any part of a list or declaration, including
+          # separators. Re-tokenising it would change the reference itself.
+          return urls(value) if value.include?(ENTITY_MARK)
           return style(value) if local == "style"
           return list(local, value) if LIST_ATTRIBUTES.include?(local)
           return numbers(value.strip) if NUMBER_ATTRIBUTES.include?(local)
 
           urls(value)
-        end
-
-        def reference(value)
-          return value unless value.start_with?("#")
-
-          target = @ids[value.delete_prefix("#")]
-          target ? "##{target}" : value
         end
 
         def urls(value)
@@ -406,7 +478,7 @@ module Eikogram
         end
 
         def escape_text(value)
-          value.gsub("&", "&amp;").gsub("<", "&lt;").gsub(">", "&gt;").gsub("\r", "&#13;")
+          value.gsub("&", "&amp;").gsub(ENTITY_MARK, "&").gsub("<", "&lt;").gsub(">", "&gt;").gsub("\r", "&#13;")
         end
       end
     end
