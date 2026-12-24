@@ -228,19 +228,27 @@ module Eikogram
         end
 
         # Whether a loadable library exists in this process. A file that fails
-        # to load raises; only a genuinely missing library answers false.
+        # to load raises; only a genuinely missing library answers false. The
+        # probe opens the library through +Fiddle::Handle+, which is
+        # Ractor-unsafe (dlopen raises Ractor::UnsafeError in a worker), so
+        # the engine exists in the main Ractor only: a worker Ractor answers
+        # false and {Eikogram::Emfsvg::Runtime}'s `auto` mode runs the Ruby
+        # lane there.
         def available?
+          return false unless Eikogram::Emfsvg.main_ractor?
           return false if library_path.nil?
 
           !library.nil?
         end
 
         # The Library of the calling Ractor, or nil when no library file
-        # exists. CONTEXT: probed once per Ractor, because the answer -- a
-        # +Fiddle::Handle+ and its entry points -- cannot be shared, and a
-        # class-level memo could not be filled from a worker at all (specs
-        # use reset!).
+        # exists or the caller is not the main Ractor (the Fiddle probe is
+        # main-Ractor-only, see +available?+). CONTEXT: probed once per
+        # Ractor, because the answer -- a +Fiddle::Handle+ and its entry
+        # points -- cannot be shared, and a class-level memo could not be
+        # filled from a worker at all (specs use reset!).
         def library
+          return nil unless Eikogram::Emfsvg.main_ractor?
           return Eikogram::Emfsvg.context[LIBRARY_KEY] if Eikogram::Emfsvg.context.key?(LIBRARY_KEY)
 
           path = library_path

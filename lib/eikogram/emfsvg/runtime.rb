@@ -46,12 +46,17 @@ module Eikogram
                 "got #{value.inspect}"
         end
 
-        # Whether the native engine is loadable in this process.
+        # Whether the native engine is loadable in the calling Ractor. False
+        # in a worker Ractor: the Fiddle probe and its dlopen are
+        # main-Ractor-only (see {Eikogram::Emfsvg::Native.available?}).
         def native?
           !library.nil?
         end
 
-        # The engine this process dispatches to: :native or :ruby.
+        # The engine this Ractor dispatches to: :native or :ruby. `auto`
+        # answers :ruby in a worker Ractor (the native engine is main-Ractor-
+        # only); an explicit `native` mode keeps the demand and
+        # {Runtime::EngineUnavailableError} states the boundary.
         def engine
           selected = mode
           return :ruby if selected == "ruby"
@@ -123,6 +128,13 @@ module Eikogram
         def native_dispatch
           lib = library
           return yield(lib) unless lib.nil?
+
+          unless Eikogram::Emfsvg.main_ractor?
+            raise EngineUnavailableError,
+                  "#{ENV_KEY} demands the native engine and a worker Ractor cannot " \
+                  "load it: the Fiddle probe and its dlopen run in the main Ractor " \
+                  "only (use `auto`/`ruby` in workers, the Ruby lane answers there)"
+          end
 
           raise EngineUnavailableError,
                 "#{ENV_KEY} demands the native engine and it is not loadable " \

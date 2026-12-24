@@ -48,6 +48,12 @@ module Eikogram
         Context.current
       end
 
+      # Whether the caller runs in the main Ractor. Ractor.main? arrived in
+      # Ruby 3.4; Ractor.main is the 3.3-compatible spelling.
+      def main_ractor?
+        Ractor.current == Ractor.main
+      end
+
       # Render an Eikogram::Emf::Model::Metafile to an SVG string.
       #
       # Options:

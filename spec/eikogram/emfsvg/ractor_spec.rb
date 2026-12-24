@@ -31,6 +31,8 @@ RSpec.describe "Eikogram::Emfsvg context architecture" do
     emf = Eikogram::Emfsvg.from_svg(source_svg)
     Eikogram::Emfsvg.from_bytes(emf)
     Eikogram::Emfsvg::Native.available?
+    Eikogram::Emfsvg::Runtime.engine
+    Eikogram::Emfsvg::Runtime::EngineUnavailableError
   end
 
   # The attribute reader Stylable parses from, standing in for a leptris node.
@@ -121,10 +123,11 @@ RSpec.describe "Eikogram::Emfsvg context architecture" do
       expect(ractor_result(Ractor.new { Eikogram::Emfsvg::Native::SEARCH_DIRS.size })).to eq(paths.size)
     end
 
-    it "answers the native engine probe identically in every Ractor" do
+    it "keeps the native engine probe main-Ractor-only: a worker answers false" do
       probe = Eikogram::Emfsvg::Native.available?
 
-      expect(ractor_result(Ractor.new { Eikogram::Emfsvg::Native.available? })).to eq(probe)
+      expect(ractor_result(Ractor.new { Eikogram::Emfsvg::Native.available? })).to be(false)
+      expect(probe).to eq(!Eikogram::Emfsvg::Native.library_path.nil?)
     end
 
     it "keeps every constant of the gem shareable" do
@@ -197,10 +200,25 @@ RSpec.describe "Eikogram::Emfsvg context architecture" do
       expect(arity).to eq(1)
     end
 
-    it "answers the native engine probe for the Ractor that asks" do
-      probe = Eikogram::Emfsvg::Native.available?
+    it "runs the Ruby lane in a worker Ractor in auto mode" do
+      expect(ractor_result(Ractor.new { Eikogram::Emfsvg::Runtime.engine })).to eq(:ruby)
+    end
 
-      expect(ractor_result(Ractor.new { Eikogram::Emfsvg::Native.available? })).to eq(probe)
+    it "names the main-Ractor boundary when a worker demands the native engine" do
+      previous = ENV.fetch(Eikogram::Emfsvg::Runtime::ENV_KEY, nil)
+      ENV[Eikogram::Emfsvg::Runtime::ENV_KEY] = "native"
+      begin
+        message = ractor_result(Ractor.new do
+          Eikogram::Emfsvg::Runtime.from_bytes("\0".b)
+          "rendered"
+        rescue Eikogram::Emfsvg::Runtime::EngineUnavailableError => e
+          e.message
+        end)
+      ensure
+        ENV[Eikogram::Emfsvg::Runtime::ENV_KEY] = previous
+      end
+
+      expect(message).to include("main Ractor")
     end
   end
 
