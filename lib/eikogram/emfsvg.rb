@@ -32,6 +32,7 @@ module Eikogram
     autoload :Runtime, "eikogram/emfsvg/runtime"
     autoload :RuntimeSteps, "eikogram/emfsvg/runtime_steps"
     autoload :Coverage, "eikogram/emfsvg/coverage"
+    autoload :Visitors, "eikogram/emfsvg/visitors"
     # Per-Ractor state (see Context: the context architecture)
     autoload :Context, "eikogram/emfsvg/context"
 

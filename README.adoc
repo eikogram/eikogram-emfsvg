@@ -203,6 +203,26 @@ native-artifact, whole-corpus parity, or platform qualification. See
 link:docs/compatibility_matrix.adoc[the compatibility matrix] for detailed
 contracts and remaining evidence.
 
+== Record coverage counters
+
+`docs/coverage/emf_records.json` counts every EMF record in the pinned parity
+corpus by wire class, split into records the visitor has a handler for
+(`handled`) and records it skips (`unhandled`). `Eikogram::Emfsvg::Coverage`
+builds the counts.
+
+Refresh the file before each release, and whenever a handler is added or the
+corpus pin in `spec/fixtures/parity_manifest.yml` moves:
+
+[source,sh]
+----
+EMF_FIXTURE_ROOT=/path/to/pinned/emf/checkout bundle exec rake coverage:report
+----
+
+The task refuses to run unless `EMF_FIXTURE_ROOT` points at a checkout of the
+pinned corpus revision. `spec/coverage_freshness_spec.rb` regenerates the
+report in memory and fails with "run rake coverage:report" when the committed
+file differs. Like the task, it fails when `EMF_FIXTURE_ROOT` is unset.
+
 == Dependencies
 
 * `emf` (~> 0.1) — EMF binary parser, domain model, and serializer
