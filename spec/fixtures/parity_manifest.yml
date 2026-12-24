@@ -1934,7 +1934,7 @@ fixtures:
     sha256: 5e35fc264904fea3804ed3b2e5b270b65a41e4db3676c59eff852db7ba704ff2
   round_trip:
     path: spec/fixtures/emfsvg_golden/test-185.svg
-    sha256: 69718450bfc6c576ec27fe9413f985785627750d613be41cf348f9ba07a2ffce
+    sha256: 7a0aff3ec50dd0e4e85b942edcd9c5959febf6d71b56a42ffc1e79246b7a6b2d
 - name: test-186
   source:
     path: spec/fixtures/emf/test-186.emf
@@ -2272,8 +2272,8 @@ corrupted:
     sha256: 53533b29375da44ee3861b76eada7a68978778db13a31357b685b1736fffc780
   expected_outcome:
 inventories:
-  round_trip_sha256: 235dabfa68b8eab5e94086c2257170e0d7b598a7154535f1433d0a0f4689d21c
-  aggregate_sha256: 433e5e08aa367361cb79eb5c3b713d61f534414d958797426449e81f5f5e37fb
+  round_trip_sha256: f459e76d29caa4a00787d5ea1ef0236c14dbd1b67548053de77ed793ceb45bc6
+  aggregate_sha256: 45930bfe76238c79c4d3737e789ae8d5c9db0be39748bc286df69faa02704495
   # Generated output must equal the committed C golden in these sorted rows.
   compatibility_columns: [source, golden, generated]
   compatibility_sha256: c657b826704b2325f9fc4e5e1a893b9b0f6147a9d32c6461a047fd9d4880d1ac
