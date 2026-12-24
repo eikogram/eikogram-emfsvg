@@ -178,6 +178,15 @@ module Eikogram
           @open_groups
         end
 
+        # Only coverage renders wrap dispatch. Ordinary visits and builder
+        # writes have no per-record or per-element instrumentation.
+        class Recording < EmrVisitor
+          def visit_emr_wire_record(adapter)
+            klass = RecordAccess.wire_class(adapter)
+            @builder.record_output(klass, handled: HANDLERS.key?(klass)) { super }
+          end
+        end
+
         # The Eikogram::Emf wire-record-adapter calls this. Dispatch by wire class.
         def visit_emr_wire_record(adapter)
           pending_hint = @pending_drawing_hint

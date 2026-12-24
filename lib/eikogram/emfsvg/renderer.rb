@@ -43,15 +43,16 @@ module Eikogram
         **DRAWING_PATH_RECORDS.to_h { |name| [name, :drawing] }
       }.freeze
 
-      def self.call(metafile, options)
-        new(metafile, options).call
+      def self.call(metafile, options, recorder: nil)
+        new(metafile, options, recorder: recorder).call
       end
 
-      def initialize(metafile, options)
+      def initialize(metafile, options, recorder: nil)
         @metafile = metafile
         @options = options
         compute_header_params
-        @builder = SvgBuilder.new
+        @builder = SvgBuilder.new(recorder: recorder)
+        @visitor_class = recorder ? Visitors::EmrVisitor::Recording : Visitors::EmrVisitor
         @dc = DeviceContext.new
         @object_table = ObjectTable.new
         @transform_stack = TransformStack.new
@@ -179,7 +180,7 @@ module Eikogram
       def visit_records
         records = bounded_records
         path_actions, path_transforms = build_path_analysis(records)
-        visitor = Visitors::EmrVisitor.new(
+        visitor = @visitor_class.new(
           @builder, @dc, @object_table, @transform_stack,
           @metafile.header.bounds, @fix_broken_y, @options,
           frame: Visitors::EmrVisitor::Frame.new(scaling: @scaling, ref_x: @ref_x, ref_y: @ref_y,
