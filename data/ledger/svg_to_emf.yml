@@ -1,0 +1,91 @@
+---
+# Keys are class names relative to Eikogram::Emfsvg::Svg::Elements, followed
+# by the presentation attributes read by Stylable. Targets are EMF wire classes.
+# Lossless covers the drawing operation under the renderer's coordinate mapping.
+# Paint and clipping are assessed separately, including effects at reference sites.
+Circle:
+  target: "Ellipse"
+  status: lossless
+  note: "Uses the circle radius for both axes of the ellipse."
+ClipPath:
+  target: "IntersectClipRect, SelectClipPath, ExtSelectClipRgn"
+  status: approximated
+  note: "Preserves canonical selected paths and rectangles. Other shapes can reduce to bounds or lose the clip."
+Defs:
+  target: "CreateDibPatternBrushPt, IntersectClipRect, SelectClipPath, ExtSelectClipRgn"
+  status: approximated
+  note: "Registers bitmap brushes and preserves recognized clip definitions. Other children produce no drawings."
+Ellipse:
+  target: "Ellipse"
+  status: lossless
+  note: "Converts the center and both radii to the bounding rectangle."
+Group:
+  target: "SaveDc, SetWorldTransform, RestoreDc"
+  status: approximated
+  note: "Scopes the transform around child drawings. Group presentation attributes are not inherited."
+Image:
+  target: "StretchDIBits"
+  status: approximated
+  note: "Stretches embedded PNG and JPEG data to the destination box, ignoring preserveAspectRatio and external images."
+Line:
+  target: "MoveToEx, LineTo"
+  status: lossless
+  note: "Sets the current point to the first endpoint and draws to the second."
+Path:
+  target: "MoveToEx, LineTo, Polyline, PolylineTo, Polygon, PolyPolyline, PolyPolygon,
+    PolyBezier, PolyBezierTo, Arc, Chord, Pie, BitBlt, BeginPath, CloseFigure, EndPath,
+    FillPath, StrokePath, StrokeAndFillPath"
+  status: approximated
+  note: "Preserves lines, cubic curves and recognized circular arcs. General elliptical arcs become cubic segments."
+Pattern:
+  target: "CreateDibPatternBrushPt, SelectObject"
+  status: approximated
+  note: "DefsHandler creates a brush from an embedded PNG. Device tiling loses SVG tile geometry and vector content."
+Polygon:
+  target: "Polygon"
+  status: lossless
+  note: "Preserves vertex order and closes the contour implicitly."
+Polyline:
+  target: "Polyline"
+  status: approximated
+  note: "Preserves the open stroke, but the EMF polyline cannot fill the implicitly closed area."
+Rect:
+  target: "Rectangle, RoundRect, BitBlt"
+  status: lossless
+  note: "Uses the box and corner dimensions, with a raster fill for unclipped solid rectangles without a stroke."
+Text:
+  target: "CreateFontIndirectW, SelectObject, SetTextColor, SetTextAlign, SetWorldTransform, ExtTextOutW"
+  status: approximated
+  note: "Emits a single UTF-16 run with logical font and alignment, leaving character advances to the device."
+clip-path:
+  target: "SaveDc, IntersectClipRect, SelectClipPath, RestoreDc, ExtSelectClipRgn"
+  status: approximated
+  note: "Applies supported local clip references to drawing intervals and ignores unresolved references."
+fill:
+  target: "CreateBrushIndirect, SelectObject, SetTextColor"
+  status: approximated
+  note: "Selects a solid, null or registered bitmap brush. Unresolved paint servers fall back to black."
+stroke:
+  target: "CreatePen, SelectObject"
+  status: approximated
+  note: "Maps solid colors and none to pen state. Stroke paint servers and text outlines are unsupported."
+stroke-dasharray:
+  target: "CreatePen"
+  status: approximated
+  note: "Recovers canonical cosmetic patterns and otherwise uses the first length to choose a built-in style."
+stroke-linecap:
+  target: "CreatePen"
+  status: lossless
+  note: "Encodes butt, round and square in the pen end-cap bits."
+stroke-linejoin:
+  target: "CreatePen"
+  status: approximated
+  note: "Encodes miter, round and bevel joins. Other joins fall back to round."
+stroke-miterlimit:
+  target: "SetMiterLimit"
+  status: approximated
+  note: "Stores the limit at EMF floating-point precision for painted strokes."
+stroke-width:
+  target: "CreatePen, Comment"
+  status: approximated
+  note: "Scales numeric widths to integer pen units and recognizes special 1px forms. Other unit suffixes are ignored."
