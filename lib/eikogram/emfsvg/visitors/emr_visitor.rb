@@ -1788,6 +1788,9 @@ module Eikogram
 
         def emit_image_from_dib(record_bytes, off_bmi, cb_bmi, off_bits, cb_bits, x:, y:, width:, height:)
           return if off_bmi.zero? || cb_bmi.zero?
+          # A BMI that runs past the record would make cb_bmi a pixel offset
+          # beyond the DIB (up to 4 GiB), as emit_image_from_offsets refuses.
+          return if off_bmi + cb_bmi > record_bytes.bytesize
 
           bmi_bytes = record_bytes[off_bmi, cb_bmi]
           bits_bytes = record_bytes[off_bits, cb_bits] || +""

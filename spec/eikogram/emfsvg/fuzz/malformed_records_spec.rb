@@ -88,6 +88,17 @@ RSpec.describe "Structurally malformed EMF records" do
       .to include("M 10.0000,10.0000 L 30.0000,40.0000 L 50.0000,10.0000 Z ")
   end
 
+  # cbBmiSrc is also the pixel offset into the DIB. Near 2**31 it overflows
+  # String#getbyte's 32-bit long on Windows, so the image must be skipped.
+  it "skips a StretchDIBits image whose BMI runs past the record" do
+    base = bounded_outcome("base stream") { Eikogram::Emfsvg.from_bytes(inputs.base_bytes) }
+    records = inputs.records.map do |record|
+      record.name == :stretch_dibits ? record.with_field(52, 0x7FFF_FFFF) : record # cb_bmi_src
+    end
+    document = svg_for(records)
+    expect(REXML::XPath.match(document, "//image").size).to eq(REXML::XPath.match(base, "//image").size - 1)
+  end
+
   it "closes a path the stream ends inside" do
     cut = inputs.records.index { |record| record.name == :end_path }
     document = svg_for(inputs.records.first(cut) + [inputs.records.last])
