@@ -7,7 +7,7 @@ require_relative "../scripts/support/font_qualification"
 require_relative "../scripts/support/calibration_conversion_child"
 
 RSpec.describe FontQualification do
-  include Emfsvg::SpecSupport::FontQualificationFixture
+  include Eikogram::Emfsvg::SpecSupport::FontQualificationFixture
 
   around do |example|
     Dir.mktmpdir("font-qualification") do |directory|
@@ -67,8 +67,8 @@ RSpec.describe FontQualification do
   it "reads cmap mappings through Fontisan's public API" do
     font = @contract.fetch("fonts").fetch("verdana_regular")
     cmap = File.binread(font.fetch("path")).byteslice(28..)
-    mapper = Emfsvg::GlyphIndexMapper.new
-    allow(Emfsvg::GlyphIndexMapper).to receive(:new).and_return(mapper)
+    mapper = Eikogram::Emfsvg::GlyphIndexMapper.new
+    allow(Eikogram::Emfsvg::GlyphIndexMapper).to receive(:new).and_return(mapper)
     allow(Fontisan::Tables::Cmap).to receive(:read).and_call_original
     expect(mapper).not_to receive(:parse_cmap_reverse)
 
@@ -109,11 +109,11 @@ RSpec.describe FontQualification do
   let(:glyph_index_bytes) do
     svg = '<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50">' \
           '<text x="1" y="20" font-family="Arial" font-size="12">abcd</text></svg>'
-    model = Emf.parse(Emfsvg.from_svg(svg))
-    record = model.records.map(&:wire).grep(Emf::Emr::Binary::Records::ExtTextOutW).first
-    record.f_options = Emfsvg::GlyphIndexMapper::ETO_GLYPH_INDEX
+    model = Eikogram::Emf.parse(Eikogram::Emfsvg.from_svg(svg))
+    record = model.records.map(&:wire).grep(Eikogram::Emf::Emr::Binary::Records::ExtTextOutW).first
+    record.f_options = Eikogram::Emfsvg::GlyphIndexMapper::ETO_GLYPH_INDEX
     record.trailing = [672, 673, 674, 675].pack("v*") + record.trailing.to_s.byteslice(8..)
-    Emf.serialize(model)
+    Eikogram::Emf.serialize(model)
   end
 
   it "renders glyph-index bytes identically for file parity and calibration using the exported contract" do
@@ -125,9 +125,9 @@ RSpec.describe FontQualification do
     bytes = glyph_index_bytes
     path = File.join(@directory, "glyphs.emf")
     File.binwrite(path, bytes)
-    rendered = Emfsvg.from_file(path, font_provider: provider)
+    rendered = Eikogram::Emfsvg.from_file(path, font_provider: provider)
     expect(rendered).to include("<![CDATA[אבגד]]>")
-    expect(Emfsvg::ResourceCalibration::ConversionChild.convert(bytes))
+    expect(Eikogram::Emfsvg::ResourceCalibration::ConversionChild.convert(bytes))
       .to include("svg" => rendered, "warnings" => [], "exception" => nil)
   ensure
     ENV["EMFSVG_FONT_CONTRACT"] = previous
@@ -138,7 +138,7 @@ RSpec.describe FontQualification do
     path = File.join(@directory, "contract.json")
     File.write(path, JSON.generate(@contract))
     ENV["EMFSVG_FONT_CONTRACT"] = path
-    child = Emfsvg::ResourceCalibration::ConversionChild
+    child = Eikogram::Emfsvg::ResourceCalibration::ConversionChild
     expect(child.convert(glyph_index_bytes).fetch("svg")).to include("<![CDATA[אבגד]]>")
 
     font = @contract.fetch("fonts").fetch("arial_regular").fetch("path")

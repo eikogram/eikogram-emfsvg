@@ -2,8 +2,8 @@
 
 require "spec_helper"
 
-RSpec.describe Emfsvg::ReleasedQualification do
-  include Emfsvg::SpecSupport::ReleasedQualificationFixture
+RSpec.describe Eikogram::Emfsvg::ReleasedQualification do
+  include Eikogram::Emfsvg::SpecSupport::ReleasedQualificationFixture
 
   around do |example|
     Dir.mktmpdir("released-qualification-spec-") do |directory|
@@ -20,8 +20,8 @@ RSpec.describe Emfsvg::ReleasedQualification do
 
   it "derives the exact Rubygems archive and corpus from reviewed inputs" do
     expect(described_class.plan(@manifest_path, @lockfile)).to eq(
-      "package_url" => "https://rubygems.org/downloads/emf-9.8.7.gem",
-      "native_package_url" => "https://rubygems.org/downloads/emf-9.8.7-x86_64-linux-gnu.gem",
+      "package_url" => "https://rubygems.org/downloads/eikogram-emf-9.8.7.gem",
+      "native_package_url" => "https://rubygems.org/downloads/eikogram-emf-9.8.7-x86_64-linux-gnu.gem",
       "corpus_revision" => @manifest.dig("provenance", "corpus", "revision")
     )
   end
@@ -35,7 +35,7 @@ RSpec.describe Emfsvg::ReleasedQualification do
 
   it "rejects a Git lock even when version and source revision match" do
     runtime = @manifest.fetch("provenance").fetch("runtime")
-    write_release_lock("GIT\n  remote: https://github.com/claricle/emf.git\n  " \
+    write_release_lock("GIT\n  remote: https://github.com/eikogram/eikogram-emf-ruby.git\n  " \
                        "revision: #{runtime.fetch('source_revision')}\n")
     expect { described_class.plan(@manifest_path, @lockfile) }
       .to raise_error(described_class::Rejected, /lock must select/)
@@ -50,14 +50,14 @@ RSpec.describe Emfsvg::ReleasedQualification do
   end
 
   it "requires the Ruby source package independently of the native package" do
-    File.write(@lockfile, File.read(@lockfile).sub("emf (9.8.7)", "emf (9.8.7-x86_64-linux-gnu)"))
+    File.write(@lockfile, File.read(@lockfile).sub("eikogram-emf (9.8.7)", "emf (9.8.7-x86_64-linux-gnu)"))
     expect { described_class.plan(@manifest_path, @lockfile) }
       .to raise_error(described_class::Rejected, /lock must select/)
   end
 
   it "requires actual archive bytes and archive source metadata, preserving reviewed inputs on rejection" do
     archive = build_release_archive
-    expect(described_class.archive!(@manifest_path, archive)).to eq("emf-9.8.7")
+    expect(described_class.archive!(@manifest_path, archive)).to eq("eikogram-emf-9.8.7")
     @manifest.fetch("provenance").fetch("runtime")["source_revision"] = "e" * 40
     write_release_manifest(@manifest)
     before = File.binread(@manifest_path)

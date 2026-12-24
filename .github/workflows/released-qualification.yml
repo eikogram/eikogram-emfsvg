@@ -31,7 +31,7 @@ jobs:
         shell: bash
         run: |
           evidence="$RUNNER_TEMP/released-qualification"
-          printf 'EVIDENCE=%s\nEMF_RELEASE_PACKAGE=%s/emf.gem\nEMF_NATIVE_LIBRARY=%s/libemf_ffi.so\nEMF_NATIVE_PROVENANCE=%s/native.json\n' \
+          printf 'EVIDENCE=%s\nEMF_RELEASE_PACKAGE=%s/eikogram-emf.gem\nEMF_NATIVE_LIBRARY=%s/libeikogram_emf_ffi.so\nEMF_NATIVE_PROVENANCE=%s/native.json\n' \
             "$evidence" "$evidence" "$evidence" "$evidence" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
@@ -88,7 +88,7 @@ jobs:
           corpus_revision="$(ruby -rjson -e 'puts JSON.parse(File.read(ARGV.fetch(0))).fetch("corpus_revision")' "$EVIDENCE/plan.json")"
           corpus_root="$RUNNER_TEMP/released-corpus"
           git init "$corpus_root"
-          git -C "$corpus_root" remote add origin https://github.com/claricle/emf.git
+          git -C "$corpus_root" remote add origin https://github.com/eikogram/eikogram-emf-ruby.git
           git -C "$corpus_root" fetch --depth 1 origin "$corpus_revision"
           git -C "$corpus_root" checkout --detach FETCH_HEAD
           test "$(git -C "$corpus_root" rev-parse HEAD)" = "$corpus_revision"
@@ -111,13 +111,13 @@ jobs:
               file.puts "EMFSVG_FONT_CONTRACT=#{options.fetch("contract_path")}"
             end
           ' 2>&1 | tee "$EVIDENCE/fonts.log"
-      # The runtime-switch specs (spec/emfsvg/runtime_spec.rb) skip unless the
+      # The runtime-switch specs (spec/eikogram/emfsvg/runtime_spec.rb) skip unless the
       # pinned eikogram-ffi cdylib is present, and the acceptance requires zero
       # skips, so the native lane's pinned build happens here too.
       - name: Check out the pinned vectory-rs workspace
         uses: actions/checkout@v4
         with:
-          repository: claricle/vectory
+          repository: eikogram/eikogram-svg-ruby
           ref: a09e62721a7b9875f30d8a3eb4e98f5d326b2d34
           path: vectory-rs-pinned
 

@@ -3,8 +3,8 @@
 require "spec_helper"
 require "tmpdir"
 
-RSpec.describe Emfsvg::Compat do
-  include Emfsvg::SpecSupport::CompatReferenceFixture
+RSpec.describe Eikogram::Emfsvg::Compat do
+  include Eikogram::Emfsvg::SpecSupport::CompatReferenceFixture
 
   let(:reference_mode) { "success" }
   let(:binary) { File.join(@reference_directory, windows_reference? ? "reference.cmd" : "reference") }

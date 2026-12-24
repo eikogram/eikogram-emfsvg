@@ -17,14 +17,14 @@ require "set"
 
 $LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
 $LOAD_PATH.unshift(File.expand_path("../spec", __dir__))
-require "emfsvg"
+require "eikogram/emfsvg"
 require "support/svg_matcher"
 require "support/parity_corpus"
 
 def round_trip(svg_path)
   svg = File.read(svg_path)
-  emf = Emfsvg.from_svg(svg)
-  Emfsvg.from_bytes(emf)
+  emf = Eikogram::Emfsvg.from_svg(svg)
+  Eikogram::Emfsvg.from_bytes(emf)
 rescue StandardError => e
   "ERROR: #{e.class}: #{e.message[0, 100]}"
 end
@@ -55,9 +55,9 @@ begin
   tolerance = Float(ARGV[1] || 0.5)
   raise ArgumentError, "tolerance must be finite and nonnegative" unless tolerance.finite? && tolerance >= 0
 
-  corpus = Emfsvg::SpecSupport::ParityCorpus.new.verify!
+  corpus = Eikogram::Emfsvg::SpecSupport::ParityCorpus.new.verify!
   all = corpus.fixtures.map { |entry| corpus.artifact_path(entry, "round_trip") }
-rescue Emfsvg::SpecSupport::ParityCorpus::SetupError, ArgumentError => e
+rescue Eikogram::Emfsvg::SpecSupport::ParityCorpus::SetupError, ArgumentError => e
   abort e.message
 end
 fixtures = limit ? all.first(limit) : all
@@ -84,7 +84,7 @@ fixtures.each do |path|
     next
   end
 
-  comparison = Emfsvg::SvgMatcher.compare(svg, result, tolerance: tolerance)
+  comparison = Eikogram::Emfsvg::SvgMatcher.compare(svg, result, tolerance: tolerance)
   if comparison.equal
     lossy_equal += 1
     fail_categories["lossy-pass (byte-diff)"] += 1
