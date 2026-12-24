@@ -126,16 +126,8 @@ module Eikogram
 
           raise EngineUnavailableError,
                 "#{ENV_KEY} demands the native engine and it is not loadable " \
-                "(#{Native::LIBRARY_ENV} not set and no #{native_name} in " \
+                "(#{Native::LIBRARY_ENV} not set and no #{Native::LIBRARY_FILENAME} in " \
                 "lib/eikogram/emfsvg/native/ or under the vectory-rs workspace target/)"
-        end
-
-        def native_name
-          case RbConfig::CONFIG["host_os"]
-          when /darwin/ then "libeikogram_ffi.dylib"
-          when /mswin|mingw/ then "eikogram_ffi.dll"
-          else "libeikogram_ffi.so"
-          end
         end
       end
     end

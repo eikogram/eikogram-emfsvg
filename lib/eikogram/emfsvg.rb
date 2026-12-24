@@ -32,10 +32,21 @@ module Eikogram
     autoload :Runtime, "eikogram/emfsvg/runtime"
     autoload :RuntimeSteps, "eikogram/emfsvg/runtime_steps"
     autoload :Coverage, "eikogram/emfsvg/coverage"
+    # Per-Ractor state (see Context: the context architecture)
+    autoload :Context, "eikogram/emfsvg/context"
 
     const_get(:Error)
 
     class << self
+      # The context of the calling Ractor: where CONTEXT state lives. Global
+      # read-only content -- the shipped element and handler tables, the
+      # encoding/colour tables, the record catalogues -- is not stored here:
+      # it is deep-frozen with Ractor.make_shareable and shared with every
+      # Ractor. See {Eikogram::Emfsvg::Context}.
+      def context
+        Context.current
+      end
+
       # Render an Eikogram::Emf::Model::Metafile to an SVG string.
       #
       # Options:
