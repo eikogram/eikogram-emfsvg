@@ -1,0 +1,124 @@
+= Canonical SVG serialization
+:toc:
+
+The Ruby renderer produces the same SVG bytes for the same EMF bytes,
+rendering options and font inputs. The following rules describe how
+`Eikogram::Emfsvg::SvgBuilder`, `Eikogram::Emfsvg::FormatHelpers` and the
+record handlers write those bytes.
+
+== Tied to libemf2svg parity
+
+The renderer follows `libemf2svg` byte conventions, including the space in
+`style ="white-space:pre;"`, the literal `translate(0.0000, 0.00 00)` in the
+Y-repair case and a space before `/>` on closed paths. Reformatting the XML
+can break parity even when the picture stays the same.
+
+== Fixed attribute order
+
+Each emitter chooses a fixed order. Optional attributes are omitted in place.
+The renderer does not sort attributes or reformat the finished XML.
+
+[cols="1,3"]
+|===
+| Element | Order
+
+| `<svg>`
+| `version`, `xmlns`, `xmlns:xlink`, `width`, `height`, then `xmlns:svg` only when the `svg` namespace option is set.
+
+| `<g>` (header)
+| `transform="translate(TX, TY)"`.
+
+| `<path>` (closed)
+| `clip-path` (when a clip is set), `d`, stroke attributes, fill attributes, then the `fill="none"` and `stroke="none"` fallbacks.
+
+| `<path>` (open)
+| `clip-path` (when a clip is set), `d`, stroke attributes, `fill="none"`, `stroke="none"` (only when no stroke was set).
+
+| `<rect>`
+| `x`, `y`, `width`, `height`, then `rx` and `ry` for rounded corners, fill, stroke, `clip-path`, then the fallbacks.
+
+| `<ellipse>`
+| `cx`, `cy`, `rx`, `ry`, fill, stroke, `clip-path`, then the fallbacks.
+
+| Stroke attributes
+| `stroke`, `stroke-width`, `stroke-dasharray`, `stroke-linecap`, `stroke-linejoin`, `stroke-miterlimit`. A null pen with a non-null brush writes `stroke-width` before `stroke`.
+
+| `<text>`
+| `clip-path`, `font-family`, `fill`, `transform`, `font-style`, `style`, `text-decoration`, `font-weight`, `text-anchor`, `x`, `y`, `font-size`.
+
+| `<clipPath>`
+| `id="clip-N"`, containing one `<path d="...Z" />`.
+
+| `<image>` and `<pattern>` (brush patterns)
+| `id`, `x`, `y`, `width`, `height`, then `xlink:href` or `patternUnits`, with `preserveAspectRatio` last on the image.
+
+| `<use>` inside a brush pattern
+| `id`, `xlink:href`.
+
+| `<image>` (stretched bitmap)
+| `width`, `height`, `x`, `y`, `clip-path`, `xlink:href`.
+
+| `<image>` (bitmap emitted by `SvgBuilder#tag`)
+| `x`, `y`, `width`, `height`, `xlink:href`, `preserveAspectRatio`.
+|===
+
+`SvgBuilder#tag` writes attributes in the insertion order of the hash it is
+given and skips `nil` values. The builder strips XML 1.0 forbidden characters
+from attribute values, text and CDATA before escaping or splitting. Attributes
+escape `&`, `<`, `>` and `"`. Text escapes `&`, `<` and `>`. CDATA splits
+each `]]>` across adjacent sections. Raw fragments are appended verbatim.
+There is no automatic indentation or line wrapping.
+
+== Numeric format
+
+`FormatHelpers.fmt` uses the C `printf("%.4f")` convention for coordinates
+and dimensions. It writes four decimal places and rounds ties to even using
+the stored IEEE-754 value.
+
+* `459.04375` is stored as `459.04374999...`, so it prints `459.0437`, not `459.0438`.
+* A fast path covers values clearly away from a rounding tie. Ties, zero and very large values take the exact `BigDecimal` path. Both paths give the same bytes.
+* Negative values keep their sign. Integer division in the visitor uses `c_int_div`, which truncates toward zero as C does.
+
+=== Non-finite numbers are rejected
+
+`NaN` and infinities never reach the output. The exact path raises
+`Eikogram::Emfsvg::RenderError` ("SVG number must be finite") instead of
+writing `NaN` or `Infinity`.
+
+== Identifiers
+
+=== Clip IDs
+
+Clip path IDs come from `BsdRand`, which replays BSD libc `rand()` with seed 1
+from a precomputed table (16807, 282475249, 1622650073, ...). Each conversion
+owns its own `BsdRand` instance, so the sequence starts at the first value for
+every conversion and concurrent conversions never share a cursor. The same
+input therefore always receives the same `clip-N` IDs.
+
+=== Image IDs
+
+Each conversion numbers brush images in first-use order starting at 1
+(`img-1`, `img-2`, ...). Identical DIBs share an ID. The image uses `img-N`,
+the pattern uses `img-N-ref` and its `<use>` element uses `img-N-ign`.
+
+== No time, host or path data
+
+The renderer adds no timestamp, generator comment, host name, user name or
+absolute file path. It embeds bitmap data as base64 data URLs. Text supplied
+by the document may itself contain dates or paths.
+
+== How determinism is checked
+
+Set `EMF_FIXTURE_ROOT` to the checkout pinned by the parity manifest and
+`EMFSVG_FONT_CONTRACT` to the qualified font contract. See
+link:../spec/fixtures/README.adoc[fixture setup] for both inputs.
+For every corpus fixture, `spec/canonical_serialization_spec.rb` checks that
+
+* converting twice gives byte-identical SVG,
+* the SVG has no ISO-8601 date and time, clock time or RFC 2822 date, and
+* the SVG has no common POSIX home or temporary path, Windows drive path or `file:` URL.
+
+It also checks that SVG to EMF serializes twice to identical bytes for every
+SVG in `spec/fixtures/emfsvg_golden/`.
+
+`spec/golden_spec.rb` checks the bytes against the committed baselines.
