@@ -201,6 +201,7 @@ module Eikogram
         end
 
         def flush_open_groups
+          close_open_path
           @open_groups.times { @builder.rawln("</g>") }
           @open_groups = 0
         end
@@ -681,6 +682,14 @@ module Eikogram
         end
 
         def visit_end_path(_wire)
+          close_open_path
+        end
+
+        # A damaged stream can lose EndPath. Finish the open d attribute
+        # before a standalone shape or the end of the document.
+        def close_open_path
+          return unless @in_path
+
           @in_path = false
           finish_pending_path(@pending_path_action)
           # Apply deferred wtAfter transform (from transforms that occurred
@@ -690,6 +699,7 @@ module Eikogram
           apply_path_transform(:wt_after)
           @current_path_begin_idx = nil
         end
+        private :close_open_path
 
         def visit_fill_path(_wire)
           # FillPath after EndPath: in C this is a no-op (work done at EndPath).
@@ -1702,7 +1712,7 @@ module Eikogram
           counts.each_with_index do |count, _idx|
             sub_points = all_points[offset, count]
             offset += count
-            next unless sub_points && sub_points.size == count
+            next unless sub_points && sub_points.size == count && count.positive?
 
             d << "M "
             d << point_str(sub_points.first)
@@ -1959,6 +1969,7 @@ module Eikogram
         #   <rect x=".." y=".." width=".." height=".." [rx ry] [fill] [stroke] [clip]/>\n
         # Fill is emitted before stroke (matching U_EMRRECTANGLE_draw ordering).
         def emit_shape_element(tag_name, geometry_str)
+          close_open_path
           @builder.raw("<")
           @builder.raw(tag_name)
           @builder.raw(" ")
