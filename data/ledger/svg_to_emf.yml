@@ -51,8 +51,9 @@ Polyline:
   note: "Preserves the open stroke, but the EMF polyline cannot fill the implicitly closed area."
 Rect:
   target: "Rectangle, RoundRect, BitBlt"
-  status: lossless
-  note: "Uses the box and corner dimensions, with a raster fill for unclipped solid rectangles without a stroke."
+  status: approximated
+  note: "When only rx or ry is supplied, RoundRect receives zero for the missing radius instead of copying the supplied radius as SVG requires.
+    Unclipped solid rectangles without a stroke or rounded corners use a raster fill."
 Text:
   target: "CreateFontIndirectW, SelectObject, SetTextColor, SetTextAlign, SetWorldTransform, ExtTextOutW"
   status: approximated

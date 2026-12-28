@@ -23,6 +23,21 @@ RSpec.describe "SVG to EMF lossiness ledger" do
     expect(keys).to match_array(classes.map(&:to_s) + attributes.keys)
   end
 
+  { "rx" => [5, 0], "ry" => [0, 5] }.each do |radius, dimensions|
+    it "documents the corner approximation when only #{radius} is supplied" do
+      svg = <<~SVG
+        <svg xmlns="http://www.w3.org/2000/svg" width="100" height="50">
+          <rect width="80" height="40" #{radius}="5"/>
+        </svg>
+      SVG
+      records = Eikogram::Emf.parse(Eikogram::Emfsvg.from_svg(svg)).records.map(&:wire)
+      corner = records.grep(Eikogram::Emf::Emr::Binary::Records::RoundRect).first.szl_corner
+
+      expect([corner.cx.to_i, corner.cy.to_i]).to eq(dimensions)
+      expect(ledger.fetch("Rect")).to include("status" => "approximated", "note" => include("rx", "ry", "zero"))
+    end
+  end
+
   it "records valid EMF targets, a status and a reason for every entry" do
     records = Eikogram::Emf::Emr::Binary::Records.constants(false).map(&:to_s)
     aggregate_failures do
