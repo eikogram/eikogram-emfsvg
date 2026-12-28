@@ -9,13 +9,7 @@ RSpec.describe "SVG to EMF lossiness ledger" do
   let(:elements) { Eikogram::Emfsvg::Svg::Elements }
 
   it "covers every default handler registration" do
-    renderer = Eikogram::Emfsvg::Translation::EmfRenderer
-    registry = instance_double(Eikogram::Emfsvg::Translation::HandlerRegistry)
-    stub_const("#{renderer}::DEFAULT_REGISTRY", registry)
-    registered = []
-    allow(registry).to receive(:register) { |element, _handler| registered << element }
-    renderer.register_default_handlers!
-
+    registered = Eikogram::Emfsvg::Translation::EmfRenderer::DEFAULT_HANDLERS.keys
     expect(registered).not_to be_empty
     expect(ledger.keys).to include(*registered.map { |klass| klass.name.delete_prefix("#{elements}::") })
   end
