@@ -30,13 +30,30 @@ module Eikogram
     # the parse lane (Eikogram::Emf::Native) and the vectory engine (Vectory::Native).
     module Native
       LIBRARY_ENV = "EMFSVG_NATIVE_LIB"
-      REPO_ROOT = File.expand_path("../../..", __dir__)
-      PACKAGED_DIR = File.join(__dir__, "native").freeze
-      SEARCH_DIRS = [
-        PACKAGED_DIR,
-        File.join(REPO_ROOT, "..", "vectory", "vectory-rs", "target", "release"),
-        File.join(REPO_ROOT, "..", "vectory", "vectory-rs", "target", "debug")
-      ].freeze
+      # GLOBAL READ-ONLY: where the engine may live, deep-frozen and shared
+      # with every Ractor. The probe that walks these directories is CONTEXT
+      # (see +library+): the +Fiddle::Handle+ it opens cannot be shared, so
+      # every Ractor opens its own.
+      REPO_ROOT = Ractor.make_shareable(File.expand_path("../../..", __dir__))
+      PACKAGED_DIR = Ractor.make_shareable(File.join(__dir__, "native"))
+      SEARCH_DIRS = Ractor.make_shareable(
+        [
+          PACKAGED_DIR,
+          File.join(REPO_ROOT, "..", "vectory", "vectory-rs", "target", "release"),
+          File.join(REPO_ROOT, "..", "vectory", "vectory-rs", "target", "debug")
+        ]
+      )
+
+      # The engine's per-platform file name, resolved once here: the platform
+      # does not change per Ractor, and +RbConfig::CONFIG+ -- an unshareable
+      # table -- cannot be read from a worker at all.
+      LIBRARY_FILENAME = Ractor.make_shareable(
+        case RbConfig::CONFIG["host_os"]
+        when /darwin/ then "libeikogram_ffi.dylib"
+        when /mswin|mingw/ then "eikogram_ffi.dll"
+        else "libeikogram_ffi.so"
+        end
+      )
 
       # The engine is demanded but nothing loadable exists. Named, never a
       # silent switch.
@@ -61,12 +78,15 @@ module Eikogram
         STATUS_SERIALIZE = 4
 
         # The JSON body's "class" names map to these Ruby constructors. A
-        # class maps to `klass, message`; a lambda receives the parsed body
-        # (the resource-limit error carries its keyword fields, snapshot-v4).
-        ERROR_CLASSES = {
-          "ParseError" => ::Eikogram::Emfsvg::ParseError,
-          "RenderError" => ::Eikogram::Emfsvg::RenderError,
-          "ResourceLimitError" => lambda do |info|
+        # class maps to `klass, message`; an object answers +#call+ with the
+        # parsed body (the resource-limit error carries its keyword fields,
+        # snapshot-v4).
+        #
+        # GLOBAL READ-ONLY: built here, deep-frozen, shared with every
+        # Ractor. The resource-limit mapping is an object rather than a
+        # lambda -- a Proc cannot be shared between Ractors.
+        class ResourceLimitErrorFactory
+          def call(info)
             limit = info.fetch("limit", 0)
             ::Eikogram::Emfsvg::ResourceLimitError.new(
               resource: info.fetch("resource", "record_count").to_sym,
@@ -74,7 +94,15 @@ module Eikogram
               actual: info.fetch("actual") { limit }
             )
           end
-        }.freeze
+        end
+
+        ERROR_CLASSES = Ractor.make_shareable(
+          {
+            "ParseError" => ::Eikogram::Emfsvg::ParseError,
+            "RenderError" => ::Eikogram::Emfsvg::RenderError,
+            "ResourceLimitError" => ResourceLimitErrorFactory.new
+          }
+        )
 
         attr_reader :path
 
@@ -170,7 +198,7 @@ module Eikogram
           info = parse_error_body(status, body)
           if info.is_a?(Hash)
             mapped = ERROR_CLASSES.fetch(info["class"], NativeError)
-            raise mapped.is_a?(Proc) ? mapped.call(info) : mapped, info["message"].to_s
+            raise mapped.is_a?(Class) ? mapped : mapped.call(info), info["message"].to_s
           end
 
           raise NativeError, "emfsvg native engine returned status #{status}: #{body}"
@@ -187,48 +215,59 @@ module Eikogram
       end
 
       class << self
+        # The Context slot holding the calling Ractor's probe.
+        LIBRARY_KEY = :emfsvg_native_library
+        private_constant :LIBRARY_KEY
+
         # Path of the library that would be loaded, or nil.
         def library_path
           override = ENV.fetch(LIBRARY_ENV, nil)
           return (File.file?(override) ? override : nil) if override && !override.empty?
 
-          SEARCH_DIRS.map { |dir| File.join(dir, library_filename) }.find { |path| File.file?(path) }
+          SEARCH_DIRS.map { |dir| File.join(dir, LIBRARY_FILENAME) }.find { |path| File.file?(path) }
         end
 
         # Whether a loadable library exists in this process. A file that fails
-        # to load raises; only a genuinely missing library answers false.
+        # to load raises; only a genuinely missing library answers false. The
+        # probe opens the library through +Fiddle::Handle+, which is
+        # Ractor-unsafe (dlopen raises Ractor::UnsafeError in a worker), so
+        # the engine exists in the main Ractor only: a worker Ractor answers
+        # false and {Eikogram::Emfsvg::Runtime}'s `auto` mode runs the Ruby
+        # lane there.
         def available?
+          return false unless Eikogram::Emfsvg.main_ractor?
           return false if library_path.nil?
 
           !library.nil?
         end
 
-        # The memoized Library, or nil when no library file exists. Probed
-        # once; the answer is process-lifetime (specs use reset!).
+        # The Library of the calling Ractor, or nil when no library file
+        # exists or the caller is not the main Ractor (the Fiddle probe is
+        # main-Ractor-only, see +available?+). CONTEXT: probed once per
+        # Ractor, because the answer -- a +Fiddle::Handle+ and its entry
+        # points -- cannot be shared, and a class-level memo could not be
+        # filled from a worker at all (specs use reset!).
         def library
-          return @library if instance_variable_defined?(:@library)
+          return nil unless Eikogram::Emfsvg.main_ractor?
+          return Eikogram::Emfsvg.context[LIBRARY_KEY] if Eikogram::Emfsvg.context.key?(LIBRARY_KEY)
 
           path = library_path
-          @library = path.nil? ? nil : Library.new(path)
+          store_library(path.nil? ? nil : Library.new(path))
         rescue Fiddle::DLError => e
           raise NativeError, "emfsvg native engine failed to load: #{e.message}"
         end
 
-        # Forget the memoized probe (specs only).
+        # Forget the calling Ractor's probe (specs only).
         def reset!
-          return unless instance_variable_defined?(:@library)
-
-          remove_instance_variable(:@library)
+          Eikogram::Emfsvg.context.delete(LIBRARY_KEY)
         end
 
         private
 
-        def library_filename
-          case RbConfig::CONFIG["host_os"]
-          when /darwin/ then "libeikogram_ffi.dylib"
-          when /mswin|mingw/ then "eikogram_ffi.dll"
-          else "libeikogram_ffi.so"
-          end
+        # A nil probe is an answer, not an absent one, so the slot is filled
+        # through +store+ rather than +fetch+.
+        def store_library(library)
+          Eikogram::Emfsvg.context.store(LIBRARY_KEY, library)
         end
       end
     end

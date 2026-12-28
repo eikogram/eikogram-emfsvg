@@ -13,7 +13,7 @@ module Eikogram
     #   Eikogram::Emfsvg::Ledger.emf_to_svg.fetch("BitBlt").status  # => "approximated"
     class Ledger
       STATUSES = %w[lossless approximated dropped].freeze
-      EMF_TO_SVG_PATH = File.expand_path("ledger/emf_to_svg.yml", __dir__)
+      EMF_TO_SVG_PATH = Ractor.make_shareable(File.expand_path("ledger/emf_to_svg.yml", __dir__))
       FIELDS = %w[status svg note].freeze
 
       # Raised when a ledger file is malformed.
@@ -23,9 +23,10 @@ module Eikogram
       Entry = Struct.new(:record, :status, :svg, :note, keyword_init: true)
 
       class << self
-        # The shipped EMF -> SVG ledger, loaded once.
+        # The shipped EMF -> SVG ledger, loaded once per Ractor (a CONTEXT
+        # slot, see Eikogram::Emfsvg::Context).
         def emf_to_svg
-          @emf_to_svg ||= load(EMF_TO_SVG_PATH)
+          Eikogram::Emfsvg.context.fetch(:ledger_emf_to_svg) { load(EMF_TO_SVG_PATH) }
         end
 
         # Load and validate a ledger file.
