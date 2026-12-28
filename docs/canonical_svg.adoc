@@ -124,8 +124,8 @@ by the document may itself contain dates or paths.
 
 == How determinism is checked
 
-Set `EMF_FIXTURE_ROOT` to the checkout pinned by the parity manifest. Without
-it the corpus check fails on CI (where `CI` is set) and is skipped locally. `EMFSVG_FONT_CONTRACT` is optional here: when it is
+Set `EMF_FIXTURE_ROOT` to the checkout pinned by the parity manifest; without
+it the corpus check fails. `EMFSVG_FONT_CONTRACT` is optional here: when it is
 set, the corpus is rendered with the qualified fonts, as CI does. See
 link:../spec/fixtures/README.adoc[fixture setup] for both inputs.
 For every corpus fixture, `spec/canonical_serialization_spec.rb` checks that
