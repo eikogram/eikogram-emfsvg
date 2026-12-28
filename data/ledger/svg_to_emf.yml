@@ -113,6 +113,10 @@ stroke-width:
   target: "CreatePen, Comment"
   status: approximated
   note: "Scales numeric widths to integer pen units and recognizes special 1px forms. Other unit suffixes are ignored."
+style:
+  target: "CreateBrushIndirect, SelectObject, BitBlt"
+  status: approximated
+  note: 'Only canonical rectangular paths with style="fill:#rrggbb" before d recover the solid BitBlt brush. Other inline styles are ignored.'
 text-anchor:
   target: "SetTextAlign"
   status: approximated

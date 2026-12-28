@@ -16,7 +16,7 @@ RSpec.describe "SVG to EMF lossiness ledger" do
   let(:attributes) do
     node = Hash.new { |attributes, key| attributes[key] = nil }
     elements::Stylable.parse_style(node)
-    node.keys + %w[transform x y dx dy font-family font-size font-style font-weight text-anchor]
+    node.keys + %w[style transform x y dx dy font-family font-size font-style font-weight text-anchor]
   end
 
   def cover_handlers(table)
@@ -42,6 +42,13 @@ RSpec.describe "SVG to EMF lossiness ledger" do
 
   it "marks path flattening and arc conversion as approximated" do
     expect(ledger.fetch("Path")).to include("status" => "approximated")
+  end
+
+  it "records partial style support for canonical BitBlt path fills" do
+    expect(ledger.fetch("style")).to include(
+      "status" => "approximated",
+      "target" => "CreateBrushIndirect, SelectObject, BitBlt"
+    )
   end
 
   it "records valid EMF targets, a status and a reason for every entry" do
