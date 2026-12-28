@@ -134,6 +134,23 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
       expect(body(svg)).to eq(%(<g style="opacity:var(--fade01, 0.5);transform:translate(1.5px, 0%) scale(2)"/>\n))
     end
 
+    it "preserves custom property names in numeric presentation attributes while normalising operands" do
+      svg = %(<rect opacity="var(--fade01, .5000)" stroke-width="calc(var(--gap-01) * 2.00px)" ) +
+            %(width="var(--size1e3, 010.00%)"/>)
+      once = canonical(svg)
+
+      expect(once).to end_with(%(<rect opacity="var(--fade01, 0.5)" stroke-width="calc(var(--gap-01) * 2px)" ) +
+                               %(width="var(--size1e3, 10%)"/>\n))
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "keeps CSS variable arguments and fallback separators together in transform attributes" do
+      once = canonical(%(<g transform="translate(var(--shift01, 2.00px))"/>))
+
+      expect(once).to end_with(%(<g transform="translate(var(--shift01, 2px))"/>\n))
+      expect(canonical(once)).to eq(once)
+    end
+
     it "keeps semicolons in quoted strings and data URLs inside their declarations" do
       svg = %(<path style="font-family:'A; B'; fill:url(data:image/png;base64,AA==); opacity:0.50;"/>)
       once = canonical(svg)
@@ -165,6 +182,58 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
   end
 
   describe "ID renaming" do
+    it "treats an ID that looks like a CSS URL as a definition, including in a fragment link" do
+      svg = %(<svg><g id="url(#id1)"/><use href="#url(#id1)"/></svg>)
+      once = canonical(svg)
+
+      expect(once).to end_with(%(<svg>\n<g id="id1"/>\n<use href="#id1"/>\n</svg>\n))
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "rewrites local references supplied by internal entities without changing their text uses" do
+      doctype = %(<!DOCTYPE svg [<!ENTITY name "paint"><!ENTITY link '#&name;'><!ENTITY paint "url(&link;)">]>)
+      svg = <<~SVG
+        #{doctype}<svg xmlns:xlink="L"><path id="paint"/><use href="&link;" xlink:href="#&name;"/>
+        <g fill="&paint;" style="stroke:url(#&name;)"/><style>.a{fill:&paint;;}</style><text>&paint;</text></svg>
+      SVG
+      once = canonical(svg)
+      root = REXML::Document.new(once).root
+
+      expect(root.elements["path"].attributes["id"]).to eq("id1")
+      expect(root.elements["use"].attributes["href"]).to eq("#id1")
+      expect(root.elements["use"].attributes["xlink:href"]).to eq("#id1")
+      expect(root.elements["g"].attributes["fill"]).to eq("url(#id1)")
+      expect(root.elements["g"].attributes["style"]).to eq("stroke:url(#id1)")
+      expect(root.elements["style"].text).to eq(".a{fill:url(#id1);}")
+      expect(once).to include(doctype, "<text>&paint;</text>")
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "matches entity-defined IDs to literal references and reserves entity-defined dangling fragments" do
+      svg = %(<!DOCTYPE svg [<!ENTITY name "clip"><!ENTITY missing "#id1">]>) +
+            %(<svg><g id="&name;"/><use href="#clip"/><use href="&missing;"/></svg>)
+      once = canonical(svg)
+      root = REXML::Document.new(once).root
+
+      expect(root.elements[1].attributes["id"]).to eq("id2")
+      expect(root.elements[2].attributes["href"]).to eq("#id2")
+      expect(root.elements[3].attributes["href"]).to eq("#id1")
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "rejects recursive entity references in links" do
+      svg = %(<!DOCTYPE svg [<!ENTITY a "&b;"><!ENTITY b "&a;">]><svg><use href="&a;"/></svg>)
+
+      expect { canonical(svg) }.to raise_error(Eikogram::Emfsvg::FormatError)
+    end
+
+    it "bounds cumulative substitutions even for repeated internal entity values" do
+      doctype = %(<!DOCTYPE svg [<!ENTITY part "#{'x' * 1024}"><!ENTITY link "#{'&part;' * 64}">]>)
+      svg = %(#{doctype}<svg><use href="##{'&link;' * 32}"/></svg>)
+
+      expect { canonical(svg) }.to raise_error(Eikogram::Emfsvg::FormatError, /expansion limit/)
+    end
+
     it "rewrites CSS ID selectors without changing colours, strings or comments" do
       svg = <<~SVG
         <svg>
@@ -379,6 +448,34 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
   end
 
   describe "text and escaping" do
+    it "keeps the entire text value when CDATA is the content of an otherwise structural element" do
+      once = canonical(%(<svg><g><![CDATA[  a & b  ]]></g></svg>))
+
+      expect(once).to end_with("<svg>\n<g>  a &amp; b  </g>\n</svg>\n")
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "preserves mixed text, whitespace-only runs and CDATA in metadata and foreign content" do
+      svg = <<~SVG
+        <svg>
+        <metadata><item>  left <![CDATA[<x> ]]><b/> right  </item><item>  </item></metadata>
+        <foreignObject><p> Hello <b> world </b> ! </p></foreignObject>
+        </svg>
+      SVG
+      once = canonical(svg)
+
+      expect(once).to end_with(svg.sub("<![CDATA[<x> ]]>", "&lt;x&gt; "))
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "honours inherited xml:space and lets default restore structural whitespace handling" do
+      svg = %(<svg xml:space="preserve"> <g>  <g><![CDATA[  a  ]]></g> </g><g xml:space="default">\n</g> </svg>)
+      once = canonical(svg)
+
+      expect(once).to end_with(%(<svg xml:space="preserve"> <g>  <g>  a  </g> </g><g xml:space="default"/> </svg>\n))
+      expect(canonical(once)).to eq(once)
+    end
+
     it "strips illegal bytes from CDATA without creating a premature closing delimiter" do
       svg = "<svg><text><![CDATA[a]]\x01>b]]></text></svg>"
 

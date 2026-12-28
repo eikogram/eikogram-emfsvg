@@ -15,8 +15,8 @@ module Eikogram
     #
     # * Document: one fixed XML declaration (<?xml version="1.0" encoding="UTF-8"?>),
     #   then the root element, then a final LF. Comments and processing
-    #   instructions are dropped. A DOCTYPE and references to its internal
-    #   entities are preserved without expanding them. CR and CRLF become LF.
+    #   instructions are dropped. A DOCTYPE is preserved. Internal text entities
+    #   are resolved for IDs and their references. CR and CRLF become LF.
     # * Attribute order: xmlns, then xmlns:* sorted by prefix, then id, then
     #   every other attribute sorted by qualified name (byte order). Whitespace
     #   around "=" is dropped, so libemf2svg's `style ="..."` becomes `style="..."`.
@@ -41,14 +41,15 @@ module Eikogram
     #   skip it so it stays dangling.
     # * Elements: element and attribute names and namespace prefixes are kept.
     #   An element with no content is written as `<name/>`.
-    # * Text: CDATA sections become escaped text. Inside text-content elements
-    #   (TEXT_ELEMENTS and their descendants) text is kept exactly and no
-    #   whitespace is added. Elsewhere text is stripped, whitespace-only text is
-    #   dropped, and each tag or text run ends with LF.
+    # * Text: CDATA sections become escaped text. Only element-only SVG
+    #   containers get line breaks and indentation stripped. Mixed content,
+    #   foreign XML and xml:space="preserve" keep their whitespace.
     # * Escaping follows SvgBuilder: strip XML-illegal characters, escape & < >
     #   in text and also escape " in attributes.
     #   A carriage return (only possible from &#13;) is written as &#13;.
     module Canonical
+      autoload :Parser, "eikogram/emfsvg/canonical/parser"
+
       PRECISION = 4
 
       NUMBER_ATTRIBUTES = %w[
@@ -61,7 +62,13 @@ module Eikogram
         d points transform gradientTransform patternTransform viewBox stroke-dasharray
       ].freeze
 
-      TEXT_ELEMENTS = %w[text tspan textPath title desc style script].freeze
+      # Only reformat known SVG structure. Other vocabularies (in particular
+      # metadata and foreignObject) can have significant text between tags.
+      STRUCTURAL_ELEMENTS = %w[
+        svg g defs symbol use switch a marker pattern clipPath mask
+        linearGradient radialGradient filter path rect circle ellipse line
+        polyline polygon image
+      ].freeze
 
       XML_DECLARATION = %(<?xml version="1.0" encoding="UTF-8"?>\n)
 
@@ -69,10 +76,6 @@ module Eikogram
       # Match CSS arguments and operands without touching digits in identifiers.
       CSS_NUMBER = %r{(?:\A|(?<=[\s,(*/]))#{NUMBER}}
       SIMPLE_NUMBER = /\A(-?)(\d+)(?:\.(\d{0,#{PRECISION}}))?\z/
-      NAME = %r{[^\s<>/=!?"']+}
-      START_TAG = /<(#{NAME})/
-      END_TAG = %r{</(#{NAME})\s*>}
-      ATTRIBUTE = /\s*(#{NAME})\s*=\s*(?:"([^"]*)"|'([^']*)')/
       NAMESPACE = /\Axmlns(?::|\z)/
       CSS_STRING = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/m
       CSS_URL = /(?<![\w-])url\(\s*(#{CSS_STRING}|(?:\\.|[^()\s"'\\])+)\s*\)/i
@@ -80,13 +83,9 @@ module Eikogram
       DECLARATION_TOKEN = /#{CSS_VALUE_TOKEN}|\\.|;/
       ARC_COMMANDS = %w[A a].freeze
       ARC_FLAG_POSITIONS = [3, 4].freeze
-      ENTITY_NAME = /[[:alpha:]_:][[:alnum:]_.:-]*/
-      ENTITY = /&(?:#x([0-9a-fA-F]+)|#(\d+)|(#{ENTITY_NAME}));/
-      INTERNAL_ENTITY = /<!ENTITY\s+(#{ENTITY_NAME})\s+["']/
       # XML-illegal characters cannot survive decoding. Reserve one to mark
       # declared references, distinct from literal "&name;" in CDATA or text.
       ENTITY_MARK = "\x01"
-      NAMED_ENTITIES = { "amp" => "&", "lt" => "<", "gt" => ">", "quot" => '"', "apos" => "'" }.freeze
       PARENTHESES = %w[( )].freeze
       TYPO_TRANSLATE = /\btranslate\s*\(\s*(#{NUMBER})(?:\s*,\s*|\s+)0\.00 00\s*\)/
 
@@ -159,7 +158,7 @@ module Eikogram
           ids = collect_ids(root)
           out = +XML_DECLARATION
           prolog.each { |doctype| out << doctype << "\n" }
-          Writer.new(out, ids).element(root, preserve: false)
+          Writer.new(out, ids).element(root)
           out << "\n"
         end
 
@@ -208,10 +207,12 @@ module Eikogram
             node = stack.pop
             defined << node.attributes["id"] if node.attributes.key?("id")
             node.attributes.each do |name, value|
-              next if NAMESPACE.match?(name)
+              next if name == "id" || NAMESPACE.match?(name)
 
-              pattern = References.attribute(name.split(":").last)
-              referenced.concat(value.scan(pattern)) if pattern
+              if (pattern = References.attribute(name.split(":").last))
+                referenced.concat(value.scan(pattern))
+                next
+              end
               References.stylesheet(value, inline: true) do |id|
                 referenced << id
                 nil
@@ -241,94 +242,6 @@ module Eikogram
         end
       end
 
-      # Minimal XML reader for SVG: elements, attributes, text, CDATA,
-      # comments, processing instructions and a DOCTYPE.
-      class Parser
-        def initialize(source)
-          @scanner = StringScanner.new(source)
-          @entities = NAMED_ENTITIES.dup
-        end
-
-        def parse
-          prolog = []
-          root = nil
-          stack = []
-          until @scanner.eos?
-            if (text = @scanner.scan(/[^<]+/))
-              append_text(stack, decode(text))
-            elsif @scanner.scan(/<!--.*?-->/m) || @scanner.scan(/<\?.*?\?>/m)
-              next
-            elsif @scanner.scan(/<!\[CDATA\[(.*?)\]\]>/m)
-              append_text(stack, strip_illegal(@scanner[1]))
-            elsif (doctype = @scanner.scan(/<!DOCTYPE(?:[^\[>]|\[[^\]]*\])*>/m))
-              doctype.scan(INTERNAL_ENTITY) do |name,|
-                @entities[name] ||= "#{ENTITY_MARK}#{name};"
-              end
-              prolog << doctype
-            elsif @scanner.scan(END_TAG)
-              close(stack, @scanner[1])
-            elsif @scanner.scan(START_TAG)
-              element = start_tag(@scanner[1])
-              raise FormatError, "SVG has more than one root element" if stack.empty? && root
-
-              (stack.empty? ? root = element : stack.last.children << element)
-              stack << element unless @scanner.matched.end_with?("/>")
-            else
-              raise FormatError, "malformed SVG markup at byte #{@scanner.pos}"
-            end
-          end
-          raise FormatError, "unclosed SVG element <#{stack.last.name}>" unless stack.empty?
-          raise FormatError, "SVG has no root element" unless root
-
-          [prolog, root]
-        end
-
-        private
-
-        def strip_illegal(text)
-          bytes = text.b
-          return text unless bytes.match?(SvgBuilder::ILLEGAL_XML_BYTES)
-
-          bytes.gsub(SvgBuilder::ILLEGAL_XML_BYTES, "").force_encoding(Encoding::UTF_8)
-        end
-
-        def decode(text)
-          text = strip_illegal(text)
-          return text unless text.include?("&")
-
-          text.gsub(ENTITY) do |reference|
-            hex, decimal, name = Regexp.last_match.captures
-            next @entities.fetch(name, reference) if name
-
-            strip_illegal((hex ? hex.to_i(16) : decimal.to_i).chr(Encoding::UTF_8))
-          rescue RangeError
-            raise FormatError, "invalid SVG character reference #{reference}"
-          end
-        end
-
-        def start_tag(name)
-          attributes = {}
-          attributes[@scanner[1]] = decode(@scanner[2] || @scanner[3]) while @scanner.scan(ATTRIBUTE)
-          raise FormatError, "malformed start tag <#{name}> at byte #{@scanner.pos}" unless @scanner.scan(%r{\s*/?>})
-
-          Element.new(name, attributes, [])
-        end
-
-        def close(stack, name)
-          open = stack.pop
-          return if open&.name == name
-
-          raise FormatError, "unexpected </#{name}> at byte #{@scanner.pos}"
-        end
-
-        def append_text(stack, text)
-          return if stack.empty? # whitespace (or stray text) outside the root
-
-          children = stack.last.children
-          children.last.is_a?(String) ? children[-1] = children.last + text : children << text
-        end
-      end
-
       # Serialises the parsed tree in canonical form into an output buffer.
       class Writer
         def initialize(out, ids)
@@ -336,8 +249,11 @@ module Eikogram
           @ids = ids
         end
 
-        def element(node, preserve:)
-          preserve ||= TEXT_ELEMENTS.include?(node.name.split(":").last)
+        def element(node, mixed: false, space: "default")
+          local = node.name.split(":").last
+          mixed ||= !STRUCTURAL_ELEMENTS.include?(local)
+          space = node.attributes.fetch("xml:space", space)
+          preserve = mixed || space == "preserve" || text_value?(node.children)
           children = content(node.children, preserve)
           @out << "<" << node.name
           attributes(node).each { |name, value| @out << " " << name << '="' << escape_attribute(value) << '"' }
@@ -345,13 +261,13 @@ module Eikogram
 
           @out << ">"
           @out << "\n" unless preserve
-          stylesheet = node.name.split(":").last == "style"
+          stylesheet = local == "style"
           children.each do |child|
             if child.is_a?(String)
               child = References.stylesheet(child) { |id| @ids[id] } if stylesheet
               @out << escape_text(child)
             else
-              element(child, preserve: preserve)
+              element(child, mixed: mixed, space: space)
             end
             @out << "\n" unless preserve
           end
@@ -359,6 +275,11 @@ module Eikogram
         end
 
         private
+
+        # A standalone text value has no inter-element indentation to remove.
+        def text_value?(children)
+          children.size == 1 && children.first.is_a?(String) && children.first.match?(/\S/)
+        end
 
         def content(children, preserve)
           return children.reject { |child| child == "" } if preserve
@@ -437,15 +358,15 @@ module Eikogram
           return dash_array(value) if property == "stroke-dasharray"
           return value unless NUMBER_ATTRIBUTES.include?(property) || property == "transform"
 
-          numbers(value, CSS_NUMBER)
+          numbers(value)
         end
 
-        def numbers(value, pattern = NUMBER)
-          value.gsub(pattern) { |token| Canonical.number(token) }
+        def numbers(value)
+          value.gsub(CSS_NUMBER) { |token| Canonical.number(token) }
         end
 
         def dash_array(value)
-          lengths = numbers(value, CSS_NUMBER)
+          lengths = numbers(value)
           return lengths if lengths.include?("(") # Commas in CSS functions delimit arguments.
 
           lengths.gsub(/[\s,]+/, " ")
@@ -453,6 +374,7 @@ module Eikogram
 
         def list(local, value)
           return dash_array(value.strip) if local == "stroke-dasharray"
+          return numbers(value.strip) if local == "transform" && value.match?(/\bvar\(/i)
 
           value = value.gsub(TYPO_TRANSLATE, 'translate(\1 0)') if local == "transform"
           word = local == "d" ? /[A-Za-z]/ : /[A-Za-z]+/
