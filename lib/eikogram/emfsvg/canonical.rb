@@ -27,7 +27,8 @@ module Eikogram
     #   are separated by one space, commas are dropped, and "(" / ")" bind to
     #   their neighbours, e.g. `translate(0 0)` and `M 1 1 L 2 2 Z`. Compact arc
     #   flags are split (`A10 10 0 0110 10` -> `A 10 10 0 0 1 10 10`).
-    #   Dash lengths keep their units and percent signs.
+    #   Dash lengths keep their units and percent signs. Expanding exponents
+    #   by more than 1 MiB of extra integer digits per document raises FormatError.
     # * libemf2svg typos: a split second translate argument `0.00 00` is read as 0.
     # * style: declarations are trimmed and joined with ";" without a trailing ";".
     #   Numeric properties and dash arrays follow the same rules as attributes.
@@ -35,7 +36,7 @@ module Eikogram
     #   FormatError.
     # * IDs: renamed id1, id2, ... in document order; every url(#...) reference
     #   (quoted or not, in attributes and in <style> text; a rewritten one is
-    #   written unquoted), fragment href, CSS ID selector, SMIL timing reference
+    #   written unquoted), static or animated href, CSS ID selector, SMIL timing reference
     #   and ARIA ID reference that names a known ID is rewritten. URI fragments
     #   are matched after decoding percent-encoded UTF-8 bytes once.
     #   A reference to an undefined ID is kept as written, and generated names
@@ -48,7 +49,7 @@ module Eikogram
     #   reference distinguishes explicit text from structural indentation.
     # * Escaping follows SvgBuilder: strip XML-illegal characters, escape & < >
     #   in text and also escape " in attributes.
-    #   A carriage return (only possible from &#13;) is written as &#13;.
+    #   CR is written as &#13;. Attribute LF and TAB are written as &#10; and &#9;.
     module Canonical
       autoload :Parser, "eikogram/emfsvg/canonical/parser"
 
@@ -98,6 +99,7 @@ module Eikogram
         ARIA = %w[aria-activedescendant aria-controls aria-describedby aria-details
                   aria-errormessage aria-flowto aria-labelledby aria-owns].freeze
         HREF = /\A\s*#\K\S+(?=\s*\z)/
+        ANIMATION_VALUES = %w[from to by values].freeze
         TIMING = /(?:\A|(?<=;))\s*\K[[:alpha:]_][[:alnum:]_.:-]*(?=\.[[:alpha:]_])/
         CSS_ESCAPE = /\\(?:([0-9a-fA-F]{1,6})\s?|(.))/
         CSS_TOKEN = /#{CSS_VALUE_TOKEN}|@[\w-]+|[{};]|#(?:[[:alnum:]_-]|#{CSS_ESCAPE})+/
@@ -112,6 +114,42 @@ module Eikogram
 
         def self.attribute_id(pattern, token)
           pattern == HREF ? fragment_id(token) : token
+        end
+
+        def self.animation?(element)
+          %w[animate set].include?(element.split(":").last)
+        end
+
+        def self.animated_href?(node, name)
+          ANIMATION_VALUES.include?(name) && animation?(node.name) &&
+            node.attributes["attributeName"].to_s.strip.split(":").last == "href"
+        end
+
+        # A bare hash in an animation can also be a colour. Interpret it as
+        # a fragment only when the animation targets an href attribute.
+        def self.inline(node, name, value, &lookup)
+          return stylesheet(value, inline: true, &lookup) unless animated_href?(node, name)
+
+          parts = name == "values" ? split_semicolons(value) : [value]
+          parts.map do |part|
+            next stylesheet(part, inline: true, &lookup) unless HREF.match?(part)
+
+            part.gsub(HREF) { |token| yield(fragment_id(token)) || token }
+          end.join(";")
+        end
+
+        # CSS declarations and SMIL values can both contain URLs with semicolons.
+        def self.split_semicolons(value)
+          parts = []
+          start = 0
+          value.scan(DECLARATION_TOKEN) do
+            match = Regexp.last_match
+            next unless match[0] == ";"
+
+            parts << value[start...match.begin(0)]
+            start = match.end(0)
+          end
+          parts << value[start..]
         end
 
         # Fragments are URI components. A literal '+' is part of the ID.
@@ -168,14 +206,12 @@ module Eikogram
         end
       end
 
-      class << self
-        def call(svg)
-          prolog, root = Parser.new(utf8(svg).gsub(/\r\n?/, "\n")).parse
-          ids = collect_ids(root)
-          out = +XML_DECLARATION
-          prolog.each { |doctype| out << doctype << "\n" }
-          Writer.new(out, ids).element(root)
-          out << "\n"
+      # One budget for all number-bearing attributes in a document.
+      class NumberFormatter
+        MAX_EXPANSION_BYTES = 1024 * 1024
+
+        def initialize
+          @remaining = MAX_EXPANSION_BYTES
         end
 
         def number(token)
@@ -191,6 +227,37 @@ module Eikogram
 
         private
 
+        def decimal_number(token)
+          literal = token.delete_prefix("+").sub(/\A(-?)\./, '\10.').sub(/\.(?=[eE]|\z)/, "")
+          decimal = BigDecimal(literal)
+          # BigDecimal keeps the exponent compact. Check the number of digits
+          # to the left of the point before rounding or creating a fixed string.
+          @remaining -= [decimal.exponent - token.bytesize, 0].max
+          raise FormatError, "SVG number expansion limit exceeded" unless decimal.finite? && @remaining >= 0
+          return "0" if decimal.exponent < -PRECISION
+
+          text = decimal.round(PRECISION, BigDecimal::ROUND_HALF_EVEN).to_s("F")
+          text = text.sub(/\.?0+\z/, "") if text.include?(".")
+          text == "-0" ? "0" : text
+        end
+      end
+
+      class << self
+        def call(svg)
+          prolog, root = Parser.new(utf8(svg).gsub(/\r\n?/, "\n")).parse
+          ids = collect_ids(root)
+          out = +XML_DECLARATION
+          prolog.each { |doctype| out << doctype << "\n" }
+          Writer.new(out, ids).element(root)
+          out << "\n"
+        end
+
+        def number(token)
+          NumberFormatter.new.number(token)
+        end
+
+        private
+
         # Binary strings (File.binread) are read as UTF-8 bytes; other
         # encodings are transcoded. Bytes that are not UTF-8 raise FormatError.
         def utf8(svg)
@@ -202,13 +269,6 @@ module Eikogram
           text
         rescue EncodingError => e
           raise FormatError, "SVG cannot be read as UTF-8: #{e.message}"
-        end
-
-        def decimal_number(token)
-          literal = token.delete_prefix("+").sub(/\A(-?)\./, '\10.').sub(/\.(?=[eE]|\z)/, "")
-          text = BigDecimal(literal).round(PRECISION, BigDecimal::ROUND_HALF_EVEN).to_s("F")
-          text = text.sub(/\.?0+\z/, "") if text.include?(".")
-          text == "-0" ? "0" : text
         end
 
         # Defined IDs in document order map to id1, id2, ... A reference to an
@@ -229,7 +289,7 @@ module Eikogram
                 value.scan(pattern) { |token| referenced << References.attribute_id(pattern, token) }
                 next
               end
-              References.stylesheet(value, inline: true) do |id|
+              References.inline(node, name, value) do |id|
                 referenced << id
                 nil
               end
@@ -263,6 +323,7 @@ module Eikogram
         def initialize(out, ids)
           @out = out
           @ids = ids
+          @formatter = NumberFormatter.new
         end
 
         def element(node, mixed: false, space: "default")
@@ -312,7 +373,7 @@ module Eikogram
 
         def attributes(node)
           node.attributes
-              .map { |name, value| [name, canonical_value(name, value)] }
+              .map { |name, value| [name, canonical_value(node, name, value)] }
               .sort_by { |name, _| attribute_key(name) }
         end
 
@@ -325,7 +386,7 @@ module Eikogram
           end
         end
 
-        def canonical_value(name, value)
+        def canonical_value(node, name, value)
           return value if NAMESPACE.match?(name)
 
           local = name.split(":").last
@@ -340,29 +401,15 @@ module Eikogram
           return list(local, value) if LIST_ATTRIBUTES.include?(local)
           return numbers(value.strip) if NUMBER_ATTRIBUTES.include?(local)
 
-          urls(value)
+          References.inline(node, name, value) { |id| @ids[id] }
         end
 
         def urls(value)
           References.stylesheet(value, inline: true) { |id| @ids[id] }
         end
 
-        # A semicolon inside a quoted string, comment or URL is CSS data.
-        def declarations(value)
-          parts = []
-          start = 0
-          value.scan(DECLARATION_TOKEN) do
-            match = Regexp.last_match
-            next unless match[0] == ";"
-
-            parts << value[start...match.begin(0)]
-            start = match.end(0)
-          end
-          parts << value[start..]
-        end
-
         def style(value)
-          declarations(urls(value)).filter_map do |declaration|
+          References.split_semicolons(urls(value)).filter_map do |declaration|
             property, separator, rest = declaration.partition(":")
             property = property.strip
             next if property.empty?
@@ -380,7 +427,7 @@ module Eikogram
         end
 
         def numbers(value)
-          value.gsub(CSS_NUMBER) { |token| Canonical.number(token) }
+          value.gsub(CSS_NUMBER) { |token| @formatter.number(token) }
         end
 
         def dash_array(value)
@@ -426,14 +473,14 @@ module Eikogram
         # written without separators (`0110 10` is 0, 1, 10, 10).
         def list_token(scanner, word, flag)
           (flag && scanner.scan(/[01]/)) ||
-            scanner.scan(NUMBER)&.then { |n| Canonical.number(n) } ||
+            scanner.scan(NUMBER)&.then { |n| @formatter.number(n) } ||
             scanner.scan(word) || scanner.getch
         end
 
-        # A CR can only reach the writer from a &#13; reference (raw CRs became
-        # LF on input); it stays a reference so a second pass keeps it.
+        # A conforming XML reader would replace literal attribute LF and TAB
+        # with spaces. Escape them here, keeping text nodes unchanged.
         def escape_attribute(value)
-          escape_text(value).gsub('"', "&quot;")
+          escape_text(value).gsub('"', "&quot;").gsub("\n", "&#10;").gsub("\t", "&#9;")
         end
 
         def escape_text(value, explicit: false)

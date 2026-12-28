@@ -119,12 +119,17 @@ module Eikogram
 
         # Interpret whitespace policy, IDs and references by their XML value
         # without rewriting shared declarations or their uses in ordinary text.
-        def attribute_value(name, raw)
+        def attribute_value(element, name, raw)
+          # XML normalises literal whitespace before decoding character references.
+          raw = raw.tr("\t\n", " ") if raw.match?(/[\t\n]/)
           value = decode(raw)
           return value if NAMESPACE.match?(name) || !value.include?(ENTITY_MARK)
 
           expanded = resolve(value)
           return expanded if %w[xml:space id].include?(name)
+          if References.animation?(element) && (name == "attributeName" || References::ANIMATION_VALUES.include?(name))
+            return expanded
+          end
           return expanded if References.attribute(name.split(":").last) || expanded.match?(/url\(/i)
 
           value
@@ -133,7 +138,7 @@ module Eikogram
         def start_tag(name)
           attributes = {}
           while @scanner.scan(ATTRIBUTE)
-            attributes[@scanner[1]] = attribute_value(@scanner[1], @scanner[2] || @scanner[3])
+            attributes[@scanner[1]] = attribute_value(name, @scanner[1], @scanner[2] || @scanner[3])
           end
           raise FormatError, "malformed start tag <#{name}> at byte #{@scanner.pos}" unless @scanner.scan(%r{\s*/?>})
 

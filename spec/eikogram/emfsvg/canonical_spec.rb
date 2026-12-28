@@ -60,6 +60,23 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
   end
 
   describe "numbers" do
+    it "rejects a huge path exponent before expanding it to decimal digits" do
+      expect { canonical(%(<svg><path d="M1e1100000 0"/></svg>)) }
+        .to raise_error(Eikogram::Emfsvg::FormatError, /number expansion limit/)
+    end
+
+    it "shares the number expansion limit across attributes, CSS and paths in one document" do
+      svg = %(<svg width="1e400000"><path style="opacity:1E+400000" d="M1e400000 0"/></svg>)
+
+      expect { canonical(svg) }.to raise_error(Eikogram::Emfsvg::FormatError, /number expansion limit/)
+    end
+
+    it "rejects exponents that overflow decimal storage and rounds tiny numbers to zero" do
+      expect { described_class.number("1e99999999999999999999999999999") }
+        .to raise_error(Eikogram::Emfsvg::FormatError, /number expansion limit/)
+      expect(described_class.number("-1e-50000000")).to eq("0")
+    end
+
     {
       "473.0000" => "473",
       "0.5000" => "0.5",
@@ -306,6 +323,54 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
         <rect id="id1"/>
         <g id="id2"/>
       SVG
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "renumbers SMIL href fragments in set and animate, including lists with url() values" do
+      svg = <<~SVG
+        <svg xmlns:xlink="L">
+        <g id="a"/><g id="café"/>
+        <set to="#a" attributeName="href"/>
+        <animate attributeName="href" values="#a"/>
+        <animate attributeName="xlink:href" from="#a" to="#caf%C3%A9" values=" #a;url(#a); #caf%C3%A9; other.svg#a"/>
+        </svg>
+      SVG
+      once = canonical(svg)
+
+      expect(once).to include(%(<set attributeName="href" to="#id1"/>),
+                              %(<animate attributeName="href" values="#id1"/>),
+                              %(<animate attributeName="xlink:href" from="#id1" to="#id2" ) +
+                              %(values=" #id1;url(#id1); #id2; other.svg#a"/>))
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "reserves dangling animated href targets without treating colour animation as fragment links" do
+      svg = <<~SVG
+        <svg><g id="abc"/>
+        <set attributeName="href" to="#id1"/><animate attributeName="href" values="#id%32;#abc"/>
+        <animate attributeName="fill" from="#abc" values="#abc;url(#abc)"/></svg>
+      SVG
+      once = canonical(svg)
+
+      expect(once).to include(%(<g id="id3"/>), %(<set attributeName="href" to="#id1"/>),
+                              %(<animate attributeName="href" values="#id%32;#id3"/>),
+                              %(<animate attributeName="fill" from="#abc" values="#abc;url(#id3)"/>))
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "resolves entity-backed SMIL href targets regardless of attribute order" do
+      svg = %(<!DOCTYPE svg [<!ENTITY target "#a">]><svg><g id="a"/><set to="&target;" attributeName="href"/></svg>)
+      once = canonical(svg)
+
+      expect(once).to include(%(<set attributeName="href" to="#id1"/>))
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "keeps semicolons within quoted URLs when rewriting a SMIL href list" do
+      svg = %(<svg><g id="a;b"/><animate attributeName="href" values="url('#a;b');#a%3Bb"/></svg>)
+      once = canonical(svg)
+
+      expect(once).to include(%(values="url(#id1);#id1"))
       expect(canonical(once)).to eq(once)
     end
 
@@ -585,6 +650,16 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
     it "escapes attributes with the SvgBuilder rules" do
       expect(body(%(<text font-family="A&amp;B &lt;&quot;x&quot;&gt; &#39;q&#x27;"/>)))
         .to eq(%(<text font-family="A&amp;B &lt;&quot;x&quot;&gt; 'q'"/>\n))
+    end
+
+    it "keeps attribute LF and tab references distinct from literal XML whitespace" do
+      svg = %(<svg><g aria-label="a&#10;b&#9;c" title="a&#xA;b&#x9;c" data-raw="a\nb\tc"/><text>a\nb\tc</text></svg>)
+      once = canonical(svg)
+
+      expect(once).to include(%(<g aria-label="a&#10;b&#9;c" data-raw="a b c" title="a&#10;b&#9;c"/>),
+                              "<text>a\nb\tc</text>")
+      expect(REXML::Document.new(once).root.elements[1].attributes["aria-label"]).to eq("a\nb\tc")
+      expect(canonical(once)).to eq(once)
     end
 
     it "keeps a character-reference carriage return escaped, so a second pass does not change it" do
