@@ -51,7 +51,13 @@ ColorMatchToTargetW:
 Comment:
   target: "image href, rect attributes or stroke-width"
   status: approximated
-  note: "Reads recognized drawing hints for the next record and omits other comment payloads."
+  note: |-
+    Reads recognized drawing hints for the next record and omits other comment payloads.
+    EMF+ brush objects inside Comment (see docs/color_policy.adoc):
+    SolidBrush: dropped (no fill or fill-opacity).
+    HatchBrush: dropped (no pattern).
+    LinearGradientBrush: dropped (no linearGradient).
+    PathGradientBrush: dropped (no radialGradient).
 CreateBrushIndirect:
   target: "fill"
   status: approximated
