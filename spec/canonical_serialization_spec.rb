@@ -8,17 +8,79 @@ require_relative "../scripts/support/font_qualification"
 # docs/canonical_svg.adoc. Two conversions of the same input must produce the
 # same bytes, and the bytes must carry no time, host or path data.
 RSpec.describe "canonical serialization" do
-  # Shapes a generator could leak: ISO-8601 stamps, clock times, RFC 2822 dates.
+  months = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec"
+  # Shapes a generator could leak: calendar dates (with or without a time),
+  # clock times and dates written with month names.
   time_patterns = {
-    "ISO-8601 date and time" => /\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/,
-    "clock time" => /\b\d{1,2}:\d{2}:\d{2}\b/,
-    "RFC 2822 date" => /(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), +\d{1,2} +(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/
+    "numeric date" => %r{(?<![\d.])\d{4}([-/.])\d{1,2}\1\d{1,2}(?![\d.])},
+    "clock time" => /(?<!\d)\d{1,2}:\d{2}:\d{2}(?!\d)/,
+    "month-name date" => /\b(?:#{months})[a-z]*\.? +\d{1,2},? +\d{4}\b|\b\d{1,2} +(?:#{months})[a-z]*\.? +\d{4}\b/
   }.freeze
+  # Any absolute POSIX path of two or more segments (not part of a URL or a
+  # relative path), drive-letter paths with either slash, UNC shares and
+  # file URLs.
   path_patterns = {
-    "POSIX home or temp path" => %r{/(?:Users|home|tmp|var|private)/},
-    "Windows drive path" => /\b[A-Za-z]:\\/,
-    "file URL" => %r{file:///?}
+    "absolute POSIX path" => %r{(?<![\w.:/~-])/(?:[\w.~-]+/)+[\w.~-]+},
+    "Windows drive path" => %r{(?<!\w)[A-Za-z]:[\\/]},
+    "UNC path" => /\\\\[\w.-]+\\/,
+    "file URL" => /file:/
   }.freeze
+  leak_patterns = time_patterns.merge(path_patterns).freeze
+
+  # Text content and embedded bitmaps come from the document, not from the
+  # renderer: a drawing may show a date, and base64 can spell "/opt/x". Both
+  # are blanked before scanning so only renderer-written bytes are checked.
+  scannable = lambda do |svg|
+    svg.scrub.gsub(%r{(<text\b[^>]*>).*?</text>}m, '\1</text>').gsub(/data:[^"]*/, "data:")
+  end
+
+  describe "leak patterns" do
+    leaks = {
+      "2026-12-28" => "numeric date",
+      "2026/12/28" => "numeric date",
+      "2026-12-28T10:15:00Z" => "numeric date",
+      "10:15:00" => "clock time",
+      "Mon, 28 Dec 2026" => "month-name date",
+      "December 28, 2026" => "month-name date",
+      "/opt/build/input.emf" => "absolute POSIX path",
+      "/root/input.emf" => "absolute POSIX path",
+      "/Users/me/input.emf" => "absolute POSIX path",
+      "C:/work/input.emf" => "Windows drive path",
+      'C:\\work\\input.emf' => "Windows drive path",
+      '\\\\host\\share\\input.emf' => "UNC path",
+      "file:///tmp/input.emf" => "file URL"
+    }
+
+    leaks.each do |sample, label|
+      it "catches #{sample} as a #{label} in an attribute" do
+        svg = %(<svg xmlns="http://www.w3.org/2000/svg"><desc id="#{sample}"/></svg>)
+        expect(scannable.call(svg)).to match(leak_patterns.fetch(label))
+      end
+    end
+
+    it "accepts ordinary renderer output" do
+      svg = <<~SVG
+        <?xml version="1.0"  encoding="UTF-8" standalone="no"?>
+        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="459.0437" height="-12.5000">
+        <clipPath id="clip-16807"><path d="M -1.0000,2.0000 L 3.5000,4.0000 Z" /></clipPath>
+        <path clip-path="url(#clip-16807)" d="M 2026.0000,12.0000 L 28.0000,10.0000 Z" style ="white-space:pre;" fill="#ff0000"/>
+        <image xlink:href="data:image/png;base64,AAA/opt/build/input.emfAA==" />
+        <text x="1.0000"><![CDATA[Printed 2026-12-28 10:15:00 from C:\\work\\input.emf]]></text>
+        </svg>
+      SVG
+      leak_patterns.each_value { |pattern| expect(scannable.call(svg)).not_to match(pattern) }
+    end
+
+    it "finds no leak in the committed golden SVGs" do
+      paths = Dir.glob(File.expand_path("fixtures/{golden,emfsvg_golden}/*.svg", __dir__))
+      expect(paths).not_to be_empty
+      hits = paths.flat_map do |path|
+        text = scannable.call(File.binread(path))
+        leak_patterns.filter_map { |label, pattern| "#{File.basename(path)}: #{label}" if pattern.match?(text) }
+      end
+      expect(hits).to eq([])
+    end
+  end
 
   describe "EMF to SVG over the parity corpus" do
     corpus_ready = ENV.key?("EMF_FIXTURE_ROOT")
@@ -50,18 +112,59 @@ RSpec.describe "canonical serialization" do
           expect(second.b == first.b).to be(true)
         end
 
-        time_patterns.each do |label, pattern|
+        leak_patterns.each do |label, pattern|
           it "carries no #{label}" do
-            expect(first.scrub).not_to match(pattern)
-          end
-        end
-
-        path_patterns.each do |label, pattern|
-          it "carries no #{label}" do
-            expect(first.scrub).not_to match(pattern)
+            expect(scannable.call(first)).not_to match(pattern)
           end
         end
       end
+    end
+  end
+
+  # The <path> rows of the attribute-order table in docs/canonical_svg.adoc.
+  describe "documented path attribute order" do
+    records = Eikogram::Emf::Emr::Binary::Records
+    attrs = "stroke=\"#112233\" stroke-width=\"2\" fill=\"#445566\""
+
+    # Round-trips one SVG path through EMF, checks the expected record carried
+    # it, and returns the re-rendered <path> line.
+    def render(body, record)
+      svg = %(<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">#{body}</svg>)
+      bytes = Eikogram::Emfsvg.from_svg(svg)
+      expect(Eikogram::Emf.parse(bytes).records.map(&:wire).grep(record).size).to eq(1)
+      Eikogram::Emfsvg.from_bytes(bytes).lines.find { |line| line.start_with?("<path ") }.strip
+    end
+
+    def expect_order(line, *names)
+      positions = names.map { |name| line.index(" #{name}=") }
+      expect(positions).to all(be_an(Integer))
+      expect(positions).to eq(positions.sort)
+    end
+
+    it "writes Polygon stroke before fill" do
+      line = render(%(<path d="M 1,1 L 9,1 L 9,9 Z" #{attrs}/>), records::Polygon)
+      expect_order(line, "d", "stroke", "fill")
+    end
+
+    it "writes PolyPolygon fill before stroke" do
+      line = render(%(<path d="M 1,1 L 9,1 L 9,9 Z M 20,20 L 29,20 L 29,29 Z" #{attrs}/>), records::PolyPolygon)
+      expect_order(line, "d", "fill", "stroke")
+    end
+
+    it "writes PolyPolyline stroke then an unconditional fill=\"none\" with no stroke fallback" do
+      line = render(%(<path d="M 1,1 L 9,1 L 9,9 M 20,20 L 29,20 L 29,29" stroke="#112233" fill="none"/>),
+                    records::PolyPolyline)
+      expect_order(line, "d", "stroke", "fill")
+      expect(line).to end_with(%(fill="none" />))
+      expect(line).not_to include(%(stroke="none"))
+    end
+
+    it "writes a solid-fill BitBlt as style then d with no clip, stroke or fallback" do
+      solid = '<path style="fill:#12ab34" d="M -5.0000,7.0000 L 18.0000,7.0000 L 18.0000,20.0000 ' \
+              'L -5.0000,20.0000 Z" />'
+      line = render(solid, records::BitBlt)
+      expect(line).to start_with('<path style="fill:#12ab34" d="')
+      expect(line).not_to match(/clip-path=|stroke|fill="none"/)
     end
   end
 

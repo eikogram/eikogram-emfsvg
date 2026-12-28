@@ -28,11 +28,26 @@ The renderer does not sort attributes or reformat the finished XML.
 | `<g>` (header)
 | `transform="translate(TX, TY)"`.
 
-| `<path>` (closed)
-| `clip-path` (when a clip is set), `d`, stroke attributes, fill attributes, then the `fill="none"` and `stroke="none"` fallbacks.
+| `<path>` (Polygon, Polygon16)
+| `clip-path` (when a clip is set), `d` ending in `Z`, stroke attributes, fill attributes, then the `fill="none"` and `stroke="none"` fallbacks, closed with `/>`.
 
-| `<path>` (open)
-| `clip-path` (when a clip is set), `d`, stroke attributes, `fill="none"`, `stroke="none"` (only when no stroke was set).
+| `<path>` (Pie, Chord)
+| Same order as Polygon, but closed with ` />` (a space before the slash, as `endFormDraw` writes).
+
+| `<path>` (Polyline, Polyline16, PolylineTo, PolyBezier, PolyBezierTo, LineTo, Arc, ArcTo, AngleArc)
+| `clip-path` (when a clip is set), `d` without `Z`, stroke attributes, `fill="none"`, then `stroke="none"` only when no stroke was set. Every record here except Polyline and Polyline16 writes an extra space before `fill="none"`.
+
+| `<path>` (PolyPolygon, PolyPolygon16)
+| `clip-path` (when a clip is set), `d`, fill attributes, stroke attributes, then the fallbacks. Fill comes before stroke here, unlike Polygon.
+
+| `<path>` (PolyPolyline, PolyPolyline16)
+| `clip-path` (when a clip is set), `d`, stroke attributes, then an unconditional `fill="none"`. There is no `stroke="none"` fallback.
+
+| `<path>` (BeginPath ... EndPath, FillPath, StrokePath, StrokeAndFillPath)
+| `d` only, with no `clip-path`; then fill attributes (FillPath), stroke attributes (StrokePath), or fill then stroke (StrokeAndFillPath); then the fallbacks.
+
+| `<path>` (BitBlt with no source bitmap and a solid brush)
+| `style="fill:#rrggbb"`, then `d`. There is no `clip-path`, stroke or fallback attribute.
 
 | `<rect>`
 | `x`, `y`, `width`, `height`, then `rx` and `ry` for rounded corners, fill, stroke, `clip-path`, then the fallbacks.
@@ -116,8 +131,12 @@ link:../spec/fixtures/README.adoc[fixture setup] for both inputs.
 For every corpus fixture, `spec/canonical_serialization_spec.rb` checks that
 
 * converting twice gives byte-identical SVG,
-* the SVG has no ISO-8601 date and time, clock time or RFC 2822 date, and
-* the SVG has no common POSIX home or temporary path, Windows drive path or `file:` URL.
+* the SVG has no numeric date (`2026-12-28`, `2026/12/28`, with or without a time), clock time or month-name date, and
+* the SVG has no absolute POSIX path of two or more segments, Windows drive path (either slash), UNC path or `file:` URL.
+
+`<text>` content and `data:` URLs are blanked before these scans, because
+they carry the document's own text and bitmap bytes. The same patterns also
+run over the committed golden SVGs, so the scan works without the corpus.
 
 It also checks that SVG to EMF serializes twice to identical bytes for every
 SVG in `spec/fixtures/emfsvg_golden/`.
