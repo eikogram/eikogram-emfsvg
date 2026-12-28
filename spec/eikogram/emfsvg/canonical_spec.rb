@@ -509,6 +509,22 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
   end
 
   describe "namespaces" do
+    it "preserves external entity references in text while escaping literals and CDATA" do
+      doctype = %(<!DOCTYPE svg [<!ENTITY e SYSTEM "x.txt">]>)
+      once = canonical(%(#{doctype}<svg><text>&e; &amp;e; <![CDATA[&e;]]></text></svg>))
+
+      expect(once).to end_with("#{doctype}\n<svg>\n<text>&e; &amp;e; &amp;e;</text>\n</svg>\n")
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "preserves external entity references in attributes without substituting their identifiers" do
+      doctype = %(<!DOCTYPE svg [<!ENTITY e SYSTEM "x.txt"><!ENTITY link PUBLIC "example" 'link.txt'>]>)
+      once = canonical(%(#{doctype}<svg><g data-a="&e;" id="target"/><use href="&link;"/></svg>))
+
+      expect(once).to end_with(%(#{doctype}\n<svg>\n<g id="id1" data-a="&e;"/>\n<use href="&link;"/>\n</svg>\n))
+      expect(canonical(once)).to eq(once)
+    end
+
     it "keeps namespace and text entities declared in the internal DOCTYPE subset" do
       doctype = %(<!DOCTYPE svg [<!ENTITY ns_svg "http://www.w3.org/2000/svg"><!ENTITY nbsp '&#160;'>]>)
       svg = %(#{doctype}<svg xmlns="&ns_svg;"><text title="a&nbsp;b">a&nbsp;b</text></svg>)

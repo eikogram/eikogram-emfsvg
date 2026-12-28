@@ -12,8 +12,10 @@ module Eikogram
         ATTRIBUTE = /\s*(#{NAME})\s*=\s*(?:"([^"]*)"|'([^']*)')/
         ENTITY_NAME = /[[:alpha:]_:][[:alnum:]_.:-]*/
         ENTITY = /&(?:#x([0-9a-fA-F]+)|#(\d+)|(#{ENTITY_NAME}));/
-        INTERNAL_ENTITY = /<!ENTITY\s+(#{ENTITY_NAME})\s+(?:"([^"]*)"|'([^']*)')\s*>/
-        DOCTYPE_TOKEN = /<!--.*?-->|<\?.*?\?>|#{INTERNAL_ENTITY}|"[^"]*"|'[^']*'|[\[\]>]/m
+        QUOTED = /"[^"]*"|'[^']*'/
+        EXTERNAL_ID = /(?:SYSTEM|PUBLIC\s+#{QUOTED})\s+#{QUOTED}/
+        ENTITY_DECLARATION = /<!ENTITY\s+(#{ENTITY_NAME})\s+(?:"([^"]*)"|'([^']*)'|#{EXTERNAL_ID})\s*>/
+        DOCTYPE_TOKEN = /<!--.*?-->|<\?.*?\?>|#{ENTITY_DECLARATION}|#{QUOTED}|[\[\]>]/m
         MARKED_ENTITY = /#{ENTITY_MARK}(#{ENTITY_NAME});/
         NAMED_ENTITIES = { "amp" => "&", "lt" => "<", "gt" => ">", "quot" => '"', "apos" => "'" }.freeze
         MAX_ENTITY_DEPTH = 16
@@ -72,7 +74,7 @@ module Eikogram
             when ">"
               return @scanner.string.byteslice(start...@scanner.pos) unless subset
             else
-              @entities[@scanner[1]] ||= @scanner[2] || @scanner[3] if subset && @scanner[1]
+              @entities[@scanner[1]] ||= @scanner[2] || @scanner[3] || :external if subset && @scanner[1]
             end
           end
           raise FormatError, "unclosed SVG DOCTYPE at byte #{start}"
@@ -101,15 +103,18 @@ module Eikogram
           end
         end
 
-        # Only internal literals are registered. Bound both nesting and total
-        # substitution work, including repeated uses of a cached replacement.
+        # External identifiers are never fetched or used as replacement text.
+        # Bound internal substitutions, including repeated uses of cached values.
         def resolve(text, depth = 0)
           return text unless text.include?(ENTITY_MARK)
           raise FormatError, "SVG entity nesting limit exceeded" if depth >= MAX_ENTITY_DEPTH
 
-          text.gsub(MARKED_ENTITY) do
+          text.gsub(MARKED_ENTITY) do |reference|
             name = Regexp.last_match(1)
-            replacement = @resolved[name] ||= resolve(decode(@entities.fetch(name)), depth + 1)
+            literal = @entities.fetch(name)
+            next reference if literal == :external
+
+            replacement = @resolved[name] ||= resolve(decode(literal), depth + 1)
             @remaining -= replacement.bytesize + 1
             raise FormatError, "SVG entity expansion limit exceeded" if @remaining.negative?
 
