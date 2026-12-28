@@ -87,6 +87,15 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
         .to eq(%(<svg stroke-width="1" width="100%" x="1.5px"/>\n))
     end
 
+    it "preserves custom property names in numeric attributes while rounding fallback values" do
+      svg = %(<path opacity="var(--fade01, .50000)" stroke-width="calc(var(--size-002, 3.0000px) * 1.25000)"/>)
+      once = canonical(svg)
+
+      expect(once)
+        .to end_with(%(<path opacity="var(--fade01, 0.5)" stroke-width="calc(var(--size-002, 3px) * 1.25)"/>\n))
+      expect(canonical(once)).to eq(once)
+    end
+
     it "re-tokenises path data with one space and no commas" do
       expect(body(%(<path d="M 1.0000,517.0000 L-2.50,3e1 Z "/>)))
         .to eq(%(<path d="M 1 517 L -2.5 30 Z"/>\n))
@@ -140,6 +149,25 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
     end
   end
 
+  describe "inline declarations" do
+    it "preserves semicolons, whitespace and URL-like text in quoted strings" do
+      svg = %(<text id="paint" style="font-family: 'A; B: C'; content: &quot;X; URL(#paint)&quot;; ) +
+            %(fill: url(#paint); opacity: .5000;"/>)
+      once = canonical(svg)
+
+      expect(once).to end_with(%(<text id="id1" style="font-family:'A; B: C';content:&quot;X; URL(#paint)&quot;;) +
+                               %(fill:url(#id1);opacity:0.5"/>\n))
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "keeps escaped quotes, comments and nested semicolons inside a declaration" do
+      svg = %(<text style="font-family:'A\\'s; B'; --theme: fn(a; b); color: red /* a; b */; opacity:1.000;"/>)
+
+      expect(body(svg))
+        .to eq(%(<text style="font-family:'A\\'s; B';--theme:fn(a; b);color:red /* a; b */;opacity:1"/>\n))
+    end
+  end
+
   describe "libemf2svg typos" do
     it "fixes the `style =` attribute spacing" do
       expect(body(%(<text style ="white-space:pre;" x="1"><![CDATA[a]]></text>)))
@@ -157,6 +185,30 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
   end
 
   describe "ID renaming" do
+    it "matches URL functions case-insensitively and keeps fragment names case-sensitive" do
+      svg = <<~SVG
+        <svg>
+        <linearGradient id="paint"/>
+        <path fill="URL(#paint)" style="stroke:UrL('#paint')" mask="URL(#Paint)"/>
+        <style>.a{fill:uRL(#paint)} .b{fill:URL(#id1)}</style>
+        </svg>
+      SVG
+      once = canonical(svg)
+
+      expect(once).to include(<<~SVG)
+        <linearGradient id="id2"/>
+        <path fill="url(#id2)" mask="URL(#Paint)" style="stroke:url(#id2)"/>
+        <style>.a{fill:url(#id2)} .b{fill:URL(#id1)}</style>
+      SVG
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "reserves dangling uppercase URL fragments in attributes" do
+      svg = %(<path id="paint" fill="URL(#id1)" stroke="Url(#paint)"/>)
+
+      expect(body(svg)).to eq(%(<path id="id2" fill="URL(#id1)" stroke="url(#id2)"/>\n))
+    end
+
     it "rewrites CSS ID selectors without changing colours, strings or comments" do
       svg = <<~SVG
         <svg>

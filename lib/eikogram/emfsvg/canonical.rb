@@ -29,7 +29,8 @@ module Eikogram
     #   flags are split (`A10 10 0 0110 10` -> `A 10 10 0 0 1 10 10`).
     #   Dash lengths keep their units and percent signs.
     # * libemf2svg typos: a split second translate argument `0.00 00` is read as 0.
-    # * style: declarations are trimmed and joined with ";" without a trailing ";".
+    # * style: split at top-level semicolons, trim each declaration and join
+    #   with ";" without a trailing ";". Quoted strings keep their whitespace.
     #   Numeric properties and dash arrays follow the same rules as attributes.
     # * Input: a binary string is read as UTF-8 bytes; invalid UTF-8 raises
     #   FormatError.
@@ -74,7 +75,10 @@ module Eikogram
       END_TAG = %r{</(#{NAME})\s*>}
       ATTRIBUTE = /\s*(#{NAME})\s*=\s*(?:"([^"]*)"|'([^']*)')/
       NAMESPACE = /\Axmlns(?::|\z)/
-      URL_REFERENCE = /url\(\s*(["']?)#([^)\s"']+)\1\s*\)/
+      CSS_LITERAL = %r{/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\\.}m
+      URL_REFERENCE = /(?<![[:alnum:]_-])url\(\s*(["']?)#([^)\s"']+)\1\s*\)/i
+      CSS_URL_TOKEN = /#{CSS_LITERAL}|#{URL_REFERENCE}/
+      STYLE_DELIMITER = /#{CSS_LITERAL}|[(){}\[\];]/
       ARC_COMMANDS = %w[A a].freeze
       ARC_FLAG_POSITIONS = [3, 4].freeze
       ENTITY_NAME = /[[:alpha:]_:][[:alnum:]_.:-]*/
@@ -95,8 +99,7 @@ module Eikogram
                   aria-errormessage aria-flowto aria-labelledby aria-owns].freeze
         TIMING = /(?:\A|(?<=;))\s*\K[[:alpha:]_][[:alnum:]_.:-]*(?=\.[[:alpha:]_])/
         CSS_ESCAPE = /\\(?:([0-9a-fA-F]{1,6})\s?|(.))/
-        CSS_TOKEN = %r{/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#{URL_REFERENCE}|
-                       @[\w-]+|[{};]|\#(?:[[:alnum:]_-]|#{CSS_ESCAPE})+}mx
+        CSS_TOKEN = /#{CSS_URL_TOKEN}|@[\w-]+|[{};]|#(?:[[:alnum:]_-]|#{CSS_ESCAPE})+/
 
         def self.attribute(local)
           case local
@@ -205,7 +208,7 @@ module Eikogram
 
               pattern = References.attribute(name.split(":").last)
               referenced.concat(value.scan(pattern)) if pattern
-              value.scan(URL_REFERENCE) { referenced << Regexp.last_match(2) }
+              value.scan(CSS_URL_TOKEN) { |_, id| referenced << id if id } if value.match?(/url\(/i)
             end
             node.children.reverse_each do |child|
               if child.is_a?(Element)
@@ -395,16 +398,34 @@ module Eikogram
         end
 
         def urls(value)
-          return value unless value.include?("url(")
+          return value unless value.match?(/url\(/i)
 
-          value.gsub(URL_REFERENCE) do
+          value.gsub(CSS_URL_TOKEN) do |token|
             target = @ids[Regexp.last_match(2)]
-            target ? "url(##{target})" : Regexp.last_match(0)
+            target ? "url(##{target})" : token
           end
         end
 
+        def declarations(value)
+          parts = []
+          start = 0
+          depth = 0
+          value.scan(STYLE_DELIMITER) do |token|
+            case token
+            when "(", "[", "{" then depth += 1
+            when ")", "]", "}" then depth -= 1 if depth.positive?
+            when ";"
+              next unless depth.zero?
+
+              parts << value[start...Regexp.last_match.begin(0)]
+              start = Regexp.last_match.end(0)
+            end
+          end
+          parts << value[start..]
+        end
+
         def style(value)
-          urls(value).split(";").filter_map do |declaration|
+          declarations(urls(value)).filter_map do |declaration|
             property, separator, rest = declaration.partition(":")
             property = property.strip
             next if property.empty?
@@ -418,15 +439,15 @@ module Eikogram
           return dash_array(value) if property == "stroke-dasharray"
           return value unless NUMBER_ATTRIBUTES.include?(property) || property == "transform"
 
-          numbers(value, CSS_NUMBER)
+          numbers(value)
         end
 
-        def numbers(value, pattern = NUMBER)
-          value.gsub(pattern) { |token| Canonical.number(token) }
+        def numbers(value)
+          value.gsub(CSS_NUMBER) { |token| Canonical.number(token) }
         end
 
         def dash_array(value)
-          lengths = numbers(value, CSS_NUMBER)
+          lengths = numbers(value)
           return lengths if lengths.include?("(") # Commas in CSS functions delimit arguments.
 
           lengths.gsub(/[\s,]+/, " ")
