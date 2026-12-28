@@ -132,11 +132,14 @@ For every corpus fixture, `spec/canonical_serialization_spec.rb` checks that
 
 * converting twice gives byte-identical SVG,
 * the SVG has no numeric date (`2026-12-28`, `2026/12/28`, with or without a time), clock time or month-name date, and
-* the SVG has no absolute POSIX path of two or more segments, Windows drive path (either slash), UNC path or `file:` URL.
+* the SVG has no POSIX path (any `/` outside markup), Windows drive path (either slash), UNC path or `file:` URL.
 
-`<text>` content and `data:` URLs are blanked before these scans, because
-they carry the document's own text and bitmap bytes. The same patterns also
-run over the committed golden SVGs, so the scan works without the corpus.
+The renderer writes `/` only in tag delimiters, the SVG and XLink namespace
+URLs and base64 image data, so those are blanked first. `<text>` content is
+blanked too, because it is the document's own text. Only the base64 alphabet
+after a `data:image/png`, `jpeg` or `jpg` prefix is blanked, so anything else
+in the attribute is still scanned. The same patterns also run over the
+committed golden SVGs, so the scan works without the corpus.
 
 It also checks that SVG to EMF serializes twice to identical bytes for every
 SVG in `spec/fixtures/emfsvg_golden/`.

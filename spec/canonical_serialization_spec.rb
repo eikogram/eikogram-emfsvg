@@ -16,22 +16,30 @@ RSpec.describe "canonical serialization" do
     "clock time" => /(?<!\d)\d{1,2}:\d{2}:\d{2}(?!\d)/,
     "month-name date" => /\b(?:#{months})[a-z]*\.? +\d{1,2},? +\d{4}\b|\b\d{1,2} +(?:#{months})[a-z]*\.? +\d{4}\b/
   }.freeze
-  # Any absolute POSIX path of two or more segments (not part of a URL or a
-  # relative path), drive-letter paths with either slash, UNC shares and
-  # file URLs.
+  # The renderer writes a slash only in tag delimiters, the SVG and XLink
+  # namespace URLs and base64 image data. Once those are blanked, any slash
+  # left is part of a path: `/input.emf`, `/Build Files/input.emf`, a URL.
+  # Drive-letter paths, UNC shares and file URLs are matched as well.
   path_patterns = {
-    "absolute POSIX path" => %r{(?<![\w.:/~-])/(?:[\w.~-]+/)+[\w.~-]+},
+    "absolute POSIX path" => %r{/},
     "Windows drive path" => %r{(?<!\w)[A-Za-z]:[\\/]},
     "UNC path" => /\\\\[\w.-]+\\/,
     "file URL" => /file:/
   }.freeze
   leak_patterns = time_patterns.merge(path_patterns).freeze
 
-  # Text content and embedded bitmaps come from the document, not from the
-  # renderer: a drawing may show a date, and base64 can spell "/opt/x". Both
-  # are blanked before scanning so only renderer-written bytes are checked.
+  namespaces = %w[http://www.w3.org/2000/svg http://www.w3.org/1999/xlink].freeze
+  # Text content comes from the document, not from the renderer: a drawing may
+  # show a date or a path. Image data is base64 and may contain "/". Only the
+  # text content, the base64 alphabet after a renderer image prefix, the
+  # namespace URLs and tag delimiters are blanked; anything else in the same
+  # attribute (a parameter, a fragment, another data URL) is still scanned.
   scannable = lambda do |svg|
-    svg.scrub.gsub(%r{(<text\b[^>]*>).*?</text>}m, '\1</text>').gsub(/data:[^"]*/, "data:")
+    svg.scrub
+       .gsub(%r{(<text\b[^>]*>).*?</text>}m, '\1</text>')
+       .gsub(%r{data:image/(?:png|jpe?g);base64,[A-Za-z0-9+/]*=*}, "data:")
+       .gsub(Regexp.union(namespaces), "ns:")
+       .gsub(%r{</|/>}, "")
   end
 
   describe "leak patterns" do
@@ -45,6 +53,8 @@ RSpec.describe "canonical serialization" do
       "/opt/build/input.emf" => "absolute POSIX path",
       "/root/input.emf" => "absolute POSIX path",
       "/Users/me/input.emf" => "absolute POSIX path",
+      "/input.emf" => "absolute POSIX path",
+      "/Build Files/input.emf" => "absolute POSIX path",
       "C:/work/input.emf" => "Windows drive path",
       'C:\\work\\input.emf' => "Windows drive path",
       '\\\\host\\share\\input.emf' => "UNC path",
@@ -58,13 +68,27 @@ RSpec.describe "canonical serialization" do
       end
     end
 
+    {
+      "a date after the base64 data" => ["data:image/png;base64,AAAA;created=2026-12-28", "numeric date"],
+      "a path fragment after the base64 data" => ["data:image/png;base64,AAAA#/opt/build/input.emf",
+                                                  "absolute POSIX path"],
+      "a non-image data URL" => ["data:text/plain,/input.emf", "absolute POSIX path"],
+      "a sibling attribute of an image" => ["data:image/png;base64,AAAA\" data-source=\"/input.emf",
+                                            "absolute POSIX path"]
+    }.each do |where, (href, label)|
+      it "catches a #{label} in #{where}" do
+        svg = %(<svg xmlns="http://www.w3.org/2000/svg"><image xlink:href="#{href}" /></svg>)
+        expect(scannable.call(svg)).to match(leak_patterns.fetch(label))
+      end
+    end
+
     it "accepts ordinary renderer output" do
       svg = <<~SVG
         <?xml version="1.0"  encoding="UTF-8" standalone="no"?>
         <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="459.0437" height="-12.5000">
         <clipPath id="clip-16807"><path d="M -1.0000,2.0000 L 3.5000,4.0000 Z" /></clipPath>
         <path clip-path="url(#clip-16807)" d="M 2026.0000,12.0000 L 28.0000,10.0000 Z" style ="white-space:pre;" fill="#ff0000"/>
-        <image xlink:href="data:image/png;base64,AAA/opt/build/input.emfAA==" />
+        <image xlink:href="data:image/png;base64,AAA/opt/build+inputAA==" />
         <text x="1.0000"><![CDATA[Printed 2026-12-28 10:15:00 from C:\\work\\input.emf]]></text>
         </svg>
       SVG
