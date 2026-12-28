@@ -451,6 +451,23 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
         .to eq(%(<text font-family="A&amp;B &lt;&quot;x&quot;&gt; 'q'"/>\n))
     end
 
+    it "preserves referenced line feeds and tabs in attributes without escaping them in text" do
+      svg = %(<svg><g aria-label="a&#10;b&#9;c"/><text>a&#10;b&#9;c</text></svg>)
+      once = canonical(svg)
+
+      expect(once.delete_prefix(described_class::XML_DECLARATION))
+        .to eq(%(<svg>\n<g aria-label="a&#10;b&#9;c"/>\n<text>a\nb\tc</text>\n</svg>\n))
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "normalises literal attribute whitespace before decoding hexadecimal references" do
+      svg = %(<g aria-label='a\r\nb\tc\nd&#xA;e&#x9;f&#xD;g &amp;#9;'/>)
+      once = canonical(svg)
+
+      expect(once).to end_with(%(<g aria-label="a b c d&#10;e&#9;f&#13;g &amp;#9;"/>\n))
+      expect(canonical(once)).to eq(once)
+    end
+
     it "keeps a character-reference carriage return escaped, so a second pass does not change it" do
       svg = %(<svg><g data-x="a&#13;b"/><text>a&#13;b</text></svg>)
       once = canonical(svg)

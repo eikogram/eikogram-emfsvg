@@ -49,7 +49,8 @@ module Eikogram
     #   dropped, and each tag or text run ends with LF.
     # * Escaping follows SvgBuilder: strip XML-illegal characters, escape & < >
     #   in text and also escape " in attributes.
-    #   A carriage return (only possible from &#13;) is written as &#13;.
+    #   CR is written as &#13;. In attributes, literal LF and tab become spaces
+    #   while referenced LF and tab are written as &#10; and &#9;.
     module Canonical
       PRECISION = 4
 
@@ -309,7 +310,11 @@ module Eikogram
 
         def start_tag(name)
           attributes = {}
-          attributes[@scanner[1]] = decode(@scanner[2] || @scanner[3]) while @scanner.scan(ATTRIBUTE)
+          while @scanner.scan(ATTRIBUTE)
+            # XML normalises literal whitespace before resolving character references.
+            raw = @scanner[2] || @scanner[3]
+            attributes[@scanner[1]] = decode(raw.tr("\n\t", " "))
+          end
           raise FormatError, "malformed start tag <#{name}> at byte #{@scanner.pos}" unless @scanner.scan(%r{\s*/?>})
 
           Element.new(name, attributes, [])
@@ -500,10 +505,9 @@ module Eikogram
             scanner.scan(word) || scanner.getch
         end
 
-        # A CR can only reach the writer from a &#13; reference (raw CRs became
-        # LF on input); it stays a reference so a second pass keeps it.
+        # Literal LF and tab would be read back as spaces in attributes.
         def escape_attribute(value)
-          escape_text(value).gsub('"', "&quot;")
+          escape_text(value).gsub('"', "&quot;").gsub("\n", "&#10;").gsub("\t", "&#9;")
         end
 
         def escape_text(value)
