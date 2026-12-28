@@ -24,19 +24,21 @@ Group:
   status: approximated
   note: "Scopes the transform around child drawings. Group presentation attributes are not inherited."
 Image:
-  target: "StretchDIBits"
+  target: "StretchDIBits, Comment"
   status: approximated
-  note: "Stretches embedded PNG and JPEG data to the destination box, ignoring preserveAspectRatio and external images."
+  note: "Stretches embedded PNG and JPEG data to the destination box and records a JPEG type hint.
+    Ignores preserveAspectRatio and external images."
 Line:
   target: "MoveToEx, LineTo"
   status: lossless
   note: "Sets the current point to the first endpoint and draws to the second."
 Path:
   target: "MoveToEx, LineTo, Polyline, PolylineTo, Polygon, PolyPolyline, PolyPolygon,
-    PolyBezier, PolyBezierTo, Arc, Chord, Pie, BitBlt, BeginPath, CloseFigure, EndPath,
-    FillPath, StrokePath, StrokeAndFillPath"
+    PolyBezier, PolyBezierTo, SetArcDirection, Arc, Chord, Pie, BitBlt, BeginPath, CloseFigure, EndPath,
+    FillPath, StrokePath, StrokeAndFillPath, SaveDc, SetViewportOrgEx, RestoreDc"
   status: approximated
-  note: "Preserves lines, cubic curves and recognized circular arcs. General elliptical arcs become cubic segments."
+  note: "Preserves lines, explicit cubic curves and recognized circular arcs. General elliptical arcs become cubic segments.
+    Skips Q, T and S commands. Large independent lines can use a temporary viewport origin."
 Pattern:
   target: "CreateDibPatternBrushPt, SelectObject"
   status: approximated
@@ -50,12 +52,14 @@ Polyline:
   status: approximated
   note: "Preserves the open stroke, but the EMF polyline cannot fill the implicitly closed area."
 Rect:
-  target: "Rectangle, RoundRect, BitBlt"
+  target: "Rectangle, RoundRect, BitBlt, Comment"
   status: approximated
   note: "When only rx or ry is supplied, RoundRect receives zero for the missing radius instead of copying the supplied radius as SVG requires.
-    Unclipped solid rectangles without a stroke or rounded corners use a raster fill."
+    Unclipped solid rectangles without a stroke or rounded corners use a raster fill.
+    A comment preserves the original attribute spelling for recognized rectangle tags."
 Text:
-  target: "CreateFontIndirectW, SelectObject, SetTextColor, SetTextAlign, SetWorldTransform, ExtTextOutW"
+  target: "CreateFontIndirectW, SelectObject, SetTextColor, SetTextAlign, SaveDc, SetWorldTransform,
+    SetWindowExtEx, ExtTextOutW, RestoreDc"
   status: approximated
   note: "Emits a single UTF-16 run with logical font and alignment, leaving character advances to the device."
 clip-path:
@@ -67,9 +71,10 @@ fill:
   status: approximated
   note: "Selects a solid, null or registered bitmap brush. Unresolved paint servers fall back to black."
 stroke:
-  target: "CreatePen, SelectObject"
+  target: "CreatePen, SelectObject, CreateBrushIndirect"
   status: approximated
-  note: "Maps solid colors and none to pen state. Stroke paint servers and text outlines are unsupported."
+  note: "Maps solid colors and none to pen state. Recognized null-pen polylines use the stroke color for the brush.
+    Stroke paint servers and text outlines are unsupported."
 stroke-dasharray:
   target: "CreatePen"
   status: approximated
