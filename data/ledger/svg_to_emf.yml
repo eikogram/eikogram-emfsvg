@@ -1,0 +1,137 @@
+---
+# Element keys are class names relative to Eikogram::Emfsvg::Svg::Elements.
+# Attribute keys use SVG spelling. Targets name the principal EMF wire records.
+# Lossless covers the represented operation under the shared coordinate mapping.
+# Paint, clipping and other attributes are assessed separately from geometry.
+Rect:
+  target: "Rectangle, RoundRect, BitBlt"
+  status: approximated
+  note: "Solid fill-only rectangles can use BitBlt. RoundRect stores SVG radii directly as corner dimensions."
+Ellipse:
+  target: "Ellipse"
+  status: lossless
+  note: "The center and radii determine the bounding box of the ellipse."
+Circle:
+  target: "Ellipse"
+  status: lossless
+  note: "Uses the circle radius for both ellipse axes."
+Line:
+  target: "MoveToEx, LineTo"
+  status: lossless
+  note: "Moves to the first endpoint and draws to the second."
+Polyline:
+  target: "Polyline"
+  status: approximated
+  note: "Retains the open sequence of points but the EMF polyline cannot paint its interior."
+Polygon:
+  target: "Polygon"
+  status: lossless
+  note: "Preserves vertex order and closes the figure implicitly."
+Path:
+  target: "Polyline, Polygon, PolyBezier, BeginPath, EndPath, Arc, Chord, Pie, BitBlt"
+  status: approximated
+  note: |-
+    Resolves subpaths to absolute points and preserves cubic controls. Recognized arcs
+    use native arc records. Other arcs become cubic segments and unsupported commands
+    such as quadratic curves are omitted. Mixed figures use path and paint records.
+Group:
+  target: "SaveDc, SetWorldTransform, RestoreDc"
+  status: lossless
+  note: "Scopes the drawing state while translating children in document order."
+Text:
+  target: "CreateFontIndirectW, SetTextColor, SetTextAlign, ExtTextOutW"
+  status: approximated
+  note: "Writes the text content as a single run with one font and estimated bounds."
+Image:
+  target: "StretchDIBits"
+  status: approximated
+  note: "Stretches embedded PNG or JPEG data to the destination box and skips external images."
+Defs:
+  target: "CreateDibPatternBrushPt, IntersectClipRect, SelectClipPath"
+  status: approximated
+  note: "Registers supported bitmap patterns and clip definitions. Other resources are ignored."
+ClipPath:
+  target: "none"
+  status: dropped
+  note: "The standalone handler emits nothing. Definitions and clip-path references manage clipping."
+
+fill:
+  target: "CreateBrushIndirect, CreateDibPatternBrushPt, SelectObject, SetTextColor"
+  status: approximated
+  note: "Uses solid or null brushes, registered bitmap patterns and text color. General gradients are unsupported."
+fill-rule:
+  target: "none"
+  status: dropped
+  note: "The translator does not set the polygon fill mode from the SVG winding rule."
+stroke:
+  target: "CreatePen, SelectObject"
+  status: approximated
+  note: "Selects a solid-color or null pen. SVG paint servers cannot be used as pen colors."
+stroke-width:
+  target: "CreatePen"
+  status: approximated
+  note: "Maps numeric widths to integer pen widths with special handling for cosmetic pixel pens."
+stroke-dasharray:
+  target: "CreatePen"
+  status: approximated
+  note: "Recognizes canonical cosmetic patterns and otherwise chooses a pen style from the first dash length."
+stroke-linecap:
+  target: "CreatePen"
+  status: lossless
+  note: "Encodes butt, round and square caps in the pen style."
+stroke-linejoin:
+  target: "CreatePen"
+  status: approximated
+  note: "Encodes miter, round and bevel joins. Other joins fall back to round."
+stroke-miterlimit:
+  target: "SetMiterLimit"
+  status: approximated
+  note: "Writes the miter limit for a visible pen at EMF precision."
+opacity:
+  target: "none"
+  status: dropped
+  note: "The translator does not composite elements or groups with an opacity factor."
+fill-opacity:
+  target: "none"
+  status: dropped
+  note: "Brush and text colors ignore fill opacity."
+stroke-opacity:
+  target: "none"
+  status: dropped
+  note: "Pen colors ignore stroke opacity."
+transform:
+  target: "SetWorldTransform, CreateFontIndirectW"
+  status: approximated
+  note: "Groups and text use affine matrices or native text rotation. Individual shape transforms are ignored."
+clip-path:
+  target: "IntersectClipRect, SelectClipPath, ExtSelectClipRgn"
+  status: approximated
+  note: "Resolves rectangular clips and recognized path selections. Arbitrary clip geometry is unsupported."
+font-family:
+  target: "CreateFontIndirectW"
+  status: approximated
+  note: "The LOGFONT face name holds at most 32 UTF-16 code units and has no fallback list."
+font-size:
+  target: "CreateFontIndirectW"
+  status: approximated
+  note: "Converts the parsed numeric size to a scaled integer font height."
+font-weight:
+  target: "CreateFontIndirectW"
+  status: approximated
+  note: "Maps normal and bold to 400 and 700 and converts other values to integers."
+font-style:
+  target: "CreateFontIndirectW"
+  status: approximated
+  note: "Only italic sets the LOGFONT italic flag. Oblique loses its slant."
+font-stretch:
+  target: "none"
+  status: dropped
+  note: "The translator always sets the logical font width to zero."
+font-variant:
+  target: "none"
+  status: dropped
+  note: "Small caps and other typographic variants are ignored."
+text-anchor:
+  target: "SetTextAlign"
+  status: approximated
+  note: "Maps start, middle and end to left, center and right without resolving writing direction."
