@@ -82,6 +82,26 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
       end
     end
 
+    it "rejects a short attribute that would expand into a huge fixed-point number" do
+      svg = %(<svg><rect x="1e100000"/></svg>)
+
+      expect { canonical(svg) }.to raise_error(Eikogram::Emfsvg::FormatError, /exponent/)
+    end
+
+    it "rejects oversized exponents in path data and inline CSS" do
+      expect { canonical(%(<path d="M0 0L-1E+000309 1"/>)) }.to raise_error(Eikogram::Emfsvg::FormatError, /exponent/)
+      expect { canonical(%(<g style="opacity:1e309"/>)) }.to raise_error(Eikogram::Emfsvg::FormatError, /exponent/)
+    end
+
+    it "rejects an exponent too large for native decimal conversion" do
+      expect { described_class.number("1e#{'9' * 100}") }.to raise_error(Eikogram::Emfsvg::FormatError, /exponent/)
+    end
+
+    it "accepts a zero-padded exponent at the limit and rounds tiny numbers to zero" do
+      expect(described_class.number("1E+000308")).to eq("1#{'0' * 308}")
+      expect(described_class.number("-1e-100000")).to eq("0")
+    end
+
     it "normalises scalar attributes and keeps units" do
       expect(body(%(<svg width="100.0000%" x="1.5000px" stroke-width="1.0000"/>)))
         .to eq(%(<svg stroke-width="1" width="100%" x="1.5px"/>\n))

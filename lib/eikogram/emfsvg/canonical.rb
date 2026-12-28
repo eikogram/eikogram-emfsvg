@@ -27,7 +27,8 @@ module Eikogram
     #   are separated by one space, commas are dropped, and "(" / ")" bind to
     #   their neighbours, e.g. `translate(0 0)` and `M 1 1 L 2 2 Z`. Compact arc
     #   flags are split (`A10 10 0 0110 10` -> `A 10 10 0 0 1 10 10`).
-    #   Dash lengths keep their units and percent signs.
+    #   Dash lengths keep their units and percent signs. Positive exponents
+    #   above Float::MAX_10_EXP raise FormatError to bound decimal expansion.
     # * libemf2svg typos: a split second translate argument `0.00 00` is read as 0.
     # * style: split at top-level semicolons, trim each declaration and join
     #   with ";" without a trailing ";". Quoted strings keep their whitespace.
@@ -186,6 +187,13 @@ module Eikogram
         end
 
         def decimal_number(token)
+          # Check the shift before BigDecimal can expand it or overflow. Limit
+          # the digit count before converting the exponent itself to an integer.
+          exponent = token[/[eE]\+?0*([1-9]\d*)\z/, 1]
+          if exponent && (exponent.size > Float::MAX_10_EXP.to_s.size || exponent.to_i > Float::MAX_10_EXP)
+            raise FormatError, "SVG number exponent exceeds #{Float::MAX_10_EXP}"
+          end
+
           literal = token.delete_prefix("+").sub(/\A(-?)\./, '\10.').sub(/\.(?=[eE]|\z)/, "")
           text = BigDecimal(literal).round(PRECISION, BigDecimal::ROUND_HALF_EVEN).to_s("F")
           text = text.sub(/\.?0+\z/, "") if text.include?(".")
