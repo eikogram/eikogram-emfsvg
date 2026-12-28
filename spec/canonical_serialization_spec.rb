@@ -27,9 +27,14 @@ RSpec.describe "canonical serialization" do
     # qualified font set is used when CI provides it and is optional otherwise.
     font_provider = ENV.key?("EMFSVG_FONT_CONTRACT") ? FontQualification.for_corpus.font_provider : nil
 
-    # The corpus is external test data. A missing corpus must fail loudly, but
-    # only this example, so the file still loads without it.
+    # The corpus is external test data. CI (.github/workflows/rake.yml)
+    # provisions it, so a missing corpus fails there; a local run without it
+    # skips, as the other corpus specs do.
     it "needs EMF_FIXTURE_ROOT to cover the corpus" do
+      unless corpus_ready || ENV.key?("CI")
+        skip "corpus not configured (EMF_FIXTURE_ROOT unset; see spec/fixtures/README.adoc)"
+      end
+
       expect(corpus_ready).to be(true), "set EMF_FIXTURE_ROOT (see spec/fixtures/README.adoc)"
       expect(emf_paths).not_to be_empty
     end
