@@ -3,8 +3,8 @@
 require "spec_helper"
 require_relative "../scripts/qualify_source_runtime"
 
-RSpec.describe Emfsvg::ResourceCalibration::SourceCommand do
-  include Emfsvg::SpecSupport::SourceQualificationFixture
+RSpec.describe Eikogram::Emfsvg::ResourceCalibration::SourceCommand do
+  include Eikogram::Emfsvg::SpecSupport::SourceQualificationFixture
 
   before do
     source_qualification_fixture
@@ -14,8 +14,8 @@ RSpec.describe Emfsvg::ResourceCalibration::SourceCommand do
         adapter
       end
     end.new(adapter)
-    allow(Emfsvg::ResourceCalibration::SourceQualification).to receive(:new).and_return(qualifier)
-    allow(Emfsvg::SpecSupport::BoundedConversion).to receive(:run) { |**request| @runner.run(**request) }
+    allow(Eikogram::Emfsvg::ResourceCalibration::SourceQualification).to receive(:new).and_return(qualifier)
+    allow(Eikogram::Emfsvg::SpecSupport::BoundedConversion).to receive(:run) { |**request| @runner.run(**request) }
     @calls.clear
     @destination = File.join(@directory, "qualification.json")
   end
@@ -33,7 +33,7 @@ RSpec.describe Emfsvg::ResourceCalibration::SourceCommand do
   end
 
   it "refuses successful-looking children with an unknown exit status without writing evidence" do
-    allow(Emfsvg::SpecSupport::BoundedConversion).to receive(:run) do |**request|
+    allow(Eikogram::Emfsvg::SpecSupport::BoundedConversion).to receive(:run) do |**request|
       @runner.run(**request).merge(status: :unknown)
     end
     errors = StringIO.new
@@ -44,7 +44,7 @@ RSpec.describe Emfsvg::ResourceCalibration::SourceCommand do
   end
 
   it "refuses enforcement drift between conformance and samples" do
-    allow(Emfsvg::SpecSupport::BoundedConversion).to receive(:run) do |**request|
+    allow(Eikogram::Emfsvg::SpecSupport::BoundedConversion).to receive(:run) do |**request|
       @runner.run(**request).merge(mechanism: { rss: "ps RSS" })
     end
     errors = StringIO.new

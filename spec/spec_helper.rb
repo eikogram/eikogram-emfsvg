@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "emfsvg"
+require "eikogram/emfsvg"
 
 Dir[File.expand_path("support/**/*.rb", __dir__)].each { |f| require f }
 
@@ -26,21 +26,23 @@ RSpec.configure do |config|
   Kernel.srand config.seed
 end
 
-module Emfsvg
-  module SpecSupport
-    module FixturePath
-      module_function
+module Eikogram
+  module Emfsvg
+    module SpecSupport
+      module FixturePath
+        module_function
 
-      def fixtures_root
-        File.expand_path("fixtures", __dir__)
-      end
+        def fixtures_root
+          File.expand_path("fixtures", __dir__)
+        end
 
-      def fixture(*parts)
-        File.join(fixtures_root, *parts)
-      end
+        def fixture(*parts)
+          File.join(fixtures_root, *parts)
+        end
 
-      def read_fixture(*parts)
-        File.read(fixture(*parts), mode: "rb")
+        def read_fixture(*parts)
+          File.read(fixture(*parts), mode: "rb")
+        end
       end
     end
   end

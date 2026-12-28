@@ -22,17 +22,17 @@ Draft PR #24 is based on the same `origin/main` commit as this plan and changes 
 - The comparison groups report exactly 208 golden, 209 round-trip golden, and 426 compatibility examples with no skipped or pending comparisons.
 - Every corrupted fixture meets its warning/error contract under native-selected `EMF_BACKEND=auto` within the calibrated platform limits, and CI fails if the native parser artifact or configured enforcement backend is unavailable.
 - CI reproduces the required gates from a clean checkout using the pinned external corpus.
-- CI proves that `emfsvg.gemspec` and `Gemfile.lock` resolve the first qualifying released `emf` package containing the recorded issue #15 revision and separate diagnostic/resource-contract revisions, and that the loaded package/source mapping is independent of the external corpus checkout.
+- CI proves that `eikogram-emfsvg.gemspec` and `Gemfile.lock` resolve the first qualifying released `emf` package containing the recorded issue #15 revision and separate diagnostic/resource-contract revisions, and that the loaded package/source mapping is independent of the external corpus checkout.
 - Live reference audit and `--check` regeneration succeed against the pinned C build without changing committed artifacts.
 - Documentation describes the enforced guarantees, and neither the packaged gem nor runtime dependency graph contains libemf2svg or the corpus checkout.
 
 ```sh
 EMF_BACKEND=auto EMF_NATIVE_LIBRARY="$EMF_NATIVE_LIBRARY" bundle exec rspec
-EMF_BACKEND=auto EMF_NATIVE_LIBRARY="$EMF_NATIVE_LIBRARY" bundle exec rspec spec/parity_manifest_spec.rb spec/golden_spec.rb spec/round_trip_golden_spec.rb spec/compat_with_libemf2svg_spec.rb spec/corrupted_resilience_spec.rb spec/emfsvg/format_helpers_spec.rb
+EMF_BACKEND=auto EMF_NATIVE_LIBRARY="$EMF_NATIVE_LIBRARY" bundle exec rspec spec/parity_manifest_spec.rb spec/golden_spec.rb spec/round_trip_golden_spec.rb spec/compat_with_libemf2svg_spec.rb spec/corrupted_resilience_spec.rb spec/eikogram/emfsvg/format_helpers_spec.rb
 EMF2SVG_REF_PATH=/path/to/pinned/emf2svg_ref EMF2SVG_REF_LIB_DIR=/path/to/pinned/lib bundle exec ruby scripts/regenerate_golden.rb --check
 bundle exec rubocop
 mkdir -p tmp
-gem build emfsvg.gemspec --output tmp/emfsvg.gem
+gem build eikogram-emfsvg.gemspec --output tmp/emfsvg.gem
 bundle exec ruby scripts/check_runtime_package.rb tmp/emfsvg.gem
 git diff --check origin/main...HEAD
 if rg -n '/Users/|/home/|\.\./(emf|libemf2svg)' .github lib spec scripts README.adoc docs; then exit 1; else test $? -eq 1; fi

@@ -6,7 +6,7 @@ on:
   pull_request:
     paths:
       - 'lib/**'
-      - 'spec/emfsvg/fuzz/**'
+      - 'spec/eikogram/emfsvg/fuzz/**'
       - 'spec/support/**'
       - 'spec/fixtures/**'
       - 'spec/*resource_limits_spec.rb'
@@ -38,6 +38,6 @@ jobs:
         shell: bash
         run: |
           ulimit -v 2097152
-          timeout 10m bundle exec rspec spec/emfsvg/fuzz/ \
+          timeout 10m bundle exec rspec spec/eikogram/emfsvg/fuzz/ \
             spec/public_resource_limits_spec.rb spec/renderer_resource_limits_spec.rb \
             spec/svg_builder_resource_limits_spec.rb spec/invalid_text_encoding_spec.rb

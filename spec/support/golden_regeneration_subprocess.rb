@@ -14,10 +14,10 @@ if $PROGRAM_NAME == __FILE__
       $stdout.sync = true
       puts "locked"
       $stdin.read
-      raise Emfsvg::SpecSupport::GoldenRegeneration::Error, "synthetic lock failure"
+      raise Eikogram::Emfsvg::SpecSupport::GoldenRegeneration::Error, "synthetic lock failure"
     end
   else
-    fixture = Object.new.extend(Emfsvg::SpecSupport::GoldenRegenerationFixture)
+    fixture = Object.new.extend(Eikogram::Emfsvg::SpecSupport::GoldenRegenerationFixture)
     runner = fixture.regeneration_runner(*arguments, $stdout)
     exit(runner.run(check: true) ? 0 : 1)
   end

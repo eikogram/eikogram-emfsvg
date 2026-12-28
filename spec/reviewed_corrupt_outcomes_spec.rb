@@ -8,8 +8,8 @@ RSpec.describe "Independently reviewed corrupted-input outcomes" do
   let(:ledger_path) { File.expand_path("fixtures/reviewed_corrupt_outcomes.json", __dir__) }
   let(:manifest) { YAML.safe_load_file(manifest_path) }
   let(:ledger) { JSON.parse(File.read(ledger_path)) }
-  let(:contract) { Emfsvg::CorruptOutcomeContract.new(manifest: manifest, ledger: ledger) }
-  let(:rejected) { Emfsvg::CorruptOutcomeContract::Rejected }
+  let(:contract) { Eikogram::Emfsvg::CorruptOutcomeContract.new(manifest: manifest, ledger: ledger) }
+  let(:rejected) { Eikogram::Emfsvg::CorruptOutcomeContract::Rejected }
   let(:unreadable) { ledger.select { |_name, record| record.fetch("expected_outcome").fetch("kind") == "unreadable" } }
   let(:warning_records) do
     ledger.reject { |_name, record| record.fetch("expected_outcome").fetch("warnings").empty? }

@@ -3,8 +3,8 @@
 require "spec_helper"
 require "timeout"
 
-RSpec.describe Emfsvg::SpecSupport::GoldenRegeneration do
-  include Emfsvg::SpecSupport::GoldenRegenerationFixture
+RSpec.describe Eikogram::Emfsvg::SpecSupport::GoldenRegeneration do
+  include Eikogram::Emfsvg::SpecSupport::GoldenRegenerationFixture
 
   it "checks the complete unchanged candidate without writing baseline files or the manifest" do
     with_regeneration do |runner, project, manifest, output, _corpus|
@@ -58,7 +58,7 @@ RSpec.describe Emfsvg::SpecSupport::GoldenRegeneration do
       expect(emf_inputs).to eq(svg_inputs.map { |svg| "converted EMF:#{svg}" })
       expect(regeneration_snapshot(project, manifest)).to eq(before)
       expect(JSON.parse(output.string).fetch("commands").fetch("round_trip")).to eq(
-        "Emfsvg.from_bytes(Emfsvg.from_svg(File.binread(FROZEN_ROUND_TRIP.svg)))"
+        "Eikogram::Emfsvg.from_bytes(Eikogram::Emfsvg.from_svg(File.binread(FROZEN_ROUND_TRIP.svg)))"
       )
     end
   end
@@ -105,9 +105,11 @@ RSpec.describe Emfsvg::SpecSupport::GoldenRegeneration do
     with_regeneration do |runner, project, manifest, _output, corpus|
       File.write(File.join(project, "spec/fixtures/golden/unexpected.svg"), "unexpected")
       before = regeneration_snapshot(project, manifest)
-      expect { runner.run }.to raise_error(Emfsvg::SpecSupport::ParityCorpus::SetupError, /unexpected.svg/)
+      expect { runner.run }.to raise_error(Eikogram::Emfsvg::SpecSupport::ParityCorpus::SetupError, /unexpected.svg/)
       expect(regeneration_snapshot(project, manifest)).to eq(before)
-      expect { runner.run(check: true) }.to raise_error(Emfsvg::SpecSupport::ParityCorpus::SetupError, /unexpected.svg/)
+      expect do
+        runner.run(check: true)
+      end.to raise_error(Eikogram::Emfsvg::SpecSupport::ParityCorpus::SetupError, /unexpected.svg/)
       expect(regeneration_snapshot(project, manifest)).to eq(before)
       expect(corpus.fixtures.size).to eq(208)
     end
@@ -129,7 +131,8 @@ RSpec.describe Emfsvg::SpecSupport::GoldenRegeneration do
       expect(corpus.fixtures.map do |entry|
         File.binread(corpus.artifact_path(entry, "round_trip"))
       end).to eq(frozen_bytes)
-      updated = Emfsvg::SpecSupport::ParityCorpus.new(root: corpus.root, project_root: project, manifest_path: manifest)
+      updated = Eikogram::Emfsvg::SpecSupport::ParityCorpus.new(root: corpus.root, project_root: project,
+                                                                manifest_path: manifest)
       expect(updated.verify!).to equal(updated)
       expect(File.binread(updated.artifact_path(updated.fixtures.first, "golden"))).to end_with("changed")
       report = JSON.parse(output.string)

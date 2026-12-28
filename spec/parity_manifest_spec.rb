@@ -3,7 +3,7 @@
 require "spec_helper"
 
 RSpec.describe "Pinned external parity inventory" do
-  subject(:corpus) { Emfsvg::SpecSupport::ParityCorpus.new }
+  subject(:corpus) { Eikogram::Emfsvg::SpecSupport::ParityCorpus.new }
 
   it "verifies every source and committed artifact at the pinned corpus revision" do
     expect(corpus.verify!).to equal(corpus)

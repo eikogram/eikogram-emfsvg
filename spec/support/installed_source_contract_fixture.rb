@@ -8,13 +8,13 @@ module InstalledSourceContractFixture
 
   def installed_source_fixture(directory, revision: REVISION, metadata_revision: nil)
     home = File.join(directory, "gem-home")
-    root = File.join(home, "gems", "emf-0.1.3.pre.source")
-    FileUtils.mkdir_p(File.join(root, "lib/emf/native"))
+    root = File.join(home, "gems", "eikogram-emf-0.1.3.pre.source")
+    FileUtils.mkdir_p(File.join(root, "lib/eikogram/emf/native"))
     FileUtils.mkdir_p(File.join(home, "specifications"))
-    File.write(File.join(root, "lib/emf/native/provenance.json"), JSON.generate("revision" => revision))
-    File.write(File.join(home, "specifications", "emf-0.1.3.pre.source.gemspec"), <<~GEMSPEC)
+    File.write(File.join(root, "lib/eikogram/emf/native/provenance.json"), JSON.generate("revision" => revision))
+    File.write(File.join(home, "specifications", "eikogram-emf-0.1.3.pre.source.gemspec"), <<~GEMSPEC)
       Gem::Specification.new do |spec|
-        spec.name = "emf"
+        spec.name = "eikogram-emf"
         spec.version = "0.1.3.pre.source"
         spec.summary = "fixture"
         spec.authors = ["spec"]

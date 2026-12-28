@@ -8,7 +8,7 @@ require "open3"
 require "rexml/document"
 require "tmpdir"
 require "yaml"
-require_relative "../../lib/emfsvg/glyph_index_mapper"
+require_relative "../../lib/eikogram/emfsvg/glyph_index_mapper"
 
 # Developer-only qualification: never installed or consulted by the runtime gem.
 class FontQualification
@@ -147,7 +147,7 @@ class FontQualification
   end
 
   def ruby_vectors
-    mapper = Emfsvg::GlyphIndexMapper.new(font_provider: font_provider)
+    mapper = Eikogram::Emfsvg::GlyphIndexMapper.new(font_provider: font_provider)
     VECTORS.map do |family, gids, expected|
       actual = mapper.map(gids, font_family: family, weight: 400, italic: 0, charset: 177)
       raise "Ruby vector differs for #{family} #{gids}: #{actual.inspect}" unless actual == expected

@@ -5,7 +5,7 @@ require "open3"
 require "rbconfig"
 require_relative "../scripts/support/corrupt_outcome_contract"
 
-RSpec.describe Emfsvg::CorruptOutcomeContract do
+RSpec.describe Eikogram::Emfsvg::CorruptOutcomeContract do
   let(:source) { { "path" => "spec/fixtures/emf-corrupted/example.emf", "sha256" => "a" * 64 } }
   let(:input) { { "name" => "example", "source" => source, "expected_outcome" => nil } }
   let(:manifest) { { "corrupted" => [input] } }
@@ -19,7 +19,7 @@ RSpec.describe Emfsvg::CorruptOutcomeContract do
     { "source" => source, "warnings" => expected["warnings"], "svg" => svg, "output_bytes" => svg.bytesize,
       "exception" => nil }
   end
-  let(:failure) { { "class" => "Emfsvg::ParseError", "message" => "invalid header", "cause" => { "class" => "Emf::FormatError", "message" => "short header" } } }
+  let(:failure) { { "class" => "Eikogram::Emfsvg::ParseError", "message" => "invalid header", "cause" => { "class" => "Eikogram::Emf::FormatError", "message" => "short header" } } }
 
   it "reports every actual corrupted input unresolved without changing the manifest or trusting snapshots" do
     path = File.expand_path("fixtures/parity_manifest.yml", __dir__)
@@ -176,8 +176,9 @@ RSpec.describe Emfsvg::CorruptOutcomeContract do
   context "with a reviewed upstream resource refusal" do
     let(:metadata) { { "resource" => "input_bytes", "limit" => 8, "actual" => 9 } }
     let(:failure) do
-      metadata.merge("class" => "Emfsvg::ResourceLimitError", "message" => "over budget",
-                     "cause" => metadata.merge("class" => "Emf::ResourceLimitError", "message" => "over budget"))
+      metadata.merge("class" => "Eikogram::Emfsvg::ResourceLimitError", "message" => "over budget",
+                     "cause" => metadata.merge("class" => "Eikogram::Emf::ResourceLimitError",
+                                               "message" => "over budget"))
     end
     let(:expected) { { "kind" => "resource", "warnings" => [], "exception" => failure } }
     let(:observation) do

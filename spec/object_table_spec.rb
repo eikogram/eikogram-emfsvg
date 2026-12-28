@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require "emfsvg/device_context"
+require "eikogram/emfsvg/device_context"
 
-RSpec.describe Emfsvg::ObjectTable do
+RSpec.describe Eikogram::Emfsvg::ObjectTable do
   subject(:table) { described_class.new }
 
   it "starts empty and leaves absent handles empty" do
@@ -13,7 +13,7 @@ RSpec.describe Emfsvg::ObjectTable do
   end
 
   it "stores large sparse handles without allocating intervening slots" do
-    pen = Emfsvg::Pen.new
+    pen = Eikogram::Emfsvg::Pen.new
     table.store(0x8900_0001, :pen, pen)
 
     expect(table.lookup(0x8900_0001).object).to equal(pen)
@@ -28,8 +28,8 @@ RSpec.describe Emfsvg::ObjectTable do
   end
 
   it "replaces an existing handle without increasing the size" do
-    table.store(3, :pen, Emfsvg::Pen.new)
-    brush = Emfsvg::Brush.new
+    table.store(3, :pen, Eikogram::Emfsvg::Pen.new)
+    brush = Eikogram::Emfsvg::Brush.new
     table.store(3, :brush, brush)
 
     expect(table.lookup(3).object).to equal(brush)
@@ -38,9 +38,9 @@ RSpec.describe Emfsvg::ObjectTable do
   end
 
   it "deletes a large handle while preserving other entries" do
-    pen = Emfsvg::Pen.new
+    pen = Eikogram::Emfsvg::Pen.new
     table.store(1, :pen, pen)
-    table.store(0x8900_0001, :brush, Emfsvg::Brush.new)
+    table.store(0x8900_0001, :brush, Eikogram::Emfsvg::Brush.new)
 
     expect(table.delete(0x8900_0001)).to be_nil
     expect(table.lookup(0x8900_0001)).to be_nil

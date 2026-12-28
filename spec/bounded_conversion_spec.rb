@@ -3,8 +3,8 @@
 require "spec_helper"
 require "socket"
 
-RSpec.describe Emfsvg::SpecSupport::BoundedConversion do
-  include Emfsvg::SpecSupport::BoundedConversionFixture
+RSpec.describe Eikogram::Emfsvg::SpecSupport::BoundedConversion do
+  include Eikogram::Emfsvg::SpecSupport::BoundedConversionFixture
 
   it "requires explicit finite positive limits before executing work" do
     Dir.mktmpdir("bounded-precondition-") do |directory|

@@ -2,8 +2,8 @@
 
 require "spec_helper"
 
-RSpec.describe Emfsvg::SpecSupport::CorruptedResilienceFixture do
-  include Emfsvg::SpecSupport::ResourceCalibrationFixture
+RSpec.describe Eikogram::Emfsvg::SpecSupport::CorruptedResilienceFixture do
+  include Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture
 
   it "checks every declared corrupt input against qualified native Linux limits" do
     unless described_class.qualification_requested?
@@ -11,9 +11,9 @@ RSpec.describe Emfsvg::SpecSupport::CorruptedResilienceFixture do
     end
 
     begin
-      Emfsvg::ResourceCalibration::Prerequisites.verify!(ParityProvenance::DEFAULT_MANIFEST,
-                                                         ENV.fetch("EMF_FIXTURE_ROOT", ""))
-    rescue Emfsvg::ResourceCalibration::Rejected => e
+      Eikogram::Emfsvg::ResourceCalibration::Prerequisites.verify!(ParityProvenance::DEFAULT_MANIFEST,
+                                                                   ENV.fetch("EMF_FIXTURE_ROOT", ""))
+    rescue Eikogram::Emfsvg::ResourceCalibration::Rejected => e
       provenance = YAML.safe_load_file(ParityProvenance::DEFAULT_MANIFEST).fetch("provenance")
       raise if provenance.dig("runtime", "status") == "qualified" &&
                provenance.dig("native_library", "status") == "qualified"
@@ -47,8 +47,8 @@ RSpec.describe Emfsvg::SpecSupport::CorruptedResilienceFixture do
     let(:outcome) { { "kind" => "svg", "warnings" => [], "svg_sha256" => "2" * 64 } }
     let(:inputs) { %w[one.emf two.emf].map { |name| calibration_input(name).merge("expected_outcome" => outcome) } }
     let(:adapter) { calibration_adapter(inputs) }
-    let(:qualification) { Emfsvg::SpecSupport::ResourceCalibrationFixture::Qualification.new(adapter) }
-    let(:runner) { Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(calibration_report) }
+    let(:qualification) { Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture::Qualification.new(adapter) }
+    let(:runner) { Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(calibration_report) }
     let(:caller) { described_class.new(qualification: qualification, runner: runner) }
 
     before do
@@ -58,9 +58,9 @@ RSpec.describe Emfsvg::SpecSupport::CorruptedResilienceFixture do
           "expected_outcome" => input.fetch("expected_outcome") }
       end
       File.write(@manifest, YAML.dump(JSON.parse(JSON.generate("corrupted" => corrupt))))
-      document = Emfsvg::ResourceCalibration::Session.new(adapter: adapter, caps: calibration_caps,
-                                                          runner: runner).collect
-      Emfsvg::ResourceCalibration::Baseline.write!(@baseline, document)
+      document = Eikogram::Emfsvg::ResourceCalibration::Session.new(adapter: adapter, caps: calibration_caps,
+                                                                    runner: runner).collect
+      Eikogram::Emfsvg::ResourceCalibration::Baseline.write!(@baseline, document)
     end
 
     let(:run_caller) do
@@ -87,10 +87,11 @@ RSpec.describe Emfsvg::SpecSupport::CorruptedResilienceFixture do
     end
 
     it "refuses qualification rejection before touching the baseline or starting children" do
-      allow(qualification).to receive(:verify!).and_raise(Emfsvg::ResourceCalibration::Rejected, "unqualified")
+      allow(qualification).to receive(:verify!).and_raise(Eikogram::Emfsvg::ResourceCalibration::Rejected,
+                                                          "unqualified")
       File.delete(@baseline)
       expect(runner).not_to receive(:run)
-      expect { run_caller.call }.to raise_error(Emfsvg::ResourceCalibration::Rejected, "unqualified")
+      expect { run_caller.call }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, "unqualified")
     end
 
     it "rejects missing, duplicate, or altered corrupt selection before child execution" do
@@ -99,22 +100,24 @@ RSpec.describe Emfsvg::SpecSupport::CorruptedResilienceFixture do
        [inputs.first.merge("sha256" => "3" * 64), inputs.last], [changed, inputs.last]].each do |bad|
         allow(adapter).to receive(:inputs).and_return(bad)
         expect(runner).not_to receive(:run)
-        expect { run_caller.call }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /selection drift/)
+        expect { run_caller.call }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /selection drift/)
       end
     end
 
     it "rejects incomplete expected outcomes before child execution" do
       resource = { "kind" => "resource", "warnings" => [],
-                   "exception" => { "class" => "Emfsvg::ResourceLimitError", "message" => "bounded", "cause" => nil } }
+                   "exception" => { "class" => "Eikogram::Emfsvg::ResourceLimitError", "message" => "bounded", "cause" => nil } }
       [nil, {}, { "kind" => "svg", "warnings" => [], "svg_sha256" => nil },
        { "kind" => "svg", "warnings" => [], "svg_sha256" => "A" * 64 },
        { "kind" => "svg", "warnings" => [], "svg_sha256" => "a" * 63 },
        { "kind" => "svg", "warnings" => [], "unexpected" => true },
-       { "kind" => "unreadable", "warnings" => [], "exception" => { "class" => "Emfsvg::ParseError" } },
+       { "kind" => "unreadable", "warnings" => [], "exception" => { "class" => "Eikogram::Emfsvg::ParseError" } },
        resource].each do |bad|
         allow(adapter).to receive(:inputs).and_return([inputs.first.merge("expected_outcome" => bad), inputs.last])
         expect(runner).not_to receive(:run)
-        expect { run_caller.call }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /incomplete expected outcome/)
+        expect do
+          run_caller.call
+        end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /incomplete expected outcome/)
       end
     end
 
@@ -132,7 +135,7 @@ RSpec.describe Emfsvg::SpecSupport::CorruptedResilienceFixture do
         changed = inputs.first.merge("expected_outcome" => reordered)
         allow(adapter).to receive(:inputs).and_return([changed, inputs.last])
         expect(runner).not_to receive(:run)
-        expect { run_caller.call }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /selection drift/)
+        expect { run_caller.call }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /selection drift/)
       end
     end
 
@@ -164,7 +167,9 @@ RSpec.describe Emfsvg::SpecSupport::CorruptedResilienceFixture do
         [altered, ledger.reject { |name, _| name == ledger.keys.first }].each do |bad|
           File.write(ledger_path, JSON.generate(bad))
           expect(runner).not_to receive(:run)
-          expect { run_caller.call }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /reviewed corrupt outcomes/)
+          expect do
+            run_caller.call
+          end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /reviewed corrupt outcomes/)
         end
       end
 
@@ -173,9 +178,9 @@ RSpec.describe Emfsvg::SpecSupport::CorruptedResilienceFixture do
         changed.fetch("corrupted").first["expected_outcome"] = outcome.merge("warnings" => ["changed\n"])
         File.write(@manifest, YAML.dump(changed))
         expect(runner).not_to receive(:run)
-        expect { run_caller.call }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /outcome drift/)
+        expect { run_caller.call }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /outcome drift/)
         File.write(ledger_path, "{")
-        expect { run_caller.call }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /invalid reviewed/)
+        expect { run_caller.call }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /invalid reviewed/)
       end
     end
 
@@ -184,23 +189,28 @@ RSpec.describe Emfsvg::SpecSupport::CorruptedResilienceFixture do
       manifest.fetch("corrupted").first["expected_outcome"] = nil
       File.write(@manifest, YAML.dump(manifest))
       expect(runner).not_to receive(:run)
-      expect { run_caller.call }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /incomplete pinned input/)
+      expect do
+        run_caller.call
+      end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /incomplete pinned input/)
     end
 
     it "rejects a fresh measurement above the stored ceiling" do
       allow(runner).to receive(:run).and_return(calibration_report.merge(elapsed_seconds: 4))
-      expect { run_caller.call }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /exceeds stored ceiling/)
+      expect do
+        run_caller.call
+      end.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /exceeds stored ceiling/)
     end
 
     it "rejects a breached child with its corrupt basename" do
       allow(runner).to receive(:run).and_return(calibration_report.merge(success: false, breach: :rss))
-      expect { run_caller.call }.to raise_error(Emfsvg::ResourceCalibration::Rejected,
+      expect { run_caller.call }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected,
                                                 /unsafe child outcome for one.emf/)
     end
 
     it "propagates strict adapter rejection instead of translating backend errors" do
-      allow(adapter).to receive(:validate_report!).and_raise(Emfsvg::ResourceCalibration::Rejected, "warning mismatch")
-      expect { run_caller.call }.to raise_error(Emfsvg::ResourceCalibration::Rejected, "warning mismatch")
+      allow(adapter).to receive(:validate_report!).and_raise(Eikogram::Emfsvg::ResourceCalibration::Rejected,
+                                                             "warning mismatch")
+      expect { run_caller.call }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, "warning mismatch")
     end
 
     it "rejects baseline modification during a check" do
@@ -208,7 +218,7 @@ RSpec.describe Emfsvg::SpecSupport::CorruptedResilienceFixture do
         File.binwrite(@baseline, "unexpected baseline mutation")
         calibration_report
       end
-      expect { run_caller.call }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /modified baseline/)
+      expect { run_caller.call }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /modified baseline/)
     end
 
     it "rejects a child that invokes the forbidden reference sentinel" do
@@ -216,7 +226,7 @@ RSpec.describe Emfsvg::SpecSupport::CorruptedResilienceFixture do
         system(RbConfig.ruby, options.fetch(:command).fetch(3), out: File::NULL, err: File::NULL)
         calibration_report
       end
-      expect { run_caller.call }.to raise_error(Emfsvg::ResourceCalibration::Rejected, /sentinel.*invoked/)
+      expect { run_caller.call }.to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /sentinel.*invoked/)
     end
   end
 end

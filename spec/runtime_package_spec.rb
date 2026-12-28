@@ -3,8 +3,8 @@
 require "spec_helper"
 require_relative "../scripts/check_runtime_package"
 
-RSpec.describe Emfsvg::RuntimePackageCheck do
-  include Emfsvg::SpecSupport::RuntimePackageFixture
+RSpec.describe Eikogram::Emfsvg::RuntimePackageCheck do
+  include Eikogram::Emfsvg::SpecSupport::RuntimePackageFixture
 
   it "reports the complete verified archive and runtime dependency graph" do
     with_runtime_package(dependencies: [["bigdecimal", ">= 0"]]) do |path|
@@ -12,7 +12,9 @@ RSpec.describe Emfsvg::RuntimePackageCheck do
 
       expect(result.fetch("sha256")).to eq(Digest::SHA256.file(path).hexdigest)
       expect(result.fetch("files")).to contain_exactly(
-        "lib/emfsvg.rb", "lib/emfsvg/error.rb", "lib/emfsvg/version.rb", "exe/emfsvg", "README.adoc", "LICENSE.txt"
+        "lib/eikogram-emfsvg.rb", "lib/eikogram/emfsvg.rb",
+        "lib/eikogram/emfsvg/error.rb", "lib/eikogram/emfsvg/version.rb",
+        "exe/eikogram-emfsvg", "README.adoc", "LICENSE.txt"
       )
       expected_version = Gem.loaded_specs.fetch("bigdecimal").version.to_s
       expect(result.fetch("runtime_dependencies")).to eq("bigdecimal" => expected_version)
@@ -20,7 +22,7 @@ RSpec.describe Emfsvg::RuntimePackageCheck do
   end
 
   it "rejects compatibility helpers even if stored under lib" do
-    with_runtime_package(extra_files: ["lib/emfsvg/compat.rb"]) do |path|
+    with_runtime_package(extra_files: ["lib/eikogram/emfsvg/compat.rb"]) do |path|
       expect { described_class.new(path).call }.to raise_error(described_class::Error, /Unexpected.*compat.rb/)
     end
   end

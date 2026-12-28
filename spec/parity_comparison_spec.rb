@@ -5,7 +5,7 @@ require "support/parity_comparison"
 require "rbconfig"
 require "yaml"
 
-RSpec.describe Emfsvg::SpecSupport::ParityComparison do
+RSpec.describe Eikogram::Emfsvg::SpecSupport::ParityComparison do
   let(:complete_provenance) do
     manifest = YAML.safe_load_file(File.expand_path("fixtures/parity_manifest.yml", __dir__))
     # Synthetic metadata control using the checksum of a real executable.

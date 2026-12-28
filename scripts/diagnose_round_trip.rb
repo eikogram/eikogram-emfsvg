@@ -8,7 +8,7 @@
 
 $LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
 $LOAD_PATH.unshift(File.expand_path("../spec", __dir__))
-require "emfsvg"
+require "eikogram/emfsvg"
 require "support/svg_matcher"
 
 GOLDEN_DIR = File.expand_path("../spec/fixtures/emfsvg_golden", __dir__)
@@ -21,14 +21,14 @@ fixtures.each do |path|
   svg = File.read(path)
 
   emf = begin
-    Emfsvg.from_svg(svg)
+    Eikogram::Emfsvg.from_svg(svg)
   rescue StandardError => e
     puts "#{name}: ERROR #{e.class}: #{e.message[0, 80]}"
     next
   end
 
   result = begin
-    Emfsvg.from_bytes(emf)
+    Eikogram::Emfsvg.from_bytes(emf)
   rescue StandardError => e
     puts "#{name}: RENDER-ERROR #{e.class}: #{e.message[0, 80]}"
     next
@@ -39,7 +39,7 @@ fixtures.each do |path|
     next
   end
 
-  comparison = Emfsvg::SvgMatcher.compare(svg, result, tolerance: 1.0)
+  comparison = Eikogram::Emfsvg::SvgMatcher.compare(svg, result, tolerance: 1.0)
   if comparison.equal
     puts "#{name}: LOSSY-PASS"
   else

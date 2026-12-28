@@ -6,7 +6,7 @@ gemspec
 
 # Pin the reviewed released source package; Linux native qualification verifies
 # its separately published platform archive against the parity manifest.
-gem "emf", "0.2.1", force_ruby_platform: true
+gem "eikogram-emf", "0.2.2", force_ruby_platform: true
 
 gem "rake", "~> 13.0"
 

@@ -2,7 +2,7 @@
 
 require "spec_helper"
 
-RSpec.describe Emfsvg::SvgBuilder do
+RSpec.describe Eikogram::Emfsvg::SvgBuilder do
   it "appends a single tag with attributes and no leading space before />" do
     out = described_class.new.tag("rect", { "x" => 0, "y" => 0 }, single: true).to_s
     expect(out).to include('<rect x="0" y="0"/>')

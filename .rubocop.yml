@@ -19,7 +19,7 @@ Layout/LineLength:
 Metrics/MethodLength:
   Max: 35
   Exclude:
-    - "lib/emfsvg/visitors/emr_visitor.rb"
+    - "lib/eikogram/emfsvg/visitors/emr_visitor.rb"
 
 Metrics/ModuleLength:
   Max: 400
@@ -27,35 +27,35 @@ Metrics/ModuleLength:
 Metrics/ClassLength:
   Max: 400
   Exclude:
-    - "lib/emfsvg/visitors/emr_visitor.rb"
+    - "lib/eikogram/emfsvg/visitors/emr_visitor.rb"
 
 Metrics/AbcSize:
   Max: 70
   Exclude:
-    - "lib/emfsvg/renderer.rb"
+    - "lib/eikogram/emfsvg/renderer.rb"
   Exclude:
-    - "lib/emfsvg/visitors/emr_visitor.rb"
+    - "lib/eikogram/emfsvg/visitors/emr_visitor.rb"
 
 Metrics/CyclomaticComplexity:
   Max: 16
   Exclude:
-    - "lib/emfsvg/visitors/emr_visitor.rb"
+    - "lib/eikogram/emfsvg/visitors/emr_visitor.rb"
 
 Metrics/PerceivedComplexity:
   Max: 18
   Exclude:
-    - "lib/emfsvg/visitors/emr_visitor.rb"
+    - "lib/eikogram/emfsvg/visitors/emr_visitor.rb"
 
 Lint/UselessConstantScoping:
   Exclude:
-    - "lib/emfsvg/visitors/emr_visitor.rb"
+    - "lib/eikogram/emfsvg/visitors/emr_visitor.rb"
 
 Metrics/ParameterLists:
   Max: 11
 
 Metrics/BlockLength:
   Exclude:
-    - "emfsvg.gemspec"
+    - "eikogram-emfsvg.gemspec"
     - "spec/**/*"
 
 Style/StringLiterals:
@@ -104,13 +104,13 @@ Naming/MethodParameterName:
 
 Lint/FloatComparison:
   Exclude:
-    - "lib/emfsvg/visitors/emr_visitor.rb"
+    - "lib/eikogram/emfsvg/visitors/emr_visitor.rb"
 
 Style/FormatStringToken:
   Exclude:
-    - "lib/emfsvg/visitors/emr_visitor.rb"
-    - "lib/emfsvg/svg_builder.rb"
-    - "lib/emfsvg/compat.rb"
+    - "lib/eikogram/emfsvg/visitors/emr_visitor.rb"
+    - "lib/eikogram/emfsvg/svg_builder.rb"
+    - "lib/eikogram/emfsvg/compat.rb"
     - "spec/round_trip_spec.rb"
 
 Lint/ConstantDefinitionInBlock:
@@ -123,9 +123,13 @@ Layout/LineLength:
 
 Lint/MissingSuper:
   Exclude:
-    - "lib/emfsvg/**/*.rb"
+    - "lib/eikogram/emfsvg/**/*.rb"
 
 Lint/DuplicateBranch:
   Exclude:
-    - "lib/emfsvg/visitors/emr_visitor.rb"
-    - "lib/emfsvg/clip_region.rb"
+    - "lib/eikogram/emfsvg/visitors/emr_visitor.rb"
+    - "lib/eikogram/emfsvg/clip_region.rb"
+
+Naming/FileName:
+  Exclude:
+    - "lib/eikogram-emfsvg.rb"

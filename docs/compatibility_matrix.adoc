@@ -1,6 +1,6 @@
 = Compatibility with libemf2svg
 
-`emfsvg` converts EMF and SVG using the `emf` domain model. The parity
+`eikogram-emfsvg` converts EMF and SVG using the `emf` domain model. The parity
 acceptance contract is exact bytes against committed artifacts. Lossy SVG
 comparisons remain useful diagnostics, but cannot establish byte parity.
 
@@ -78,10 +78,10 @@ records its build inputs. This qualifies the current reference pin while leaving
 the identity of the original historical builder unknown. No golden was changed.
 
 The manifest pins the model contract from
-https://github.com/claricle/emf/issues/15[emf #15] at
+https://github.com/eikogram/eikogram-emf-ruby/issues/15[emf #15] at
 `318b2d86c4025b5913c595c5055477124199daf9`, and diagnostics and resources from
-https://github.com/claricle/emf/issues/65[emf #65] and
-https://github.com/claricle/emf/issues/66[emf #66] at
+https://github.com/eikogram/eikogram-emf-ruby/issues/65[emf #65] and
+https://github.com/eikogram/eikogram-emf-ruby/issues/66[emf #66] at
 `e0491ed331dff6c5996dcbd9a269b79ffebbcc38`. These contracts have landed; the
 remaining manifest blockers are release provenance and production evidence. The
 manifest runtime is still an unqualified temporary Git integration with no
@@ -90,7 +90,7 @@ released package SHA, and the required native library identity is unavailable.
 The temporary runtime pin exposes the delivered diagnostic and typed-resource
 interfaces. The shared conversion boundary emits one physical-record-ordered
 warning for skipped diagnostics, remains silent for preserved `Raw` records,
-and maps only upstream resource refusals to `Emfsvg::ResourceLimitError` with
+and maps only upstream resource refusals to `Eikogram::Emfsvg::ResourceLimitError` with
 unchanged metadata and cause. Focused consumer checks pass under Ruby, native,
 and native-selected auto with the exact-source native artifact. This development
 integration does not establish complete upstream resource parity or release
@@ -123,30 +123,30 @@ resource acceptance result.
 
 == Conversion resource guards
 
-`Emfsvg.from_bytes` checks the input byte count against
-`Emf::Emr::Parser::MAX_INPUT_BYTES` before parsing. `Emfsvg.from_file` checks
+`Eikogram::Emfsvg.from_bytes` checks the input byte count against
+`Emf::Emr::Parser::MAX_INPUT_BYTES` before parsing. `Eikogram::Emfsvg.from_file` checks
 file size before reading and checks the resulting bytes again. Inputs exactly
 at the ceiling remain accepted. Missing files retain their filesystem error.
 
 The SVG builder checks each append against
-`Emfsvg::Renderer::MAX_OUTPUT_BYTES` (500 MiB), including newlines and tags. It
+`Eikogram::Emfsvg::Renderer::MAX_OUTPUT_BYTES` (500 MiB), including newlines and tags. It
 checks the expanded size of escaped text and attributes before allocating the
-escaped copy. Exceeding either byte ceiling raises `Emfsvg::ResourceLimitError`,
-a subclass of `Emfsvg::Error`, with `resource` (`:input_bytes` or `:output_bytes`),
+escaped copy. Exceeding either byte ceiling raises `Eikogram::Emfsvg::ResourceLimitError`,
+a subclass of `Eikogram::Emfsvg::Error`, with `resource` (`:input_bytes` or `:output_bytes`),
 `limit`, and `actual` readers. These local checks do not wrap an upstream failure,
 so they have no original exception cause. They do not set process RSS or virtual
 address-space ceilings.
 
 Before path analysis, the renderer limits accepted models to
-`Emfsvg::Renderer::MAX_RECORDS` (1,000,000) enumerated records. This is an
-`emfsvg` safety policy, independent of upstream parser limits. It also applies to
+`Eikogram::Emfsvg::Renderer::MAX_RECORDS` (1,000,000) enumerated records. This is an
+`eikogram-emfsvg` safety policy, independent of upstream parser limits. It also applies to
 caller-provided models and lazy enumerables: collection stops at the first
 excess record, without trusting the header's declared count, and raises
-`Emfsvg::ResourceLimitError` with `resource: :records`, the configured `limit`,
+`Eikogram::Emfsvg::ResourceLimitError` with `resource: :records`, the configured `limit`,
 and the observed `actual` count (limit plus one). Exactly the ceiling is accepted.
 
 The renderer rejects nonfinite header coordinates and nonpositive or nonfinite
-header/output dimensions with `Emfsvg::RenderError` before creating its builder.
+header/output dimensions with `Eikogram::Emfsvg::RenderError` before creating its builder.
 These checks and the output ceiling provide focused allocation protection;
 they do not bound every intermediate renderer allocation. Sparse GDI object
 handles no longer allocate an array through the numeric handle value. The frozen
@@ -157,7 +157,7 @@ was 1.396689 seconds under supplied 30-second/512-MiB ceilings. This observation
 used the earlier runtime pin; cross-backend qualification and a calibrated
 baseline remain pending.
 
-Unreadable input currently raises `Emfsvg::ParseError` with its original upstream
+Unreadable input currently raises `Eikogram::Emfsvg::ParseError` with its original upstream
 format/parse exception as `cause`; unexpected backend failures propagate. The
 remaining corrupted-input acceptance contract must distinguish recoverable
 malformed records (SVG plus the exact structured skipped-record warnings) from
@@ -244,7 +244,7 @@ still needs real-host qualification; its implementation is not that evidence.
 
 Schema version 1 records `provenance`, `inputs`, `outer_caps`, `grace_seconds`,
 `repetitions`, `samples`, and `derived_limits`. Provenance pins the manifest digest,
-`emfsvg` revision, released runtime version/package/source, native artifact/source/
+`eikogram-emfsvg` revision, released runtime version/package/source, native artifact/source/
 ABI, actual native selection, OS/architecture/Ruby, and enforcement mechanisms.
 Each input records its name, SHA-256 and expected outcome. Each sample records
 case/repetition, input/output bytes, warnings, exception, elapsed seconds, peak RSS
@@ -277,7 +277,7 @@ qualified generation run and review of its provenance and raw samples.
 
 == Explicit live C diagnostics
 
-`Emfsvg::Compat` in `spec/support/emfsvg_compat.rb` is the sole live C resolver.
+`Eikogram::Emfsvg::Compat` in `spec/support/emfsvg_compat.rb` is the sole live C resolver.
 Set both variables explicitly; the wrapper and library directory must exist:
 
 [source,bash]
@@ -322,7 +322,7 @@ must not be used as current compatibility or performance acceptance evidence.
 |===
 | Total fixtures | 208
 | libemf2svg output | ~59 MB
-| emfsvg output | ~25 MB
+| eikogram-emfsvg output | ~25 MB
 | Byte ratio | 43.2%
 | Average element overlap | ~50%
 |===

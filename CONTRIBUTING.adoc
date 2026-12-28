@@ -1,4 +1,4 @@
-# Contributing to emfsvg
+# Contributing to eikogram-emfsvg
 
 == Branches and PRs
 
@@ -31,7 +31,7 @@ These are absolute. PRs that violate them will be rejected.
 
 == Adding a new EMF record handler
 
-In `lib/emfsvg/visitors/emr_visitor.rb`:
+In `lib/eikogram/emfsvg/visitors/emr_visitor.rb`:
 
 1. Add the wire class to the `HANDLERS` hash:
    `Emf::Emr::Binary::Records::Foo => :visit_foo`
@@ -41,7 +41,7 @@ In `lib/emfsvg/visitors/emr_visitor.rb`:
      # emit SVG via @builder.tag/...
    end
    ```
-3. Add a spec in `spec/emfsvg/` exercising the new handler against a
+3. Add a spec in `spec/eikogram/emfsvg/` exercising the new handler against a
    fixture or a synthetic Emf::Model::Metafile.
 
 == Adding tests

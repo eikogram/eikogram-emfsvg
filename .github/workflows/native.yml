@@ -1,6 +1,6 @@
-# The native lane (claricle/emfsvg#36): the eikogram-ffi cdylib built from
+# The native lane (eikogram/eikogram-emfsvg#36): the eikogram-ffi cdylib built from
 # the pinned vectory-rs workspace rev (VECTORY_RS_REF — the ETASSIA_RS_REF
-# pattern) drives Emfsvg::Runtime in `native` mode, where the corpus ledger
+# pattern) drives Eikogram::Emfsvg::Runtime in `native` mode, where the corpus ledger
 # gates on byte parity with the Ruby lane over the pinned parity corpus
 # (EMF_FIXTURE_ROOT, materialized at the manifest's pinned revision). Every
 # other CI job (the cimas rake workflow) runs without the library and so
@@ -34,7 +34,7 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          repository: claricle/vectory
+          repository: eikogram/eikogram-svg-ruby
           ref: ${{ env.VECTORY_RS_REF }}
           path: vectory-rs-pinned
 
@@ -63,7 +63,7 @@ jobs:
           ')"
           corpus_root="$RUNNER_TEMP/emfsvg-parity-corpus"
           git init "$corpus_root"
-          git -C "$corpus_root" remote add origin https://github.com/claricle/emf.git
+          git -C "$corpus_root" remote add origin https://github.com/eikogram/eikogram-emf-ruby.git
           git -C "$corpus_root" fetch --depth 1 origin "$corpus_revision"
           git -C "$corpus_root" checkout --detach FETCH_HEAD
           test "$(git -C "$corpus_root" rev-parse HEAD)" = "$corpus_revision"
@@ -85,5 +85,5 @@ jobs:
           EMFSVG_NATIVE_LIB: ${{ github.workspace }}/vectory-rs-pinned/vectory-rs/target/release/libeikogram_ffi.so
           EMFSVG_RUNTIME: native
         run: >-
-          bundle exec rspec spec/emfsvg/runtime_spec.rb
-          spec/emfsvg/runtime_native_ledger_spec.rb
+          bundle exec rspec spec/eikogram/emfsvg/runtime_spec.rb
+          spec/eikogram/emfsvg/runtime_native_ledger_spec.rb

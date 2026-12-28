@@ -6,14 +6,14 @@ require "fileutils"
 require "open3"
 require_relative "../scripts/support/source_qualification_probe"
 
-RSpec.describe Emfsvg::SourceQualificationProbe do
+RSpec.describe Eikogram::Emfsvg::SourceQualificationProbe do
   let(:revision) { "a" * 40 }
   let(:root) { Dir.mktmpdir("emf-source-probe") }
   let(:source) { Bundler::Source::Git.allocate }
   let(:loaded) do
     Struct.new(:source, :version, :full_gem_path).new(source, Gem::Version.new("0.1.3"), root)
   end
-  let(:locked) { Struct.new(:name, :source).new("emf", source) }
+  let(:locked) { Struct.new(:name, :source).new("eikogram-emf", source) }
   let(:function) do
     Struct.new(:result, :calls) do
       def call
@@ -39,13 +39,13 @@ RSpec.describe Emfsvg::SourceQualificationProbe do
     git.call("config", "user.email", "probe@example.test")
     git.call("config", "user.name", "Probe")
     FileUtils.mkdir_p(File.join(root, "lib"))
-    File.write(File.join(root, "lib/emf.rb"), "# source probe fixture\n")
-    git.call("add", "lib/emf.rb")
+    File.write(File.join(root, "lib/eikogram-emf.rb"), "# source probe fixture\n")
+    git.call("add", "lib/eikogram-emf.rb")
     git.call("commit", "--quiet", "-m", "fixture")
     allow(source).to receive_messages(uri: described_class::SOURCE_URI, ref: revision, revision: revision)
     allow(Bundler).to receive(:read_file).with("fixture.lock").and_return("lock")
     allow(Bundler::LockfileParser).to receive(:new).with("lock").and_return(Struct.new(:specs).new([locked]))
-    allow(Gem).to receive(:loaded_specs).and_return("emf" => loaded)
+    allow(Gem).to receive(:loaded_specs).and_return("eikogram-emf" => loaded)
     symbols = {
       "emf_abi_version" => 42,
       "emf_error_resource_view" => 43,
@@ -55,7 +55,7 @@ RSpec.describe Emfsvg::SourceQualificationProbe do
     allow(Fiddle).to receive(:dlopen).with("fixture.so").and_return(library)
     allow(Fiddle::Function).to receive(:new).with(42, [], Fiddle::TYPE_INT).and_return(function)
     allow(features).to receive(:find).and_call_original
-    allow(features).to receive(:find).with(any_args).and_return(File.join(root, "lib/emf.rb"))
+    allow(features).to receive(:find).with(any_args).and_return(File.join(root, "lib/eikogram-emf.rb"))
   end
 
   after { FileUtils.remove_entry(root) }
@@ -67,7 +67,7 @@ RSpec.describe Emfsvg::SourceQualificationProbe do
     value = described_class.call("fixture.lock", "fixture.so", actual_revision)
 
     expect(value).to include("root" => File.realpath(root), "source_revision" => actual_revision, "abi" => "1")
-    expect(value.fetch("entrypoint")).to eq(File.realpath(File.join(root, "lib/emf.rb")))
+    expect(value.fetch("entrypoint")).to eq(File.realpath(File.join(root, "lib/eikogram-emf.rb")))
     expect(value.fetch("sha256")).to eq(Digest::SHA256.file(value.fetch("entrypoint")).hexdigest)
     expect(value.fetch("ruby_tree_sha256")).to match(/\A[0-9a-f]{64}\z/)
     expect(function.calls).to eq(1)
@@ -81,13 +81,13 @@ RSpec.describe Emfsvg::SourceQualificationProbe do
   end
 
   it "rejects a shadowed entrypoint and a dirty tracked checkout" do
-    shadow = File.join(root, "shadow/emf.rb")
+    shadow = File.join(root, "shadow/eikogram-emf.rb")
     FileUtils.mkdir_p(File.dirname(shadow))
     File.write(shadow, "# shadow\n")
     allow(features).to receive(:find).and_return(shadow)
     expect { described_class.call("fixture.lock", "fixture.so", revision) }.to raise_error(/shadowed/)
-    allow(features).to receive(:find).and_return(File.join(root, "lib/emf.rb"))
-    File.write(File.join(root, "lib/emf.rb"), "modified\n")
+    allow(features).to receive(:find).and_return(File.join(root, "lib/eikogram-emf.rb"))
+    File.write(File.join(root, "lib/eikogram-emf.rb"), "modified\n")
     actual_revision = git.call("rev-parse", "HEAD")
     allow(source).to receive_messages(ref: actual_revision, revision: actual_revision)
     expect { described_class.call("fixture.lock", "fixture.so", actual_revision) }
