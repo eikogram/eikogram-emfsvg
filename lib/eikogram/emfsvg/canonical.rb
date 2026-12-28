@@ -36,14 +36,16 @@ module Eikogram
     # * IDs: renamed id1, id2, ... in document order; every url(#...) reference
     #   (quoted or not, in attributes and in <style> text; a rewritten one is
     #   written unquoted), fragment href, CSS ID selector, SMIL timing reference
-    #   and ARIA ID reference that names a known ID is rewritten.
+    #   and ARIA ID reference that names a known ID is rewritten. URI fragments
+    #   are matched after decoding percent-encoded UTF-8 bytes once.
     #   A reference to an undefined ID is kept as written, and generated names
     #   skip it so it stays dangling.
     # * Elements: element and attribute names and namespace prefixes are kept.
     #   An element with no content is written as `<name/>`.
     # * Text: CDATA sections become escaped text. Only element-only SVG
     #   containers get line breaks and indentation stripped. Mixed content,
-    #   foreign XML and xml:space="preserve" keep their whitespace.
+    #   foreign XML and xml:space="preserve" keep their whitespace. A character
+    #   reference distinguishes explicit text from structural indentation.
     # * Escaping follows SvgBuilder: strip XML-illegal characters, escape & < >
     #   in text and also escape " in attributes.
     #   A carriage return (only possible from &#13;) is written as &#13;.
@@ -89,22 +91,36 @@ module Eikogram
       PARENTHESES = %w[( )].freeze
       TYPO_TRANSLATE = /\btranslate\s*\(\s*(#{NUMBER})(?:\s*,\s*|\s+)0\.00 00\s*\)/
 
-      Element = Struct.new(:name, :attributes, :children)
+      Element = Struct.new(:name, :attributes, :children, :explicit_text)
 
       # Use the same matches to reserve dangling names and to rewrite known IDs.
       module References
         ARIA = %w[aria-activedescendant aria-controls aria-describedby aria-details
                   aria-errormessage aria-flowto aria-labelledby aria-owns].freeze
+        HREF = /\A\s*#\K\S+(?=\s*\z)/
         TIMING = /(?:\A|(?<=;))\s*\K[[:alpha:]_][[:alnum:]_.:-]*(?=\.[[:alpha:]_])/
         CSS_ESCAPE = /\\(?:([0-9a-fA-F]{1,6})\s?|(.))/
         CSS_TOKEN = /#{CSS_VALUE_TOKEN}|@[\w-]+|[{};]|#(?:[[:alnum:]_-]|#{CSS_ESCAPE})+/
 
         def self.attribute(local)
           case local
-          when "href" then /\A\s*#\K\S+(?=\s*\z)/
+          when "href" then HREF
           when "begin", "end" then TIMING
           when *ARIA then /\S+/
           end
+        end
+
+        def self.attribute_id(pattern, token)
+          pattern == HREF ? fragment_id(token) : token
+        end
+
+        # Fragments are URI components. A literal '+' is part of the ID.
+        def self.fragment_id(token)
+          return token unless token.include?("%")
+
+          bytes = token.b.gsub(/%([0-9a-fA-F]{2})/) { Regexp.last_match(1).to_i(16).chr }
+          bytes.force_encoding(Encoding::UTF_8)
+          bytes if bytes.valid_encoding?
         end
 
         # A hash in a declaration can be a colour. Match selectors only in
@@ -119,7 +135,7 @@ module Eikogram
               url = url[1...-1] if url.start_with?('"', "'")
               next token unless url.start_with?("#")
 
-              target = yield css_id(url)
+              target = yield fragment_id(css_id(url))
               next target ? "url(##{target})" : token
             end
 
@@ -210,7 +226,7 @@ module Eikogram
               next if name == "id" || NAMESPACE.match?(name)
 
               if (pattern = References.attribute(name.split(":").last))
-                referenced.concat(value.scan(pattern))
+                value.scan(pattern) { |token| referenced << References.attribute_id(pattern, token) }
                 next
               end
               References.stylesheet(value, inline: true) do |id|
@@ -254,6 +270,8 @@ module Eikogram
           mixed ||= !STRUCTURAL_ELEMENTS.include?(local)
           space = node.attributes.fetch("xml:space", space)
           preserve = mixed || space == "preserve" || text_value?(node.children)
+          explicit = node.explicit_text && !preserve
+          preserve ||= explicit
           children = content(node.children, preserve)
           @out << "<" << node.name
           attributes(node).each { |name, value| @out << " " << name << '="' << escape_attribute(value) << '"' }
@@ -265,7 +283,7 @@ module Eikogram
           children.each do |child|
             if child.is_a?(String)
               child = References.stylesheet(child) { |id| @ids[id] } if stylesheet
-              @out << escape_text(child)
+              @out << escape_text(child, explicit: explicit)
             else
               element(child, mixed: mixed, space: space)
             end
@@ -313,7 +331,7 @@ module Eikogram
           local = name.split(":").last
           return @ids.fetch(value, value) if name == "id"
           if (pattern = References.attribute(local))
-            return value.gsub(pattern) { |id| @ids.fetch(id, id) }
+            return value.gsub(pattern) { |token| @ids.fetch(References.attribute_id(pattern, token), token) }
           end
           # An entity can supply any part of a list or declaration, including
           # separators. Re-tokenising it would change the reference itself.
@@ -418,8 +436,14 @@ module Eikogram
           escape_text(value).gsub('"', "&quot;")
         end
 
-        def escape_text(value)
-          value.gsub("&", "&amp;").gsub(ENTITY_MARK, "&").gsub("<", "&lt;").gsub(">", "&gt;").gsub("\r", "&#13;")
+        def escape_text(value, explicit: false)
+          escaped = value.gsub("&", "&amp;").gsub(ENTITY_MARK, "&")
+                         .gsub("<", "&lt;").gsub(">", "&gt;").gsub("\r", "&#13;")
+          # After CDATA delimiters disappear, keep one character reference so
+          # a second parse can still distinguish the run from indentation.
+          return escaped unless explicit && !escaped.include?("&")
+
+          escaped.sub(/\A./m) { |char| "&##{char.ord};" }
         end
       end
     end

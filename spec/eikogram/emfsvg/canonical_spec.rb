@@ -182,6 +182,40 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
   end
 
   describe "ID renaming" do
+    it "matches percent-encoded UTF-8 fragments in links, presentation attributes and CSS" do
+      svg = <<~SVG
+        <svg xmlns:xlink="L">
+        <use href="#caf%C3%A9" xlink:href="#caf%c3%a9" fill="url(#caf%C3%A9)" style="stroke:url('#caf%C3%A9')"/>
+        <style>.a{fill:url(#caf%C3%A9)}</style>
+        <g id="café"/>
+        </svg>
+      SVG
+      once = canonical(svg)
+
+      expect(once).to include(<<~SVG)
+        <use fill="url(#id1)" href="#id1" style="stroke:url(#id1)" xlink:href="#id1"/>
+        <style>.a{fill:url(#id1)}</style>
+        <g id="id1"/>
+      SVG
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "reserves encoded dangling fragments without rewriting their spelling or external URLs" do
+      svg = %(<svg><g id="a"/><use href="#%69d1" fill="url(#id%32)" stroke="url(other.svg#%61)"/></svg>)
+      once = canonical(svg)
+
+      expect(once).to include(%(<g id="id3"/>), %(<use fill="url(#id%32)" href="#%69d1" stroke="url(other.svg#%61)"/>))
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "decodes URI fragments once, keeps plus signs literal and treats ARIA references as plain IDs" do
+      svg = %(<svg><g id="a+b"/><g id="a%2Bb"/><use href="#a+b" fill="url(#a%252Bb)" aria-labelledby="a%2Bb"/></svg>)
+      once = canonical(svg)
+
+      expect(once).to include(%(<use aria-labelledby="id2" fill="url(#id2)" href="#id1"/>))
+      expect(canonical(once)).to eq(once)
+    end
+
     it "treats an ID that looks like a CSS URL as a definition, including in a fragment link" do
       svg = %(<svg><g id="url(#id1)"/><use href="#url(#id1)"/></svg>)
       once = canonical(svg)
@@ -472,6 +506,25 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
   end
 
   describe "text and escaping" do
+    it "keeps CDATA around child elements without introducing formatting whitespace" do
+      once = canonical("<g><![CDATA[  left  ]]><path/><![CDATA[  right  ]]></g>")
+      root = REXML::Document.new(once).root
+
+      expect(root.texts.map(&:value)).to eq(["  left  ", "  right  "])
+      expect(root.elements[1].name).to eq("path")
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "distinguishes whitespace-only CDATA from indentation in structural elements" do
+      once = canonical("<svg><g><![CDATA[  \t\n ]]></g><g>\n</g><g><![CDATA[ ]]><path/></g></svg>")
+      root = REXML::Document.new(once).root
+
+      expect(root.elements[1].text).to eq("  \t\n ")
+      expect(root.elements[2].text).to be_nil
+      expect(root.elements[3].texts.map(&:value)).to eq([" "])
+      expect(canonical(once)).to eq(once)
+    end
+
     it "keeps the entire text value when CDATA is the content of an otherwise structural element" do
       once = canonical(%(<svg><g><![CDATA[  a & b  ]]></g></svg>))
 

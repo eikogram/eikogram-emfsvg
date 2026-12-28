@@ -32,11 +32,12 @@ module Eikogram
           stack = []
           until @scanner.eos?
             if (text = @scanner.scan(/[^<]+/))
-              append_text(stack, decode(text))
+              # A literal '>' will be &gt; on the next pass.
+              append_text(stack, decode(text), explicit: text.match?(/[&>]/))
             elsif @scanner.scan(/<!--.*?-->/m) || @scanner.scan(/<\?.*?\?>/m)
               next
             elsif @scanner.scan(/<!\[CDATA\[(.*?)\]\]>/m)
-              append_text(stack, strip_illegal(@scanner[1]))
+              append_text(stack, strip_illegal(@scanner[1]), explicit: true)
             elsif @scanner.check(/<!DOCTYPE\b/)
               prolog << read_doctype
             elsif @scanner.scan(END_TAG)
@@ -146,10 +147,11 @@ module Eikogram
           raise FormatError, "unexpected </#{name}> at byte #{@scanner.pos}"
         end
 
-        def append_text(stack, text)
-          return if stack.empty? # whitespace (or stray text) outside the root
+        def append_text(stack, text, explicit:)
+          return if stack.empty? || text.empty?
 
           parent = stack.last
+          parent.explicit_text = true if explicit
           text = resolve(text) if text.include?(ENTITY_MARK) && parent.name.split(":").last == "style"
           children = parent.children
           children.last.is_a?(String) ? children[-1] = children.last + text : children << text
