@@ -12,8 +12,10 @@ module Eikogram
     # Each render owns its own instance, so concurrent renders never share a
     # cursor; the loaded table is a frozen constant shared read-only.
     class BsdRand
-      SEQUENCE_PATH = File.expand_path("bsd_rand_sequence.txt", __dir__)
-      VALUES = File.readlines(SEQUENCE_PATH, chomp: true).map(&:to_i).freeze
+      # GLOBAL READ-ONLY: where the table lives and the table itself --
+      # deep-frozen, shared with every Ractor.
+      SEQUENCE_PATH = Ractor.make_shareable(File.expand_path("bsd_rand_sequence.txt", __dir__))
+      VALUES = Ractor.make_shareable(File.readlines(SEQUENCE_PATH, chomp: true).map(&:to_i))
 
       def initialize
         @values = VALUES
