@@ -221,6 +221,30 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
       expect(canonical(once)).to eq(once)
     end
 
+    it "ignores commented-out entity declarations when resolving local links" do
+      doctype = <<~XML.chomp
+        <!DOCTYPE svg [
+          <!-- superseded
+            <!ENTITY target "old">
+          -->
+          <!ENTITY target "current">
+        ]>
+      XML
+      svg = %(#{doctype}<svg><g id="old"/><g id="current"/><use href="#&target;" fill="url(#&target;)"/></svg>)
+      once = canonical(svg)
+
+      expect(once).to include(doctype, %(<use fill="url(#id2)" href="#id2"/>))
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "keeps DOCTYPE delimiters inside comments and quoted literals out of the declaration scan" do
+      doctype = %(<!DOCTYPE svg [<!-- ]> --> <!ENTITY note "a]b"><!ENTITY link "#paint">]>)
+      once = canonical(%(#{doctype}<svg><path id="paint"/><use href="&link;"/></svg>))
+
+      expect(once).to include(doctype, %(<use href="#id1"/>))
+      expect(canonical(once)).to eq(once)
+    end
+
     it "rejects recursive entity references in links" do
       svg = %(<!DOCTYPE svg [<!ENTITY a "&b;"><!ENTITY b "&a;">]><svg><use href="&a;"/></svg>)
 
@@ -473,6 +497,15 @@ RSpec.describe Eikogram::Emfsvg::Canonical do
       once = canonical(svg)
 
       expect(once).to end_with(%(<svg xml:space="preserve"> <g>  <g>  a  </g> </g><g xml:space="default"/> </svg>\n))
+      expect(canonical(once)).to eq(once)
+    end
+
+    it "resolves entity-backed xml:space before preserving inherited whitespace and CDATA" do
+      doctype = %(<!DOCTYPE svg [<!ENTITY keep "preserve"><!ENTITY reset "default">]>)
+      svg = %(#{doctype}<svg xml:space="&keep;"> <g><![CDATA[  ]]><path/> \t</g><g xml:space="&reset;">  </g> </svg>)
+      once = canonical(svg)
+
+      expect(once).to end_with(%(<svg xml:space="preserve"> <g>  <path/> \t</g><g xml:space="default"/> </svg>\n))
       expect(canonical(once)).to eq(once)
     end
 

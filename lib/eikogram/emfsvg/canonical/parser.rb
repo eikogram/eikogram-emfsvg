@@ -13,6 +13,7 @@ module Eikogram
         ENTITY_NAME = /[[:alpha:]_:][[:alnum:]_.:-]*/
         ENTITY = /&(?:#x([0-9a-fA-F]+)|#(\d+)|(#{ENTITY_NAME}));/
         INTERNAL_ENTITY = /<!ENTITY\s+(#{ENTITY_NAME})\s+(?:"([^"]*)"|'([^']*)')\s*>/
+        DOCTYPE_TOKEN = /<!--.*?-->|<\?.*?\?>|#{INTERNAL_ENTITY}|"[^"]*"|'[^']*'|[\[\]>]/m
         MARKED_ENTITY = /#{ENTITY_MARK}(#{ENTITY_NAME});/
         NAMED_ENTITIES = { "amp" => "&", "lt" => "<", "gt" => ">", "quot" => '"', "apos" => "'" }.freeze
         MAX_ENTITY_DEPTH = 16
@@ -36,9 +37,8 @@ module Eikogram
               next
             elsif @scanner.scan(/<!\[CDATA\[(.*?)\]\]>/m)
               append_text(stack, strip_illegal(@scanner[1]))
-            elsif (doctype = @scanner.scan(/<!DOCTYPE(?:[^\[>]|\[[^\]]*\])*>/m))
-              register_entities(doctype)
-              prolog << doctype
+            elsif @scanner.check(/<!DOCTYPE\b/)
+              prolog << read_doctype
             elsif @scanner.scan(END_TAG)
               close(stack, @scanner[1])
             elsif @scanner.scan(START_TAG)
@@ -59,10 +59,22 @@ module Eikogram
 
         private
 
-        def register_entities(doctype)
-          doctype.scan(INTERNAL_ENTITY) do |name, double, single|
-            @entities[name] ||= double || single
+        # Consume comments, processing instructions and quoted literals whole.
+        # Only a declaration in the internal subset can define an entity.
+        def read_doctype
+          start = @scanner.pos
+          subset = false
+          while @scanner.skip_until(DOCTYPE_TOKEN)
+            case @scanner.matched
+            when "[" then subset = true
+            when "]" then subset = false
+            when ">"
+              return @scanner.string.byteslice(start...@scanner.pos) unless subset
+            else
+              @entities[@scanner[1]] ||= @scanner[2] || @scanner[3] if subset && @scanner[1]
+            end
           end
+          raise FormatError, "unclosed SVG DOCTYPE at byte #{start}"
         end
 
         def strip_illegal(text)
@@ -104,14 +116,15 @@ module Eikogram
           end
         end
 
-        # Match IDs and references by their XML value, without rewriting
-        # shared entity declarations or their uses in ordinary text.
+        # Interpret whitespace policy, IDs and references by their XML value
+        # without rewriting shared declarations or their uses in ordinary text.
         def attribute_value(name, raw)
           value = decode(raw)
           return value if NAMESPACE.match?(name) || !value.include?(ENTITY_MARK)
 
           expanded = resolve(value)
-          return expanded if name == "id" || References.attribute(name.split(":").last) || expanded.match?(/url\(/i)
+          return expanded if %w[xml:space id].include?(name)
+          return expanded if References.attribute(name.split(":").last) || expanded.match?(/url\(/i)
 
           value
         end

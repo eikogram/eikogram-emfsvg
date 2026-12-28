@@ -16,7 +16,7 @@ module Eikogram
     # * Document: one fixed XML declaration (<?xml version="1.0" encoding="UTF-8"?>),
     #   then the root element, then a final LF. Comments and processing
     #   instructions are dropped. A DOCTYPE is preserved. Internal text entities
-    #   are resolved for IDs and their references. CR and CRLF become LF.
+    #   are resolved for xml:space, IDs and their references. CR and CRLF become LF.
     # * Attribute order: xmlns, then xmlns:* sorted by prefix, then id, then
     #   every other attribute sorted by qualified name (byte order). Whitespace
     #   around "=" is dropped, so libemf2svg's `style ="..."` becomes `style="..."`.
