@@ -4,6 +4,9 @@
 acceptance contract is exact bytes against committed artifacts. Lossy SVG
 comparisons remain useful diagnostics, but cannot establish byte parity.
 
+The link:color_policy.adoc[colour mapping policy] describes current GDI colours,
+which EMF+ brushes are dropped today and how their SVG fills should look.
+
 == Reproduce the checks
 
 Follow link:../spec/fixtures/README.adoc[fixture setup] to materialize the
