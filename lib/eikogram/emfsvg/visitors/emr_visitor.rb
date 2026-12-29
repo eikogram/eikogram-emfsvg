@@ -138,7 +138,8 @@ module Eikogram
         end
 
         def initialize(builder, dc, object_table, transform_stack, bounds, fix_y, options,
-                       frame: Frame.new, path_actions: {}, path_transforms: {})
+                       frame: Frame.new, path_actions: {}, path_transforms: {},
+                       clip_id_generator: BsdRand.new)
           @builder = builder
           @dc = dc
           @object_table = object_table
@@ -146,6 +147,7 @@ module Eikogram
           @bounds = bounds
           @fix_y = fix_y
           @options = options
+          @clip_id_generator = clip_id_generator
           @scaling = frame.scaling
           @ref_x = frame.ref_x
           @ref_y = frame.ref_y
@@ -166,6 +168,7 @@ module Eikogram
           @image_library = {}
           @next_image_id = 1
           @glyph_mapper = GlyphIndexMapper.new(font_provider: @options.font_provider)
+          @recorder = @options.recorder
         end
 
         attr_reader :current_x, :current_y, :open_groups
@@ -183,6 +186,7 @@ module Eikogram
           @drawing_hint = pending_hint if pending_hint && pending_hint["record"] == DrawingHint.fingerprint(adapter)
           klass = RecordAccess.wire_class(adapter)
           method_name = HANDLERS[klass]
+          record_start = @builder.out.bytesize if @recorder
           if method_name
             send(method_name, RecordAccess.fields(adapter, klass))
           elsif @options.verbose
@@ -196,6 +200,7 @@ module Eikogram
           warn "emfsvg: handler #{method_name} raised #{e.class}: #{e.message}"
         ensure
           @drawing_hint = nil
+          record_coverage(klass, method_name, record_start) if record_start
         end
 
         def flush_open_groups
@@ -321,25 +326,31 @@ module Eikogram
         STOCK_OBJECT_FLAG = 0x80000000
         # Stock object indices (low 31 bits when STOCK_OBJECT_FLAG is set),
         # matching MS-EMF 2.1.7. Used by visit_select_object.
-        STOCK = {
-          0 => %i[brush white],   # WHITE_BRUSH
-          1 => %i[brush ltgray],  # LTGRAY_BRUSH
-          2 => %i[brush gray],    # GRAY_BRUSH
-          3 => %i[brush dkgray],  # DKGRAY_BRUSH
-          4 => %i[brush black],   # BLACK_BRUSH
-          5 => %i[brush null],    # NULL_BRUSH
-          6 => %i[pen white],     # WHITE_PEN
-          7 => %i[pen black],     # BLACK_PEN
-          8 => %i[pen null]       # NULL_PEN
-        }.freeze
+        # GLOBAL READ-ONLY: the stock object table and the colours its brushes
+        # stand for -- built here, deep-frozen, shared with every Ractor.
+        STOCK = Ractor.make_shareable(
+          {
+            0 => %i[brush white],   # WHITE_BRUSH
+            1 => %i[brush ltgray],  # LTGRAY_BRUSH
+            2 => %i[brush gray],    # GRAY_BRUSH
+            3 => %i[brush dkgray],  # DKGRAY_BRUSH
+            4 => %i[brush black],   # BLACK_BRUSH
+            5 => %i[brush null],    # NULL_BRUSH
+            6 => %i[pen white],     # WHITE_PEN
+            7 => %i[pen black],     # BLACK_PEN
+            8 => %i[pen null] # NULL_PEN
+          }
+        )
 
-        STOCK_BRUSH_COLORS = {
-          white: ColorRGB.new(0xFF, 0xFF, 0xFF),
-          ltgray: ColorRGB.new(0xC0, 0xC0, 0xC0),
-          gray: ColorRGB.new(0x80, 0x80, 0x80),
-          dkgray: ColorRGB.new(0x40, 0x40, 0x40),
-          black: ColorRGB.new(0x00, 0x00, 0x00)
-        }.freeze
+        STOCK_BRUSH_COLORS = Ractor.make_shareable(
+          {
+            white: ColorRGB.new(0xFF, 0xFF, 0xFF),
+            ltgray: ColorRGB.new(0xC0, 0xC0, 0xC0),
+            gray: ColorRGB.new(0x80, 0x80, 0x80),
+            dkgray: ColorRGB.new(0x40, 0x40, 0x40),
+            black: ColorRGB.new(0x00, 0x00, 0x00)
+          }
+        )
 
         def visit_select_object(wire)
           ih = int(wire.ih_object)
@@ -1340,6 +1351,16 @@ module Eikogram
 
         private
 
+        # Hand the recorder this record's class, whether a handler exists, and
+        # the SVG appended since `record_start`. Only called with a recorder.
+        def record_coverage(klass, method_name, record_start)
+          return if klass.nil?
+
+          out = @builder.out
+          @recorder.record(klass, handled: !method_name.nil?,
+                                  output: out.byteslice(record_start, out.bytesize - record_start))
+        end
+
         def parse_rgn_data_bounds(rgn_data)
           return nil if rgn_data.nil? || rgn_data.bytesize < 32
 
@@ -1376,7 +1397,7 @@ module Eikogram
         def emit_clip_def(region)
           return if region.nil? || region.empty?
 
-          clip_id = BsdRand.next
+          clip_id = @clip_id_generator.next
           @builder.raw("<defs><clipPath id=\"clip-#{clip_id}\">")
           @builder.raw("<path d=\"")
           @builder.raw(clip_region_path_d(region))
@@ -2114,14 +2135,18 @@ module Eikogram
           end
         end
 
-        HATCH_PATTERNS = {
-          0 => [%w[M0,4 L8,4], []],                                    # HS_HORIZONTAL
-          1 => [%w[M4,0 L4,8], []],                                    # HS_VERTICAL
-          2 => [%w[M0,8 L8,0], []],                                    # HS_FDIAGONAL
-          3 => [%w[M0,0 L8,8], []],                                    # HS_BDIAGONAL
-          4 => [%w[M0,4 L8,4 M4,0 L4,8], []],                          # HS_CROSS
-          5 => [%w[M0,8 L8,0 M0,0 L8,8], []]                           # HS_DIAGCROSS
-        }.freeze
+        # GLOBAL READ-ONLY: the hatch brush line table, deep-frozen and
+        # shared with every Ractor.
+        HATCH_PATTERNS = Ractor.make_shareable(
+          {
+            0 => [%w[M0,4 L8,4], []],                                    # HS_HORIZONTAL
+            1 => [%w[M4,0 L4,8], []],                                    # HS_VERTICAL
+            2 => [%w[M0,8 L8,0], []],                                    # HS_FDIAGONAL
+            3 => [%w[M0,0 L8,8], []],                                    # HS_BDIAGONAL
+            4 => [%w[M0,4 L8,4 M4,0 L4,8], []],                          # HS_CROSS
+            5 => [%w[M0,8 L8,0 M0,0 L8,8], []] # HS_DIAGCROSS
+          }
+        )
 
         def fill_attrs
           brush = @dc.brush

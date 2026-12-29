@@ -44,3 +44,10 @@ require "eikogram/emfsvg/svg/elements/clip_path"
 require "eikogram/emfsvg/svg/elements/text"
 require "eikogram/emfsvg/svg/elements/image"
 require "eikogram/emfsvg/svg/elements/pattern"
+
+# Load every element class so each registers, then seal the table: from here
+# it is GLOBAL READ-ONLY -- one deep-frozen table for every Ractor -- and a
+# later `Element.register` lands in the calling Ractor's own registry.
+# Leaving the registrations until parse time would fill a class-level table
+# from a worker Ractor, which cannot reach it.
+Eikogram::Emfsvg::Svg::Element.seal_registry
