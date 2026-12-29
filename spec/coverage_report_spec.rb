@@ -18,8 +18,24 @@ RSpec.describe Eikogram::Emfsvg::CoverageReport do
   it "has the expected top-level keys" do
     report = JSON.parse(report_json([image1]))
 
-    expect(report.keys).to eq(%w[fixture_count records record_elements totals unexercised_handlers])
+    expect(report.keys).to eq(%w[fixture_count record_elements records totals unexercised_handlers])
     expect(report["fixture_count"]).to eq(1)
+  end
+
+  it "sorts hash keys at every level of the JSON" do
+    report = JSON.parse(report_json([image1]))
+    unsorted = []
+    walk = lambda do |value, path|
+      next unless value.is_a?(Hash)
+
+      unsorted << path unless value.keys == value.keys.sort
+      value.each { |key, inner| walk.call(inner, "#{path}/#{key}") }
+    end
+    walk.call(report, "")
+
+    expect(unsorted).to be_empty
+    expect(report["totals"].keys).to eq(%w[handled seen unhandled])
+    expect(report["records"].values.map(&:keys).uniq).to eq([%w[handled seen unhandled]])
   end
 
   it "sorts record names and counts handled and unhandled records" do

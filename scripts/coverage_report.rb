@@ -58,13 +58,20 @@ module Eikogram
         private
 
         def report(counts, fixture_count)
-          counts = deep_stringify(counts)
-          records = counts.sort.to_h
-          { "fixture_count" => fixture_count,
-            "records" => records.transform_values { |entry| entry.slice("seen", "handled", "unhandled") },
-            "record_elements" => records.transform_values { |entry| entry.fetch("elements").sort.to_h },
-            "totals" => totals(records),
-            "unexercised_handlers" => unexercised(records) }
+          records = deep_stringify(counts)
+          sort_keys({ "fixture_count" => fixture_count,
+                      "records" => records.transform_values { |entry| entry.slice("seen", "handled", "unhandled") },
+                      "record_elements" => records.transform_values { |entry| entry.fetch("elements") },
+                      "totals" => totals(records),
+                      "unexercised_handlers" => unexercised(records) })
+        end
+
+        # Sorts hash keys at every level; arrays keep their own order.
+        def sort_keys(value)
+          case value
+          when Hash then value.sort.to_h { |key, inner| [key, sort_keys(inner)] }
+          else value
+          end
         end
 
         def totals(records)
