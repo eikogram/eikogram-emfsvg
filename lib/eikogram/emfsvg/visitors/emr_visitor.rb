@@ -168,6 +168,7 @@ module Eikogram
           @image_library = {}
           @next_image_id = 1
           @glyph_mapper = GlyphIndexMapper.new(font_provider: @options.font_provider)
+          @recorder = @options.recorder
         end
 
         attr_reader :current_x, :current_y, :open_groups
@@ -185,6 +186,7 @@ module Eikogram
           @drawing_hint = pending_hint if pending_hint && pending_hint["record"] == DrawingHint.fingerprint(adapter)
           klass = RecordAccess.wire_class(adapter)
           method_name = HANDLERS[klass]
+          record_start = @builder.out.bytesize if @recorder
           if method_name
             send(method_name, RecordAccess.fields(adapter, klass))
           elsif @options.verbose
@@ -198,6 +200,7 @@ module Eikogram
           warn "emfsvg: handler #{method_name} raised #{e.class}: #{e.message}"
         ensure
           @drawing_hint = nil
+          record_coverage(klass, method_name, record_start) if record_start
         end
 
         def flush_open_groups
@@ -1347,6 +1350,16 @@ module Eikogram
         def visit_gradient_fill(_wire); end
 
         private
+
+        # Hand the recorder this record's class, whether a handler exists, and
+        # the SVG appended since `record_start`. Only called with a recorder.
+        def record_coverage(klass, method_name, record_start)
+          return if klass.nil?
+
+          out = @builder.out
+          @recorder.record(klass, handled: !method_name.nil?,
+                                  output: out.byteslice(record_start, out.bytesize - record_start))
+        end
 
         def parse_rgn_data_bounds(rgn_data)
           return nil if rgn_data.nil? || rgn_data.bytesize < 32
