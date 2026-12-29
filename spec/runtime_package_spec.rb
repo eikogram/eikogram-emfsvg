@@ -6,6 +6,24 @@ require_relative "../scripts/check_runtime_package"
 RSpec.describe Eikogram::Emfsvg::RuntimePackageCheck do
   include Eikogram::Emfsvg::SpecSupport::RuntimePackageFixture
 
+  it "ships both conversion ledgers in the runtime gem" do
+    Dir.mktmpdir("ledger-package") do |directory|
+      path = File.join(directory, "emfsvg.gem")
+      specification = Gem::Specification.load("eikogram-emfsvg.gemspec")
+      Gem::Package.build(specification, true, false, path)
+
+      expect(described_class.new(path).call.fetch("files")).to include(
+        "data/ledger/emf_to_svg.yml", "data/ledger/svg_to_emf.yml"
+      )
+    end
+  end
+
+  it "rejects unrelated YAML in the ledger directory" do
+    with_runtime_package(extra_files: ["data/ledger/other.yml"]) do |path|
+      expect { described_class.new(path).call }.to raise_error(described_class::Error, /Unexpected.*other.yml/)
+    end
+  end
+
   it "reports the complete verified archive and runtime dependency graph" do
     with_runtime_package(dependencies: [["bigdecimal", ">= 0"]]) do |path|
       result = described_class.new(path).call
@@ -14,7 +32,8 @@ RSpec.describe Eikogram::Emfsvg::RuntimePackageCheck do
       expect(result.fetch("files")).to contain_exactly(
         "lib/eikogram-emfsvg.rb", "lib/eikogram/emfsvg.rb",
         "lib/eikogram/emfsvg/error.rb", "lib/eikogram/emfsvg/version.rb",
-        "exe/eikogram-emfsvg", "README.adoc", "LICENSE.txt"
+        "exe/eikogram-emfsvg", "README.adoc", "LICENSE.txt",
+        "data/ledger/emf_to_svg.yml", "data/ledger/svg_to_emf.yml"
       )
       expected_version = Gem.loaded_specs.fetch("bigdecimal").version.to_s
       expect(result.fetch("runtime_dependencies")).to eq("bigdecimal" => expected_version)
