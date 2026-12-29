@@ -110,16 +110,11 @@ Requires Ruby >= 3.1.
   cd eikogram-emfsvg
   bundle install
 
-The checkout's `Gemfile` temporarily pins `emf` to
-`5c2c019138bab6f3c67f7602e8b410ba5a67c429` for model integration. This is
-separate from the external fixture corpus revision and does not establish
-compatibility with a released `emf` package.
+Review link:spec/fixtures/README.adoc[the fixture prerequisites and font license],
+then prepare the pinned corpus and fonts. RSpec discovers both in this checkout.
+Missing inputs, changed inventories or changed fixture bytes fail setup.
 
-Follow link:spec/fixtures/README.adoc[the explicit corpus setup] to materialize
-`EMF_FIXTURE_ROOT` at the manifest's exact revision. Missing roots, changed
-inventories, or changed fixture bytes fail setup; there is no sibling-checkout
-or developer-machine fallback.
-
+  bundle exec ruby scripts/setup_parity.rb
   bundle exec rspec spec/parity_manifest_spec.rb spec/parity_corpus_spec.rb
   bundle exec rspec spec/golden_spec.rb spec/round_trip_golden_spec.rb spec/compat_with_libemf2svg_spec.rb --dry-run
   bundle exec rubocop
@@ -221,7 +216,7 @@ EMF_FIXTURE_ROOT=/path/to/pinned/emf/checkout bundle exec rake coverage:report
 The task refuses to run unless `EMF_FIXTURE_ROOT` points at a checkout of the
 pinned corpus revision. `spec/coverage_freshness_spec.rb` regenerates the
 report in memory and fails with "run rake coverage:report" when the committed
-file differs. Like the task, it fails when `EMF_FIXTURE_ROOT` is unset.
+file differs. The spec also finds the local corpus prepared by `scripts/setup_parity.rb`.
 
 == Dependencies
 

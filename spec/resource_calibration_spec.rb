@@ -120,7 +120,8 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration do
       expect(described_class::Baseline.check!(YAML.safe_load_file(path), document)).to eq(document)
       changed = Marshal.load(Marshal.dump(document))
       changed.fetch("samples").first["output_bytes"] += 1
-      expect { described_class::Baseline.check!(document, changed) }.to raise_error(described_class::Rejected, /drift/)
+      expect { described_class::Baseline.check!(document, changed) }
+        .to raise_error(described_class::Rejected, /outcome drift/)
       expect(File.binread(path)).to eq(before)
     end
   end
@@ -156,15 +157,24 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration do
     end.to raise_error(described_class::Rejected, /unexpected arguments/)
   end
 
-  it "accepts varying measurements within stored ceilings and rejects an actual ceiling breach" do
+  it "accepts varying measurements within stored ceilings" do
     baseline = calibration_document
     observed = Marshal.load(Marshal.dump(baseline))
     observed.fetch("samples").first["elapsed_seconds"] = 0.75
     expect(described_class::Baseline.check!(baseline, observed)).to eq(observed)
-    observed.fetch("samples").first["elapsed_seconds"] = 3.01
-    expect do
-      described_class::Baseline.check!(baseline, observed)
-    end.to raise_error(described_class::Rejected, /stored ceiling/)
+  end
+
+  { "elapsed_seconds" => 3.01,
+    "rss_peak_kib" => (67 * 1024) + 1,
+    "as_peak_kib" => (137 * 1024) + 1 }.each do |key, peak|
+    it "rejects a sample above the stored ceiling for #{key}" do
+      baseline = calibration_document
+      observed = Marshal.load(Marshal.dump(baseline))
+      observed.fetch("samples").first[key] = peak
+      expect do
+        described_class::Baseline.check!(baseline, observed)
+      end.to raise_error(described_class::Rejected, /stored ceiling/)
+    end
   end
 
   it "checks fresh measurements against stored ceilings without recalculating margins" do
@@ -224,6 +234,7 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration do
       expect(output.string).to include("1 cases, 3 repetitions, zero unsafe outcomes", "Observed samples:")
     end
   end
+
   it "fails closed on absent or invalid implementation identities" do
     baseline = calibration_document
     [nil, "", "a" * 40].each do |identity|
@@ -235,32 +246,46 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration do
     expect { described_class::Baseline.validate!(baseline) }.to raise_error(described_class::Rejected)
   end
 
-  it "rejects every other provenance, input and cap drift before check children" do
-    Dir.mktmpdir do |directory|
-      path = File.join(directory, "baseline.yml")
-      baseline = calibration_document
-      described_class::Baseline.write!(path, baseline)
-      runner = Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(calibration_report)
-      expect(runner).not_to receive(:run)
-      baseline.fetch("provenance").each_key do |key|
-        next if key == "emfsvg_revision"
+  context "when checking a reviewed baseline" do
+    let(:baseline) { calibration_document }
+    let(:adapter) { calibration_adapter }
+    let(:runner) { Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture::Runner.new(calibration_report) }
 
-        adapter = calibration_adapter
-        changed = Marshal.load(Marshal.dump(calibration_provenance))
+    around do |example|
+      Dir.mktmpdir do |directory|
+        @path = File.join(directory, "baseline.yml")
+        described_class::Baseline.write!(@path, baseline)
+        example.run
+      end
+    end
+
+    before { expect(runner).not_to receive(:run) }
+
+    def check(caps = calibration_caps)
+      session = described_class::Session.new(adapter: adapter, caps: caps, runner: runner)
+      session.execute(mode: "check", path: @path, output: StringIO.new)
+    end
+
+    %w[manifest_sha256 runtime native_library selected_backend platform enforcement].each do |key|
+      it "rejects #{key} drift both before execution and during comparison" do
+        changed = adapter.snapshot
         changed[key] = changed[key].is_a?(Hash) ? changed[key].transform_values { "drift" } : "f" * 64
-        adapter.snapshot = changed
-        session = described_class::Session.new(adapter: adapter, caps: calibration_caps, runner: runner)
-        expect { session.execute(mode: "check", path: path, output: StringIO.new) }
-          .to raise_error(described_class::Rejected)
+        expect { check }.to raise_error(described_class::Rejected)
         expect { described_class::Baseline.check!(baseline, baseline.merge("provenance" => changed)) }
           .to raise_error(described_class::Rejected)
       end
-      [calibration_adapter([calibration_input("changed.emf")]), calibration_adapter].each_with_index do |adapter, index|
-        caps = index.zero? ? calibration_caps : calibration_caps.merge("timeout_seconds" => 101)
-        session = described_class::Session.new(adapter: adapter, caps: caps, runner: runner)
-        expect { session.execute(mode: "check", path: path, output: StringIO.new) }
-          .to raise_error(described_class::Rejected, /drift before execution/)
+    end
+
+    it "rejects changed input names and bytes before execution" do
+      [calibration_input("changed.emf"), calibration_input.merge("sha256" => "0" * 64)].each do |input|
+        adapter.inputs = [input]
+        expect { check }.to raise_error(described_class::Rejected, /drift before execution/)
       end
+    end
+
+    it "rejects changed outer caps before execution" do
+      expect { check(calibration_caps.merge("timeout_seconds" => 101)) }
+        .to raise_error(described_class::Rejected, /drift before execution/)
     end
   end
 end

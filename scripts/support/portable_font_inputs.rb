@@ -86,14 +86,14 @@ class PortableFontInputs
   end
 
   def find_extractor
-    names = %w[7zz 7z 7zz.exe 7z.exe]
-    ENV.fetch("PATH", "").split(File::PATH_SEPARATOR).each do |directory|
-      names.each do |name|
+    directories = ENV.fetch("PATH", "").split(File::PATH_SEPARATOR)
+    %w[7zz 7z 7zz.exe 7z.exe bsdtar bsdtar.exe].each do |name|
+      directories.each do |directory|
         path = File.join(directory, name)
         return path if File.file?(path) && File.executable?(path)
       end
     end
-    raise "Missing extractor: install 7z or 7zz and add it to PATH"
+    raise "Missing extractor: install 7z, 7zz or bsdtar and add it to PATH"
   end
 
   def provision_installers(directory)
@@ -139,7 +139,8 @@ class PortableFontInputs
 
   def extract(tool, installer, entry, destination)
     # Only one pinned entry is streamed; the archive never chooses filesystem paths.
-    stdout, stderr, status = Open3.capture3(tool, "e", "-so", installer, entry, binmode: true)
+    flags = File.basename(tool, ".exe") == "bsdtar" ? ["-xOf"] : %w[e -so]
+    stdout, stderr, status = Open3.capture3(tool, *flags, installer, entry, binmode: true)
     raise "Extraction failed for #{entry}: #{stderr}" unless status.success?
     raise "Missing font entry: #{entry}" if stdout.empty?
 

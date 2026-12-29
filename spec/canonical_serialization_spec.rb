@@ -115,9 +115,9 @@ RSpec.describe "canonical serialization" do
 
     # The corpus is external test data. A missing corpus must fail loudly, but
     # only this example, so the file still loads without it.
-    it "needs EMF_FIXTURE_ROOT to cover the corpus" do
+    it "requires the pinned corpus" do
       expect(corpus_ready).to be(true),
-                              "set EMF_FIXTURE_ROOT to the pinned corpus checkout (see spec/fixtures/README.adoc)"
+                              "Run bundle exec ruby scripts/setup_parity.rb or set EMF_FIXTURE_ROOT"
       expect(emf_paths).not_to be_empty
     end
 
