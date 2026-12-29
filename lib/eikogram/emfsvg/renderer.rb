@@ -60,8 +60,10 @@ module Eikogram
 
       def call
         emit_xml_declaration
+        header_start = @builder.out.bytesize if @options.recorder
         emit_svg_open do
           emit_header_translate_group do
+            record_header_coverage(header_start) if header_start
             visit_records
           end
         end
@@ -174,6 +176,15 @@ module Eikogram
         end
         yield
         @builder.rawln("</g>")
+      end
+
+      # The header is not walked by the visitor: the renderer handles it by
+      # opening the <svg> root and the header translate <g>. Count it as one
+      # handled record whose output is that opening markup.
+      def record_header_coverage(header_start)
+        out = @builder.out
+        output = out.byteslice(header_start, out.bytesize - header_start)
+        @options.recorder.record(@metafile.header.class, handled: true, output: output)
       end
 
       def visit_records
