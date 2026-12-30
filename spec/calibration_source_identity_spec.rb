@@ -5,6 +5,19 @@ require "stringio"
 require_relative "../scripts/support/calibration_source_identity"
 require_relative "../scripts/support/resource_calibration"
 
+RSpec.describe "released resource baseline" do
+  it "validates the reviewed baseline and manifest without fingerprinting the local checkout" do
+    # Executable bits and .bundle/config belong to the qualification environment.
+    expect(Eikogram::Emfsvg::ResourceCalibration::SourceIdentity).not_to receive(:digest)
+    path = File.expand_path("fixtures/resource_limits/emfsvg-v1.yml", __dir__)
+    baseline = Eikogram::Emfsvg::ResourceCalibration::Baseline.validate!(YAML.safe_load_file(path))
+    expect(baseline.fetch("provenance")).to include(
+      "emfsvg_source_sha256" => match(ParityProvenance::SHA256),
+      "manifest_sha256" => Digest::SHA256.file(ParityProvenance::DEFAULT_MANIFEST).hexdigest
+    )
+  end
+end
+
 RSpec.describe Eikogram::Emfsvg::ResourceCalibration::SourceIdentity do
   include Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture
 
@@ -14,6 +27,18 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration::SourceIdentity do
   end
 
   after { FileUtils.remove_entry(@directory) }
+
+  it "accepts stored evidence locally but detects a Bundler configuration change during qualification" do
+    baseline = calibration_document
+    stored = baseline.fetch("provenance").merge!(described_class.snapshot(root: @directory))
+    FileUtils.mkdir_p(File.join(@directory, ".bundle"))
+    File.write(File.join(@directory, ".bundle/config"), "BUNDLE_PATH: vendor/bundle\n")
+    current = stored.merge(described_class.snapshot(root: @directory))
+
+    validator = Eikogram::Emfsvg::ResourceCalibration::Baseline
+    expect(validator.validate!(baseline)).to eq(baseline)
+    expect(validator.same_implementation?(stored, current)).to be(false)
+  end
 
   it "checks an unchanged baseline after its commit while recording the actual check revision" do
     path = File.join(@directory, "spec/fixtures/baseline.yml")

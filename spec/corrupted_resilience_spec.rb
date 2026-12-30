@@ -20,9 +20,11 @@ RSpec.describe Eikogram::Emfsvg::SpecSupport::CorruptedResilienceFixture do
 
       skip "Corrupt corpus qualification unavailable: #{e.message}"
     end
-    described_class.new.run(manifest: ParityProvenance::DEFAULT_MANIFEST,
-                            fixture_root: ENV.fetch("EMF_FIXTURE_ROOT"),
-                            baseline: File.expand_path("fixtures/resource_limits/emfsvg-v1.yml", __dir__))
+    path = File.expand_path("fixtures/resource_limits/emfsvg-v1.yml", __dir__)
+    report = described_class.new.run(manifest: ParityProvenance::DEFAULT_MANIFEST,
+                                     fixture_root: ENV.fetch("EMF_FIXTURE_ROOT"), baseline: path)
+    expect(report.dig("provenance", "emfsvg_source_sha256"))
+      .to eq(YAML.safe_load_file(path).dig("provenance", "emfsvg_source_sha256"))
   end
 
   it "keeps an artifact-free generic matrix separate from mandatory released qualification" do

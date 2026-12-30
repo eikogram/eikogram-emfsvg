@@ -3,7 +3,7 @@ schema_version: 1
 provenance:
   manifest_sha256: 7d8e405f28594bdbdaab00ac1c1b9a1b4eedb8a380bb55ddc70670f6a6c31325
   emfsvg_revision: 132e367245246ca594f4857d64af42a06cf8dce8
-  emfsvg_source_sha256: 06dbf874180c385b3cc4117cdfdf1c4faf85a174f2233f28541610585fcea0c1
+  emfsvg_source_sha256: bd5bcd06a5984da0ba8d78b51271fa7f089a1cdeedd0a485f0d4b8c91a08f04d
   runtime:
     version: 0.2.2
     package_sha256: cf9f8d3d6cf3ef161e69985cd98c37a68a20227e0e4022d6cd0c010097a70cc7
