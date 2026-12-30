@@ -12,12 +12,25 @@ module Eikogram
       # surrogates (U+D800..U+DFFF), and U+FFFE / U+FFFF.
       ILLEGAL_XML_BYTES = /[\x00-\x08\x0B\x0C\x0E-\x1F]|\xED[\xA0-\xBF][\x80-\xBF]|\xEF\xBF[\xBE\xBF]/n
 
-      def initialize(max_output_bytes: Renderer::MAX_OUTPUT_BYTES)
+      def initialize(max_output_bytes: Renderer::MAX_OUTPUT_BYTES, recorder: nil)
         @max_output_bytes = max_output_bytes
+        @recorder = recorder
         @out = (+"").force_encoding("ASCII-8BIT")
       end
 
       attr_reader :out
+
+      # Capture one dispatch so raw tags (even across multiple writes) and
+      # structured tags are counted alike, without including document wrappers.
+      def record_output(wire_class, handled:)
+        start = @out.bytesize
+        result = yield
+        # A trailing byteslice can share the buffer, forcing the next append
+        # to copy the entire SVG. Copy only this record's bytes instead.
+        output = @out.unpack1("a*", offset: start)
+        @recorder.record(wire_class, handled: handled, output: output)
+        result
+      end
 
       def tag(name, attrs = {}, single: false)
         open_tag(name, attrs, single: single)

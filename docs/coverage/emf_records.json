@@ -80,5 +80,178 @@
     "Eikogram::Emf::Emr::Binary::Records::StrokeAndFillPath": 190,
     "Eikogram::Emf::Emr::Binary::Records::StrokePath": 192
   },
-  "unhandled": {}
+  "unhandled": {},
+  "elements": {
+    "Eikogram::Emf::Emr::Binary::Records::AbortPath": {},
+    "Eikogram::Emf::Emr::Binary::Records::Arc": {
+      "path": 2
+    },
+    "Eikogram::Emf::Emr::Binary::Records::ArcTo": {
+      "path": 4
+    },
+    "Eikogram::Emf::Emr::Binary::Records::BeginPath": {
+      "g": 3,
+      "path": 448
+    },
+    "Eikogram::Emf::Emr::Binary::Records::BitBlt": {
+      "image": 88,
+      "path": 241
+    },
+    "Eikogram::Emf::Emr::Binary::Records::Chord": {
+      "path": 2
+    },
+    "Eikogram::Emf::Emr::Binary::Records::CloseFigure": {},
+    "Eikogram::Emf::Emr::Binary::Records::Comment": {},
+    "Eikogram::Emf::Emr::Binary::Records::CreateBrushIndirect": {},
+    "Eikogram::Emf::Emr::Binary::Records::CreateDibPatternBrushPt": {
+      "defs": 37,
+      "image": 37,
+      "pattern": 37,
+      "use": 37
+    },
+    "Eikogram::Emf::Emr::Binary::Records::CreateFontIndirectW": {},
+    "Eikogram::Emf::Emr::Binary::Records::CreateMonoBrush": {
+      "defs": 2,
+      "image": 2,
+      "pattern": 2,
+      "use": 2
+    },
+    "Eikogram::Emf::Emr::Binary::Records::CreatePalette": {},
+    "Eikogram::Emf::Emr::Binary::Records::CreatePen": {},
+    "Eikogram::Emf::Emr::Binary::Records::DeleteObject": {},
+    "Eikogram::Emf::Emr::Binary::Records::Ellipse": {
+      "ellipse": 2241
+    },
+    "Eikogram::Emf::Emr::Binary::Records::EndPath": {
+      "g": 3
+    },
+    "Eikogram::Emf::Emr::Binary::Records::Eof": {},
+    "Eikogram::Emf::Emr::Binary::Records::ExcludeClipRect": {
+      "clipPath": 6,
+      "defs": 6,
+      "path": 6
+    },
+    "Eikogram::Emf::Emr::Binary::Records::ExtCreatePen": {},
+    "Eikogram::Emf::Emr::Binary::Records::ExtSelectClipRgn": {},
+    "Eikogram::Emf::Emr::Binary::Records::ExtTextOutA": {
+      "text": 26925
+    },
+    "Eikogram::Emf::Emr::Binary::Records::ExtTextOutW": {
+      "text": 10490
+    },
+    "Eikogram::Emf::Emr::Binary::Records::FillPath": {},
+    "Eikogram::Emf::Emr::Binary::Records::GradientFill": {},
+    "Eikogram::Emf::Emr::Binary::Records::IntersectClipRect": {
+      "clipPath": 618,
+      "defs": 618,
+      "path": 618
+    },
+    "Eikogram::Emf::Emr::Binary::Records::LineTo": {
+      "path": 234450
+    },
+    "Eikogram::Emf::Emr::Binary::Records::ModifyWorldTransform": {
+      "g": 1716
+    },
+    "Eikogram::Emf::Emr::Binary::Records::MoveToEx": {},
+    "Eikogram::Emf::Emr::Binary::Records::OffsetClipRgn": {
+      "clipPath": 4,
+      "defs": 4,
+      "path": 4
+    },
+    "Eikogram::Emf::Emr::Binary::Records::Pie": {
+      "path": 378
+    },
+    "Eikogram::Emf::Emr::Binary::Records::PolyBezier": {
+      "path": 4
+    },
+    "Eikogram::Emf::Emr::Binary::Records::PolyBezier16": {
+      "path": 16
+    },
+    "Eikogram::Emf::Emr::Binary::Records::PolyBezierTo": {
+      "path": 4
+    },
+    "Eikogram::Emf::Emr::Binary::Records::PolyBezierTo16": {
+      "path": 4
+    },
+    "Eikogram::Emf::Emr::Binary::Records::PolyPolygon": {
+      "path": 4
+    },
+    "Eikogram::Emf::Emr::Binary::Records::PolyPolygon16": {
+      "path": 38
+    },
+    "Eikogram::Emf::Emr::Binary::Records::PolyPolyline": {
+      "path": 4
+    },
+    "Eikogram::Emf::Emr::Binary::Records::PolyPolyline16": {
+      "path": 6
+    },
+    "Eikogram::Emf::Emr::Binary::Records::Polygon": {
+      "path": 4853
+    },
+    "Eikogram::Emf::Emr::Binary::Records::Polygon16": {
+      "path": 14183
+    },
+    "Eikogram::Emf::Emr::Binary::Records::Polyline": {
+      "path": 152
+    },
+    "Eikogram::Emf::Emr::Binary::Records::Polyline16": {
+      "path": 2070
+    },
+    "Eikogram::Emf::Emr::Binary::Records::PolylineTo": {
+      "path": 4
+    },
+    "Eikogram::Emf::Emr::Binary::Records::PolylineTo16": {
+      "path": 4
+    },
+    "Eikogram::Emf::Emr::Binary::Records::RealizePalette": {},
+    "Eikogram::Emf::Emr::Binary::Records::Rectangle": {
+      "rect": 1005
+    },
+    "Eikogram::Emf::Emr::Binary::Records::RestoreDc": {},
+    "Eikogram::Emf::Emr::Binary::Records::RoundRect": {
+      "rect": 255
+    },
+    "Eikogram::Emf::Emr::Binary::Records::SaveDc": {},
+    "Eikogram::Emf::Emr::Binary::Records::ScaleViewportExtEx": {},
+    "Eikogram::Emf::Emr::Binary::Records::SelectClipPath": {
+      "clipPath": 30,
+      "defs": 30,
+      "path": 30
+    },
+    "Eikogram::Emf::Emr::Binary::Records::SelectObject": {},
+    "Eikogram::Emf::Emr::Binary::Records::SelectPalette": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetArcDirection": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetBkColor": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetBkMode": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetBrushOrgEx": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetIcmMode": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetLayout": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetMapMode": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetMetArgn": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetMiterLimit": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetPixelV": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetPolyFillMode": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetRop2": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetStretchBltMode": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetTextAlign": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetTextColor": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetViewportExtEx": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetViewportOrgEx": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetWindowExtEx": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetWindowOrgEx": {},
+    "Eikogram::Emf::Emr::Binary::Records::SetWorldTransform": {
+      "g": 403
+    },
+    "Eikogram::Emf::Emr::Binary::Records::SmallTextOut": {
+      "text": 4
+    },
+    "Eikogram::Emf::Emr::Binary::Records::StretchBlt": {
+      "image": 332
+    },
+    "Eikogram::Emf::Emr::Binary::Records::StretchDIBits": {
+      "image": 184
+    },
+    "Eikogram::Emf::Emr::Binary::Records::StrokeAndFillPath": {},
+    "Eikogram::Emf::Emr::Binary::Records::StrokePath": {}
+  }
 }
