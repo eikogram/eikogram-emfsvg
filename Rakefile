@@ -21,3 +21,19 @@ namespace :coverage do
     File.write(File.expand_path(Eikogram::Emfsvg::Coverage::REPORT_PATH, __dir__), json)
   end
 end
+
+namespace :ledger do
+  desc "Join pinned EMF and golden SVG counts with both ledgers in docs/ledger/report.json (requires EMF_FIXTURE_ROOT)"
+  task :report do
+    $LOAD_PATH.unshift(File.expand_path("lib", __dir__))
+    require "fileutils"
+    require_relative "scripts/support/ledger_report"
+    require_relative "spec/support/parity_corpus"
+
+    paths = Eikogram::Emfsvg::SpecSupport::ParityCorpus.new.source_paths
+    json = Eikogram::Emfsvg::LedgerReport.render_files(paths)
+    path = File.expand_path(Eikogram::Emfsvg::LedgerReport::REPORT_PATH, __dir__)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.binwrite(path, json)
+  end
+end
