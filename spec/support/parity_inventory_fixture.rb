@@ -19,6 +19,10 @@ module Eikogram
               end
             end
             data.fetch("corrupted").each { |entry| write_inventory_file(corpus_root, entry.fetch("source")) }
+            data.fetch("extension").fetch("fixtures").each do |entry|
+              write_inventory_file(corpus_root, entry.fetch("source"))
+              write_inventory_file(project_root, entry.fetch("svg"))
+            end
             run_inventory_git(corpus_root, "init", "--quiet")
             run_inventory_git(corpus_root, "add", ".")
             run_inventory_git(corpus_root, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.test",

@@ -5,6 +5,7 @@ baseline:
   whole_suite_examples: 1048
 groups:
   golden: 208
+  extension: 10
   round_trip: 209
   compatibility: 426
   compatibility_composition:
@@ -15,11 +16,12 @@ groups:
 provenance:
   corpus:
     repository: https://github.com/eikogram/eikogram-emf-ruby.git
-    revision: a549346e4c4cacf9da6c86ab451a9f8401fa9672
+    revision: 3e72f58c40a4402fb63946b31395757c83b1a786
     source_directories:
     - spec/fixtures/emf
     - spec/fixtures/emf-ea
     - spec/fixtures/simple
+    extension_directory: spec/fixtures/emf-color-text
     corrupt_directory: spec/fixtures/emf-corrupted
   runtime:
     status: qualified
@@ -2271,6 +2273,79 @@ corrupted:
     path: spec/fixtures/emf-corrupted/bad_corrupted_2017-05-12-074000.emf
     sha256: 53533b29375da44ee3861b76eada7a68978778db13a31357b685b1736fffc780
   expected_outcome:
+extension:
+  baseline: emfsvg
+  fixtures:
+  - name: alpha-blend
+    source:
+      path: spec/fixtures/emf-color-text/alpha-blend.emf
+      sha256: 2f0dbbe9564a1b04e2ccd9a7704489cd3fee586fda09c79a7ef25b7f736567f5
+    svg:
+      path: spec/fixtures/extension_golden/alpha-blend.svg
+      sha256: b7ad64a2223eaf67c6c2b032efebc16b04c279dfb09b683e8f24559bd43ca608
+  - name: dib-pattern-brush
+    source:
+      path: spec/fixtures/emf-color-text/dib-pattern-brush.emf
+      sha256: 5add6b859caccd380b05d67e999b469aa31f75512aa07fd42f9c52ef1af8279a
+    svg:
+      path: spec/fixtures/extension_golden/dib-pattern-brush.svg
+      sha256: 2d8e32fb84a26ae7810143adf79ce4a086913eed4eba91b22451c2119776af70
+  - name: font-face-weight
+    source:
+      path: spec/fixtures/emf-color-text/font-face-weight.emf
+      sha256: aa0ca6c31ac7372be3514226798bace258afcb30446020e1d4e9b74978688217
+    svg:
+      path: spec/fixtures/extension_golden/font-face-weight.svg
+      sha256: 23f4778d9776a28b91ed643c4b365a7a19b107856101df1f0f6f29fdec26b68d
+  - name: gradient-rect
+    source:
+      path: spec/fixtures/emf-color-text/gradient-rect.emf
+      sha256: aed5f40af2a516a204435a846370e793cd44e6d86bc1072b1bfc658e58232096
+    svg:
+      path: spec/fixtures/extension_golden/gradient-rect.svg
+      sha256: 572d1c22c482541c632bfd733b8f30fd70cde9416678a4ca9c1ae9984d877f09
+  - name: gradient-triangle
+    source:
+      path: spec/fixtures/emf-color-text/gradient-triangle.emf
+      sha256: 8cc39464bb6e819be6db6389d3087209b015bce0243e8cb1aca12bf83e372d33
+    svg:
+      path: spec/fixtures/extension_golden/gradient-triangle.svg
+      sha256: 572d1c22c482541c632bfd733b8f30fd70cde9416678a4ca9c1ae9984d877f09
+  - name: mono-pattern-brush
+    source:
+      path: spec/fixtures/emf-color-text/mono-pattern-brush.emf
+      sha256: b9f6def1890b3ca7f27c9b60d0b6587c0605febca3689dcbc41849b7f27f0e0e
+    svg:
+      path: spec/fixtures/extension_golden/mono-pattern-brush.svg
+      sha256: 5387ebeaada89090d98db1b6e86fafa1c9984ca3569019d67205e92f33028c60
+  - name: palette
+    source:
+      path: spec/fixtures/emf-color-text/palette.emf
+      sha256: 0f506f1449c006f62f0d6eb04070d675b0a9b857caa6af0dc43aef473452d18b
+    svg:
+      path: spec/fixtures/extension_golden/palette.svg
+      sha256: b525dba3622ac98a6f017b4a674c1984575d41d817810755b0f388573ba10780
+  - name: text-align
+    source:
+      path: spec/fixtures/emf-color-text/text-align.emf
+      sha256: d87064b7bf8dfd01c99cd5706a927ab94524b1b0b4cdf040ae0e2bb04b3bf68a
+    svg:
+      path: spec/fixtures/extension_golden/text-align.svg
+      sha256: 5f3478ba207546b3d617fa4c4520e6e44626161318db02dee9718c1acdbf4849
+  - name: text-cjk-emoji
+    source:
+      path: spec/fixtures/emf-color-text/text-cjk-emoji.emf
+      sha256: a4863507c6171becdd36dee8afd068e5651e93745ea655858e90703993b43332
+    svg:
+      path: spec/fixtures/extension_golden/text-cjk-emoji.svg
+      sha256: c2b6b3b7e4922fe2ca8e92cf12d7a92d5d7ab110194bfa907f7fc8c9630a862e
+  - name: text-glyph-index
+    source:
+      path: spec/fixtures/emf-color-text/text-glyph-index.emf
+      sha256: 197597c1baa82190698a0f09fc4a8091058733cd884d54b3a7b04642c9309286
+    svg:
+      path: spec/fixtures/extension_golden/text-glyph-index.svg
+      sha256: 9dc8034f04bfa46d7df9b4427d0f08c3d85971b08b738824cbb37a31bee1ba87
 inventories:
   round_trip_sha256: f459e76d29caa4a00787d5ea1ef0236c14dbd1b67548053de77ed793ceb45bc6
   aggregate_sha256: 45930bfe76238c79c4d3737e789ae8d5c9db0be39748bc286df69faa02704495
