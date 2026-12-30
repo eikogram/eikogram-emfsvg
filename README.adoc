@@ -33,9 +33,11 @@ corpus-dependent checks.
 
 === Canonical SVG
 
-For stable comparisons, pass the rendered SVG to the optional serializer.
+For stable comparisons, pass `canonical: true` to `from_bytes`, `from_file`
+or `to_svg`. You can also normalize an existing SVG with `Canonical.call`.
 The default renderer keeps its byte-exact output.
 
+  canonical_svg = Eikogram::Emfsvg.from_bytes(emf_bytes, canonical: true)
   canonical_svg = Eikogram::Emfsvg::Canonical.call(svg)
 
 The serializer orders namespace declarations first, then `id`, then other
@@ -44,6 +46,7 @@ to four decimal places using half-even rounding and removes trailing zeros.
 It assigns IDs in document order and updates local references. Comments
 and processing instructions are dropped. Text content keeps its whitespace,
 with CDATA written as escaped text. A second pass produces the same bytes.
+See the link:docs/canonical_svg.adoc[canonical SVG serialization rules].
 
 == Command-line tool
 
@@ -59,6 +62,7 @@ Options (convert):
   -n, --namespace NAME    XML namespace prefix (e.g. svg)
   -v, --verbose           Print record-by-record dispatch to STDERR
       --emf-plus          Render EMF+ records instead of EMF fallback
+      --canonical         Write canonical SVG bytes
 
 == Architecture
 
