@@ -157,6 +157,17 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration::Qualification do
 end
 
 RSpec.describe Eikogram::Emfsvg::ResourceCalibration::QualificationInventory do
+  it "matches the reviewed Linux baseline to the entire parity manifest and its calibration inputs" do
+    directory = File.expand_path("fixtures", __dir__)
+    path = File.join(directory, "parity_manifest.yml")
+    ledger = JSON.parse(File.read(File.join(directory, "reviewed_corrupt_outcomes.json")))
+    baseline = YAML.safe_load_file(File.join(directory, "resource_limits/emfsvg-v1.yml"))
+
+    Eikogram::Emfsvg::ResourceCalibration::Baseline.validate!(baseline)
+    expect(baseline.fetch("inputs")).to eq(described_class.new(YAML.safe_load_file(path), ledger).inputs)
+    expect(baseline.dig("provenance", "manifest_sha256")).to eq(Digest::SHA256.file(path).hexdigest)
+  end
+
   it "projects the pinned real inventory and reviewed ledger without changing manifest bytes" do
     path = File.expand_path("fixtures/parity_manifest.yml", __dir__)
     before = Digest::SHA256.file(path).hexdigest
