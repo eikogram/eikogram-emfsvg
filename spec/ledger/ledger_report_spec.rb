@@ -9,6 +9,11 @@ RSpec.describe Eikogram::Emfsvg::LedgerReport do
   let(:json) { described_class.render_files([emf], [svg]) }
   let(:report) { JSON.parse(json) }
 
+  it "keeps report paths shareable across Ractors" do
+    paths = [described_class::REPORT_PATH, described_class::LEDGER_DIR, described_class::GOLDEN_DIR]
+    expect(paths).to all(satisfy { |path| Ractor.shareable?(path) })
+  end
+
   it "counts occurrences by ledger status, including handled records that are dropped" do
     expect(report.keys).to eq(%w[emf_to_svg svg_to_emf])
     forward = report.fetch("emf_to_svg")

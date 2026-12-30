@@ -8,8 +8,8 @@ module Eikogram
   module Emfsvg
     module LedgerReport
       REPORT_PATH = "docs/ledger/report.json"
-      LEDGER_DIR = File.expand_path("../../data/ledger", __dir__)
-      GOLDEN_DIR = File.expand_path("../../spec/fixtures/emfsvg_golden", __dir__)
+      LEDGER_DIR = File.expand_path("../../data/ledger", __dir__).freeze
+      GOLDEN_DIR = File.expand_path("../../spec/fixtures/emfsvg_golden", __dir__).freeze
 
       module_function
 
