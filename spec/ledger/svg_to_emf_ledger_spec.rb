@@ -29,6 +29,7 @@ RSpec.describe Eikogram::Emfsvg::Ledger, ".svg_to_emf" do
   it "lists every default handler input and attribute exactly once with no stale entries" do
     expect(handlers).not_to be_empty
     expect(keys).to cover_handlers(handlers)
+    expect(ledger.keys).to match_array(keys)
   end
 
   it "covers every element registered by the SVG parser" do
