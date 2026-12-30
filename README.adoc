@@ -32,6 +32,20 @@ corpus-dependent checks.
   emf = Eikogram::Emfsvg.from_svg_file("drawing.svg")
   emf = Eikogram::Emfsvg.from_svg(svg_string)
 
+=== Canonical SVG
+
+For stable comparisons, pass the rendered SVG to the optional serializer.
+The default renderer keeps its byte-exact output.
+
+  canonical_svg = Eikogram::Emfsvg::Canonical.call(svg)
+
+The serializer orders namespace declarations first, then `id`, then other
+attributes by qualified name. It rounds geometry and presentation numbers
+to four decimal places using half-even rounding and removes trailing zeros.
+It assigns IDs in document order and updates local references. Comments
+and processing instructions are dropped. Text content keeps its whitespace,
+with CDATA written as escaped text. A second pass produces the same bytes.
+
 == Command-line tool
 
   eikogram-emfsvg convert INPUT.emf OUTPUT.svg [options]
