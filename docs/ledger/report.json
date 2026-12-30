@@ -1,0 +1,374 @@
+{
+  "emf_to_svg": {
+    "fixtures": 208,
+    "records": {
+      "AbortPath": {
+        "count": 406,
+        "status": "approximated"
+      },
+      "Arc": {
+        "count": 2,
+        "status": "approximated"
+      },
+      "ArcTo": {
+        "count": 4,
+        "status": "approximated"
+      },
+      "BeginPath": {
+        "count": 448,
+        "status": "lossless"
+      },
+      "BitBlt": {
+        "count": 350,
+        "status": "approximated"
+      },
+      "Chord": {
+        "count": 2,
+        "status": "approximated"
+      },
+      "CloseFigure": {
+        "count": 3255,
+        "status": "lossless"
+      },
+      "Comment": {
+        "count": 5404,
+        "status": "approximated"
+      },
+      "CreateBrushIndirect": {
+        "count": 15770,
+        "status": "approximated"
+      },
+      "CreateDibPatternBrushPt": {
+        "count": 46,
+        "status": "approximated"
+      },
+      "CreateFontIndirectW": {
+        "count": 2156,
+        "status": "approximated"
+      },
+      "CreateMonoBrush": {
+        "count": 4,
+        "status": "approximated"
+      },
+      "CreatePalette": {
+        "count": 3,
+        "status": "dropped"
+      },
+      "CreatePen": {
+        "count": 22428,
+        "status": "approximated"
+      },
+      "DeleteObject": {
+        "count": 40355,
+        "status": "lossless"
+      },
+      "Ellipse": {
+        "count": 2241,
+        "status": "lossless"
+      },
+      "EndPath": {
+        "count": 448,
+        "status": "lossless"
+      },
+      "Eof": {
+        "count": 208,
+        "status": "dropped"
+      },
+      "ExcludeClipRect": {
+        "count": 6,
+        "status": "approximated"
+      },
+      "ExtCreatePen": {
+        "count": 474,
+        "status": "approximated"
+      },
+      "ExtSelectClipRgn": {
+        "count": 444,
+        "status": "approximated"
+      },
+      "ExtTextOutA": {
+        "count": 26925,
+        "status": "approximated"
+      },
+      "ExtTextOutW": {
+        "count": 10490,
+        "status": "approximated"
+      },
+      "FillPath": {
+        "count": 70,
+        "status": "lossless"
+      },
+      "GradientFill": {
+        "count": 8,
+        "status": "dropped"
+      },
+      "IntersectClipRect": {
+        "count": 618,
+        "status": "approximated"
+      },
+      "LineTo": {
+        "count": 235480,
+        "status": "lossless"
+      },
+      "ModifyWorldTransform": {
+        "count": 1722,
+        "status": "approximated"
+      },
+      "MoveToEx": {
+        "count": 293879,
+        "status": "lossless"
+      },
+      "OffsetClipRgn": {
+        "count": 4,
+        "status": "approximated"
+      },
+      "Pie": {
+        "count": 378,
+        "status": "approximated"
+      },
+      "PolyBezier": {
+        "count": 6,
+        "status": "lossless"
+      },
+      "PolyBezier16": {
+        "count": 30,
+        "status": "lossless"
+      },
+      "PolyBezierTo": {
+        "count": 24,
+        "status": "lossless"
+      },
+      "PolyBezierTo16": {
+        "count": 972,
+        "status": "lossless"
+      },
+      "PolyPolygon": {
+        "count": 4,
+        "status": "lossless"
+      },
+      "PolyPolygon16": {
+        "count": 41,
+        "status": "lossless"
+      },
+      "PolyPolyline": {
+        "count": 4,
+        "status": "lossless"
+      },
+      "PolyPolyline16": {
+        "count": 6,
+        "status": "lossless"
+      },
+      "Polygon": {
+        "count": 4951,
+        "status": "lossless"
+      },
+      "Polygon16": {
+        "count": 14188,
+        "status": "lossless"
+      },
+      "Polyline": {
+        "count": 154,
+        "status": "lossless"
+      },
+      "Polyline16": {
+        "count": 2072,
+        "status": "lossless"
+      },
+      "PolylineTo": {
+        "count": 24,
+        "status": "lossless"
+      },
+      "PolylineTo16": {
+        "count": 3564,
+        "status": "lossless"
+      },
+      "RealizePalette": {
+        "count": 22,
+        "status": "dropped"
+      },
+      "Rectangle": {
+        "count": 1005,
+        "status": "lossless"
+      },
+      "RestoreDc": {
+        "count": 1601,
+        "status": "approximated"
+      },
+      "RoundRect": {
+        "count": 255,
+        "status": "lossless"
+      },
+      "SaveDc": {
+        "count": 1602,
+        "status": "lossless"
+      },
+      "ScaleViewportExtEx": {
+        "count": 390,
+        "status": "dropped"
+      },
+      "SelectClipPath": {
+        "count": 30,
+        "status": "approximated"
+      },
+      "SelectObject": {
+        "count": 134254,
+        "status": "approximated"
+      },
+      "SelectPalette": {
+        "count": 52,
+        "status": "dropped"
+      },
+      "SetArcDirection": {
+        "count": 101,
+        "status": "lossless"
+      },
+      "SetBkColor": {
+        "count": 31992,
+        "status": "lossless"
+      },
+      "SetBkMode": {
+        "count": 8691,
+        "status": "lossless"
+      },
+      "SetBrushOrgEx": {
+        "count": 465,
+        "status": "dropped"
+      },
+      "SetIcmMode": {
+        "count": 626,
+        "status": "dropped"
+      },
+      "SetLayout": {
+        "count": 12,
+        "status": "dropped"
+      },
+      "SetMapMode": {
+        "count": 1240,
+        "status": "approximated"
+      },
+      "SetMetArgn": {
+        "count": 268,
+        "status": "dropped"
+      },
+      "SetMiterLimit": {
+        "count": 240,
+        "status": "approximated"
+      },
+      "SetPixelV": {
+        "count": 24083,
+        "status": "dropped"
+      },
+      "SetPolyFillMode": {
+        "count": 1329,
+        "status": "dropped"
+      },
+      "SetRop2": {
+        "count": 695,
+        "status": "dropped"
+      },
+      "SetStretchBltMode": {
+        "count": 803,
+        "status": "dropped"
+      },
+      "SetTextAlign": {
+        "count": 2965,
+        "status": "approximated"
+      },
+      "SetTextColor": {
+        "count": 6740,
+        "status": "lossless"
+      },
+      "SetViewportExtEx": {
+        "count": 695,
+        "status": "approximated"
+      },
+      "SetViewportOrgEx": {
+        "count": 1738,
+        "status": "lossless"
+      },
+      "SetWindowExtEx": {
+        "count": 1115,
+        "status": "approximated"
+      },
+      "SetWindowOrgEx": {
+        "count": 1336,
+        "status": "lossless"
+      },
+      "SetWorldTransform": {
+        "count": 403,
+        "status": "approximated"
+      },
+      "SmallTextOut": {
+        "count": 4,
+        "status": "approximated"
+      },
+      "StretchBlt": {
+        "count": 332,
+        "status": "approximated"
+      },
+      "StretchDIBits": {
+        "count": 184,
+        "status": "approximated"
+      },
+      "StrokeAndFillPath": {
+        "count": 190,
+        "status": "lossless"
+      },
+      "StrokePath": {
+        "count": 192,
+        "status": "lossless"
+      }
+    },
+    "totals": {
+      "approximated": 230696,
+      "dropped": 28964,
+      "lossless": 656058
+    }
+  },
+  "svg_to_emf": {
+    "elements": {
+      "ClipPath": {
+        "count": 654,
+        "status": "approximated"
+      },
+      "Defs": {
+        "count": 693,
+        "status": "approximated"
+      },
+      "Ellipse": {
+        "count": 2241,
+        "status": "lossless"
+      },
+      "Group": {
+        "count": 2327,
+        "status": "approximated"
+      },
+      "Image": {
+        "count": 522,
+        "status": "approximated"
+      },
+      "Path": {
+        "count": 257613,
+        "status": "approximated"
+      },
+      "Pattern": {
+        "count": 39,
+        "status": "approximated"
+      },
+      "Rect": {
+        "count": 1274,
+        "status": "lossless"
+      },
+      "Text": {
+        "count": 37415,
+        "status": "approximated"
+      }
+    },
+    "fixtures": 208,
+    "totals": {
+      "approximated": 299263,
+      "dropped": 0,
+      "lossless": 3515
+    }
+  }
+}
