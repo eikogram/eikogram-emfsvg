@@ -2,3 +2,5 @@
 /spec/fixtures/golden/*.svg -text
 /spec/fixtures/emfsvg_golden/*.svg -text
 /spec/fixtures/canonical/*.svg -text
+# The ledger freshness check compares the generated JSON byte for byte.
+/docs/ledger/report.json -text
