@@ -26,6 +26,7 @@ corpus-dependent checks.
   # EMF → SVG
   svg = Eikogram::Emfsvg.from_file("image.emf")
   svg = Eikogram::Emfsvg.from_bytes(emf_bytes, width: 400, height: 300)
+  svg = Eikogram::Emfsvg.from_file("image.emf", canonical: true)
 
   # SVG → EMF
   emf = Eikogram::Emfsvg.from_svg_file("drawing.svg")
@@ -45,6 +46,11 @@ Options (convert):
   -n, --namespace NAME    XML namespace prefix (e.g. svg)
   -v, --verbose           Print record-by-record dispatch to STDERR
       --emf-plus          Render EMF+ records instead of EMF fallback
+      --canonical         Write canonical SVG bytes (off by default)
+
+The Ruby API accepts `canonical: true` on `to_svg`, `from_bytes` and `from_file`.
+The native v1 engine rejects non-default render options. Use
+`EMFSVG_RUNTIME=ruby` for canonical output through `Runtime.from_bytes`.
 
 == Architecture
 

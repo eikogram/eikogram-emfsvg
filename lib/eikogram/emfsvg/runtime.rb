@@ -31,7 +31,7 @@ module Eikogram
 
       # The renderer's option keys, for naming what the v1 native ABI cannot
       # carry.
-      OPTION_KEYS = %i[namespace width height verbose emf_plus font_provider recorder].freeze
+      OPTION_KEYS = %i[namespace width height verbose emf_plus font_provider recorder canonical].freeze
 
       class << self
         # @return [String] the validated mode
