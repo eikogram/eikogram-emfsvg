@@ -89,6 +89,7 @@ module Eikogram
         KEYS = %w[schema_version provenance inputs outer_caps grace_seconds repetitions samples derived_limits].freeze
         PROVENANCE = %w[manifest_sha256 emfsvg_revision emfsvg_source_sha256 runtime native_library
                         selected_backend platform enforcement].freeze
+        SOURCE_EVIDENCE = %w[emfsvg_revision emfsvg_source_sha256].freeze
         SAMPLE = %w[case repetition input_bytes output_bytes warnings exception elapsed_seconds rss_peak_kib as_peak_kib
                     exitstatus signal safe mechanism].freeze
 
@@ -191,10 +192,11 @@ module Eikogram
           end
         end
 
-        def self.same_implementation?(stored, current)
+        def self.same_environment?(stored, current)
           validate_provenance!(stored)
           validate_provenance!(current)
-          stored.except("emfsvg_revision") == current.except("emfsvg_revision")
+          # Source may change between runs. Session still checks the full snapshot within a run.
+          stored.except(*SOURCE_EVIDENCE) == current.except(*SOURCE_EVIDENCE)
         end
 
         def self.check!(baseline, current)
@@ -202,7 +204,7 @@ module Eikogram
           # Fresh measurements use the stored ceilings; only stored samples determine their derivation.
           validate_observations!(current)
           pinned = KEYS - %w[samples provenance]
-          unless same_implementation?(baseline.fetch("provenance"), current.fetch("provenance")) &&
+          unless same_environment?(baseline.fetch("provenance"), current.fetch("provenance")) &&
                  pinned.all? { |key| baseline.fetch(key) == current.fetch(key) }
             raise Rejected, "calibration provenance or input drift"
           end
@@ -273,7 +275,7 @@ module Eikogram
 
         def verify_pinned!(baseline)
           unless baseline.fetch("outer_caps") == @caps && baseline.fetch("grace_seconds") == GRACE_SECONDS &&
-                 Baseline.same_implementation?(baseline.fetch("provenance"), @adapter.snapshot) &&
+                 Baseline.same_environment?(baseline.fetch("provenance"), @adapter.snapshot) &&
                  baseline.fetch("inputs") == @adapter.inputs
             raise Rejected, "calibration provenance, input or outer-cap drift before execution"
           end

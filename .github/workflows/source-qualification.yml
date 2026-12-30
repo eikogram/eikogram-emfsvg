@@ -38,14 +38,8 @@ jobs:
           # Bundler serializes this file when installing a Git dependency.
           git -C "$runtime_root" restore --source HEAD -- eikogram-emf.gemspec
           git -C "$runtime_root" diff --exit-code HEAD
-          corpus_revision="$(ruby -ryaml -e 'puts YAML.safe_load_file("spec/fixtures/parity_manifest.yml").dig("provenance", "corpus", "revision")')"
-          corpus_root="$RUNNER_TEMP/emfsvg-parity-corpus"
-          git init "$corpus_root"
-          git -C "$corpus_root" remote add origin https://github.com/eikogram/eikogram-emf-ruby.git
-          git -C "$corpus_root" fetch --depth 1 origin "$corpus_revision"
-          git -C "$corpus_root" checkout --detach FETCH_HEAD
-          test "$(git -C "$corpus_root" rev-parse HEAD)" = "$corpus_revision"
-          printf 'RUNTIME_ROOT=%s\nRUNTIME_REVISION=%s\nEMF_FIXTURE_ROOT=%s\n' "$runtime_root" "$runtime_revision" "$corpus_root" >> "$GITHUB_ENV"
+          printf 'RUNTIME_ROOT=%s\nRUNTIME_REVISION=%s\n' "$runtime_root" "$runtime_revision" >> "$GITHUB_ENV"
+          bundle exec ruby scripts/setup_parity.rb
       - name: Build exact source native library and prerelease package
         shell: bash
         run: |
@@ -74,22 +68,6 @@ jobs:
           env -u RUBYOPT -u RUBYLIB -u BUNDLE_GEMFILE -u EMF_NATIVE_LIBRARY \
             GEM_HOME="$installed" EMF_BACKEND=native ruby "$probe" "$installed" "$RUNTIME_REVISION" "$fixture" \
             > "$SOURCE_EVIDENCE/installed-contracts.json"
-      - name: Provision and qualify portable font inputs
-        shell: bash
-        run: |
-          bundle exec ruby -rjson -rfileutils -rrbconfig -e '
-            directory = File.join(ENV.fetch("RUNNER_TEMP"), "emfsvg-font-qualification")
-            FileUtils.mkdir_p(directory)
-            options = { "staging_directory" => directory, "corpus_root" => ENV.fetch("EMF_FIXTURE_ROOT"),
-                        "output_directory" => File.join(directory, "qualified"), "contract_path" => File.join(directory, "contract.json") }
-            path = File.join(directory, "options.json")
-            File.write(path, JSON.generate(options))
-            abort "Font provisioning failed" unless system(RbConfig.ruby, "scripts/provision_qualification_fonts.rb", path)
-            abort "Font qualification failed" unless system(RbConfig.ruby, "scripts/qualify_fonts.rb", options.fetch("contract_path"), "--ruby-only")
-            File.open(ENV.fetch("GITHUB_ENV"), "a") do |file|
-              file.puts "EMFSVG_FONT_CONTRACT=#{options.fetch("contract_path")}"
-            end
-          '
       - name: Qualify corrupt outcomes and bounded Linux samples
         run: bundle exec ruby scripts/qualify_source_runtime.rb spec/fixtures/parity_manifest.yml "$EMF_FIXTURE_ROOT" "$SOURCE_EVIDENCE/qualification.json"
       - name: Check native model parity and owned roundtrip compatibility

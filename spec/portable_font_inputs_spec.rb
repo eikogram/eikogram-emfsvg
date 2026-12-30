@@ -211,6 +211,19 @@ RSpec.describe PortableFontInputs do
       expect(File).not_to exist(options.fetch("contract_path"))
     end
 
+    it "streams pinned entries with bsdtar when 7-Zip is unavailable" do
+      bsdtar = File.join(@directory, "bsdtar.exe")
+      File.rename(tool, bsdtar)
+      status = Open3.capture3(RbConfig.ruby, "-e", "exit 0").last
+      allow(Open3).to receive(:capture3).and_return(["font", "", status])
+
+      archive_provisioner.provision
+      described_class::FONTS.each_value do |installer, entry, _sha, _cmap|
+        expect(Open3).to have_received(:capture3)
+          .with(bsdtar, "-xOf", a_string_ending_with(installer), entry, binmode: true).once
+      end
+    end
+
     it "streams only pinned archive entries to controlled paths" do
       status = Open3.capture3(RbConfig.ruby, "-e", "exit 0").last
       allow(Open3).to receive(:capture3).and_return(["font", "", status])

@@ -28,18 +28,26 @@ historical context; new setup checks increase the suite size.
 
 == Materialize the external corpus
 
-The corpus is test data, independent of the `emf` runtime installed by Bundler.
-Use a separate checkout; do not change an upstream owner's active worktree.
+The corpus is test data, independent of the runtime installed by Bundler.
+Install Git and 7-Zip (`7z` or `7zz`) or `bsdtar` with CAB support.
+Review and accept the https://corefonts.sourceforge.net/eula.htm[Microsoft corefonts EULA]
+before downloading the installers. From the project root, run
 
 [source,bash]
 ----
-git clone https://github.com/eikogram/eikogram-emf-ruby.git /tmp/emfsvg-parity-corpus
-git -C /tmp/emfsvg-parity-corpus checkout --detach a549346e4c4cacf9da6c86ab451a9f8401fa9672
-export EMF_FIXTURE_ROOT=/tmp/emfsvg-parity-corpus
-export EMFSVG_FONT_CONTRACT=/absolute/path/to/contract.json
+bundle exec ruby scripts/setup_parity.rb
 bundle exec rspec spec/parity_manifest_spec.rb spec/parity_corpus_spec.rb
-bundle exec rspec spec/golden_spec.rb spec/round_trip_golden_spec.rb spec/compat_with_libemf2svg_spec.rb --dry-run
+bundle exec rspec spec/golden_spec.rb spec/round_trip_golden_spec.rb spec/compat_with_libemf2svg_spec.rb
 ----
+
+The script checks out the manifest revision under `tmp/.emfsvg-parity/corpus`
+and qualifies the four pinned fonts using the same Ruby vectors as CI.
+RSpec discovers this checkout and `tmp/.emfsvg-parity/contract.json` automatically.
+Explicit `EMF_FIXTURE_ROOT` and `EMFSVG_FONT_CONTRACT` settings take precedence.
+Standalone tools that require these settings can use the paths printed by setup.
+Rerunning setup verifies existing files. For a fresh setup after a pin change,
+move aside `tmp/.emfsvg-parity` and rerun the command.
+Keep extracted fonts local and out of caches and artifacts.
 
 The resolver rejects a missing root, wrong revision, duplicate basename,
 missing or unexpected file, changed bytes, incorrect counts, and inventory

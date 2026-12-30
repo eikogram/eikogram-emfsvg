@@ -4,6 +4,8 @@ require "eikogram/emfsvg"
 
 Dir[File.expand_path("support/**/*.rb", __dir__)].each { |f| require f }
 
+Eikogram::Emfsvg::SpecSupport::ParityCorpus.use_local_defaults
+
 RSpec.configure do |config|
   config.expect_with :rspec do |expectations|
     expectations.include_chain_clauses_in_custom_matcher_descriptions = true

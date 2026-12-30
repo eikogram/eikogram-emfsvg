@@ -85,32 +85,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y fontconfig p7zip-full
-          corpus_revision="$(ruby -rjson -e 'puts JSON.parse(File.read(ARGV.fetch(0))).fetch("corpus_revision")' "$EVIDENCE/plan.json")"
-          corpus_root="$RUNNER_TEMP/released-corpus"
-          git init "$corpus_root"
-          git -C "$corpus_root" remote add origin https://github.com/eikogram/eikogram-emf-ruby.git
-          git -C "$corpus_root" fetch --depth 1 origin "$corpus_revision"
-          git -C "$corpus_root" checkout --detach FETCH_HEAD
-          test "$(git -C "$corpus_root" rev-parse HEAD)" = "$corpus_revision"
-          printf 'EMF_FIXTURE_ROOT=%s\n' "$corpus_root" >> "$GITHUB_ENV"
-          EMF_FIXTURE_ROOT="$corpus_root" bundle exec ruby -rjson -rfileutils -rrbconfig -e '
-            directory = File.join(ENV.fetch("RUNNER_TEMP"), "released-fonts")
-            FileUtils.mkdir_p(directory)
-            options = { "staging_directory" => directory, "corpus_root" => ENV.fetch("EMF_FIXTURE_ROOT"),
-                        "output_directory" => File.join(directory, "qualified"),
-                        "contract_path" => File.join(directory, "contract.json") }
-            path = File.join(directory, "options.json")
-            File.write(path, JSON.generate(options))
-            abort "Font provisioning failed" unless system(RbConfig.ruby, "scripts/provision_qualification_fonts.rb", path)
-            abort "Font qualification failed" unless system(RbConfig.ruby, "scripts/qualify_fonts.rb", options.fetch("contract_path"), "--ruby-only")
-            evidence = File.join(ENV.fetch("EVIDENCE"), "fonts")
-            FileUtils.mkdir_p(evidence)
-            FileUtils.cp(options.fetch("contract_path"), evidence)
-            FileUtils.cp(File.join(options.fetch("output_directory"), "qualification.json"), evidence)
-            File.open(ENV.fetch("GITHUB_ENV"), "a") do |file|
-              file.puts "EMFSVG_FONT_CONTRACT=#{options.fetch("contract_path")}"
-            end
-          ' 2>&1 | tee "$EVIDENCE/fonts.log"
+          bundle exec ruby scripts/setup_parity.rb 2>&1 | tee "$EVIDENCE/fonts.log"
+          mkdir -p "$EVIDENCE/fonts"
+          cp "$RUNNER_TEMP/emfsvg-parity/contract.json" "$RUNNER_TEMP/emfsvg-parity/qualified/qualification.json" "$EVIDENCE/fonts/"
       # The runtime-switch specs (spec/eikogram/emfsvg/runtime_spec.rb) skip unless the
       # pinned eikogram-ffi cdylib is present, and the acceptance requires zero
       # skips, so the native lane's pinned build happens here too.

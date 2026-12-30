@@ -40,37 +40,7 @@ jobs:
           fi
           export PATH="$sevenzip_directory:$PATH"
         fi
-        corpus_revision="$(ruby -ryaml -e '
-          revision = YAML.safe_load_file("spec/fixtures/parity_manifest.yml").fetch("provenance").fetch("corpus").fetch("revision")
-          abort "Expected a full lowercase corpus SHA" unless /\A[0-9a-f]{40}\z/.match?(revision)
-          puts revision
-        ')"
-        corpus_root="$(ruby -e 'puts File.expand_path("emfsvg-parity-corpus", ENV.fetch("RUNNER_TEMP"))')"
-        git init "$corpus_root"
-        git -C "$corpus_root" remote add origin https://github.com/eikogram/eikogram-emf-ruby.git
-        git -C "$corpus_root" fetch --depth 1 origin "$corpus_revision"
-        git -C "$corpus_root" checkout --detach FETCH_HEAD
-        test "$(git -C "$corpus_root" rev-parse HEAD)" = "$corpus_revision"
-        printf 'EMF_FIXTURE_ROOT=%s\n' "$corpus_root" >> "$GITHUB_ENV"
-        # Provision locally from hash-pinned intact installers; never cache/upload extracted fonts.
-        # Ruby vectors are qualified here; the Darwin-pinned C oracle remains a separate gate.
-        bundle exec ruby -rjson -rfileutils -rrbconfig -e '
-          directory = File.expand_path("emfsvg-font-qualification", ENV.fetch("RUNNER_TEMP"))
-          FileUtils.mkdir_p(directory)
-          options = {
-            "staging_directory" => directory,
-            "corpus_root" => ARGV.fetch(0),
-            "output_directory" => File.join(directory, "qualified"),
-            "contract_path" => File.join(directory, "contract.json")
-          }
-          options_path = File.join(directory, "options.json")
-          File.write(options_path, JSON.generate(options))
-          abort "Portable font provisioning failed" unless system(RbConfig.ruby, "scripts/provision_qualification_fonts.rb", options_path)
-          abort "Ruby font qualification failed" unless system(RbConfig.ruby, "scripts/qualify_fonts.rb", options.fetch("contract_path"), "--ruby-only")
-          File.open(ENV.fetch("GITHUB_ENV"), "a") do |file|
-            file.puts "EMFSVG_FONT_CONTRACT=#{options.fetch("contract_path")}"
-          end
-        ' "$corpus_root"
+        bundle exec ruby scripts/setup_parity.rb
 
   tests-passed:
     needs: rake
@@ -103,27 +73,8 @@ jobs:
         with:
           ruby-version: '3.4'
           bundler-cache: true
-      - name: Read pinned corpus revision
-        id: corpus
-        shell: bash
-        run: |
-          ruby -ryaml -e '
-            revision = YAML.safe_load_file("spec/fixtures/parity_manifest.yml").fetch("provenance").fetch("corpus").fetch("revision")
-            abort "Expected a full lowercase corpus SHA" unless /\A[0-9a-f]{40}\z/.match?(revision)
-            File.open(ENV.fetch("GITHUB_OUTPUT"), "a") { |file| file.puts "revision=#{revision}" }
-          '
-      - name: Materialize pinned corpus outside the runtime workspace
-        shell: bash
-        env:
-          CORPUS_REVISION: ${{ steps.corpus.outputs.revision }}
-        run: |
-          corpus_root="$RUNNER_TEMP/emfsvg-parity-corpus"
-          git init "$corpus_root"
-          git -C "$corpus_root" remote add origin https://github.com/eikogram/eikogram-emf-ruby.git
-          git -C "$corpus_root" fetch --depth 1 origin "$CORPUS_REVISION"
-          git -C "$corpus_root" checkout --detach FETCH_HEAD
-          test "$(git -C "$corpus_root" rev-parse HEAD)" = "$CORPUS_REVISION"
-          printf 'EMF_FIXTURE_ROOT=%s\n' "$corpus_root" >> "$GITHUB_ENV"
+      - name: Verify the pinned corpus outside the runtime workspace
+        run: bundle exec ruby scripts/setup_parity.rb --corpus-only
       # This checks inventory and setup behavior only. Full native-qualified
       # parity remains blocked by runtime, native, and upstream contract metadata.
       - name: Check inventory and setup contracts

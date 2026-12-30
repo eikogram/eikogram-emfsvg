@@ -53,32 +53,8 @@ jobs:
       - name: Install the native font resolver and pinned font extractor
         run: sudo apt-get update && sudo apt-get install -y fontconfig p7zip-full
 
-      - name: Materialize the pinned parity corpus
-        shell: bash
-        run: |
-          corpus_revision="$(ruby -ryaml -e '
-            revision = YAML.safe_load_file("spec/fixtures/parity_manifest.yml").fetch("provenance").fetch("corpus").fetch("revision")
-            abort "Expected a full lowercase corpus SHA" unless /\A[0-9a-f]{40}\z/.match?(revision)
-            puts revision
-          ')"
-          corpus_root="$RUNNER_TEMP/emfsvg-parity-corpus"
-          git init "$corpus_root"
-          git -C "$corpus_root" remote add origin https://github.com/eikogram/eikogram-emf-ruby.git
-          git -C "$corpus_root" fetch --depth 1 origin "$corpus_revision"
-          git -C "$corpus_root" checkout --detach FETCH_HEAD
-          test "$(git -C "$corpus_root" rev-parse HEAD)" = "$corpus_revision"
-          printf 'EMF_FIXTURE_ROOT=%s\n' "$corpus_root" >> "$GITHUB_ENV"
-
-      - name: Provision the same verified faces for both renderers
-        run: |
-          bundle exec ruby -r./scripts/support/portable_font_inputs -e '
-            directory = Dir.mktmpdir("ledger-fonts-", ENV.fetch("RUNNER_TEMP"))
-            path = File.join(directory, "contract.json")
-            options = { "staging_directory" => directory, "corpus_root" => ENV.fetch("EMF_FIXTURE_ROOT"),
-                        "output_directory" => File.join(directory, "qualified"), "contract_path" => path }
-            PortableFontInputs.new(options).provision
-            File.open(ENV.fetch("GITHUB_ENV"), "a") { |file| file.puts "EMFSVG_FONT_CONTRACT=#{path}" }
-          '
+      - name: Verify the pinned parity corpus and qualify fonts for both renderers
+        run: bundle exec ruby scripts/setup_parity.rb
 
       - name: Native ledger and runtime-switch specs under the demanded engine
         env:

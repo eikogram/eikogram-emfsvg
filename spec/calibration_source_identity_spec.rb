@@ -15,7 +15,7 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration::SourceIdentity do
 
   after { FileUtils.remove_entry(@directory) }
 
-  it "checks an unchanged baseline after its commit while recording the actual check revision" do
+  it "remeasures changed code, scripts and specs without replacing the reviewed baseline" do
     path = File.join(@directory, "spec/fixtures/baseline.yml")
     adapter = calibration_adapter
     allow(adapter).to receive(:snapshot) { calibration_provenance.merge(described_class.snapshot(root: @directory)) }
@@ -32,11 +32,18 @@ RSpec.describe Eikogram::Emfsvg::ResourceCalibration::SourceIdentity do
     expect(checked.dig("provenance", "emfsvg_source_sha256")).to eq(generated.dig("provenance", "emfsvg_source_sha256"))
     expect(File.binread(path)).to eq(bytes)
 
-    File.write(File.join(@directory, "lib/implementation.rb"), "dirty changed implementation")
-    expect(runner).not_to receive(:run)
-    expect { session.execute(mode: "check", path: path, output: StringIO.new) }
-      .to raise_error(Eikogram::Emfsvg::ResourceCalibration::Rejected, /drift before execution/)
-    expect(File.binread(path)).to eq(bytes)
+    %w[lib/implementation.rb scripts/child.rb spec/child_spec.rb].each do |name|
+      path_to_change = File.join(@directory, name)
+      FileUtils.mkdir_p(File.dirname(path_to_change))
+      File.write(path_to_change, "changed implementation")
+      expect(runner).to receive(:run).with(hash_including(timeout_seconds: 3, rss_cap_mib: 67, as_cap_mib: 137))
+                                     .exactly(3).times.and_call_original
+      observed = session.execute(mode: "check", path: path, output: StringIO.new)
+      expect(observed.dig("provenance", "emfsvg_source_sha256"))
+        .not_to eq(checked.dig("provenance", "emfsvg_source_sha256"))
+      expect(File.binread(path)).to eq(bytes)
+      checked = observed
+    end
   end
 
   it "fingerprints dirty additions, deletions, dependencies and runner support but excludes prose and evidence" do

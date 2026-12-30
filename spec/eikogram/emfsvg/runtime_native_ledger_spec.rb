@@ -34,17 +34,14 @@ RSpec.describe Eikogram::Emfsvg::Runtime do
   let(:built_library) { saved_native_library || Eikogram::Emfsvg::Native.library_path }
   let(:fonts) { FontQualification.for_corpus }
   let(:font_provider) { fonts.font_provider }
-  let(:fixture_root) { ENV.fetch("EMF_FIXTURE_ROOT", nil) }
+  let(:corpus) { Eikogram::Emfsvg::SpecSupport::ParityCorpus.new.verify! }
 
   # The smoke subset: deterministic across the corpus's source groups and
   # required to include EMF+ (emf-ea) drawings — the parity corpus's smoke
   # subset, never the whole corpus (the emf88 gate owns that).
   let(:subset) do
-    root = fixture_root
-    return [] if root.nil?
-
     { "emf" => 5, "emf-ea" => 5, "simple" => 4 }.flat_map do |group, take|
-      directory = File.join(root, "spec/fixtures", group)
+      directory = File.join(corpus.root, "spec/fixtures", group)
       Dir.glob(File.join(directory, "*.emf")).first(take)
     end
   end
@@ -52,7 +49,7 @@ RSpec.describe Eikogram::Emfsvg::Runtime do
   around do |example|
     with_fresh_runtime do
       with_native_library(built_library)
-      next example.run unless built_library && fixture_root
+      next example.run unless built_library
 
       Dir.mktmpdir("emfsvg-native-fonts") do |directory|
         fonts.with_fontconfig(directory) do |env|
@@ -65,7 +62,6 @@ RSpec.describe Eikogram::Emfsvg::Runtime do
 
   it "renders the smoke subset identically through Rust and Ruby" do
     skip "eikogram-ffi cdylib not built in this checkout" if built_library.nil?
-    skip "corpus not configured (EMF_FIXTURE_ROOT unset)" if fixture_root.nil?
 
     expect(subset.size).to be >= 10
     expect(subset).to include(a_string_matching(%r{/emf-ea/}),
@@ -110,10 +106,7 @@ RSpec.describe Eikogram::Emfsvg::Runtime do
 
   it "renders every oracle-valid corpus file identically through Rust and Ruby" do
     skip "eikogram-ffi cdylib not built in this checkout" if built_library.nil?
-    skip "corpus not configured (EMF_FIXTURE_ROOT unset)" if fixture_root.nil?
 
-    corpus = Eikogram::Emfsvg::SpecSupport::ParityCorpus.new
-    corpus.verify!
     sources = corpus.source_paths
 
     tally = { same: 0, raw: 0, different: [], unported: [] }

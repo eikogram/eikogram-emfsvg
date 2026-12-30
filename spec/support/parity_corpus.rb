@@ -14,6 +14,7 @@ module Eikogram
 
         PROJECT_ROOT = File.expand_path("../..", __dir__)
         MANIFEST_PATH = File.join(PROJECT_ROOT, "spec/fixtures/parity_manifest.yml")
+        LOCAL_DIRECTORY = File.join(PROJECT_ROOT, "tmp/.emfsvg-parity")
         GROUP_COUNTS = { "golden" => 208, "round_trip" => 209, "compatibility" => 426 }.freeze
         COMPOSITION = { "ruby_to_c_golden" => 208, "c_artifact_integrity" => 208,
                         "fixed_sample" => 9, "aggregate_inventory" => 1 }.freeze
@@ -21,6 +22,17 @@ module Eikogram
         ENTRY_KINDS = %w[source golden round_trip].freeze
 
         attr_reader :manifest, :root
+
+        def self.setup_paths(directory = LOCAL_DIRECTORY)
+          { "EMF_FIXTURE_ROOT" => File.join(directory, "corpus"),
+            "EMFSVG_FONT_CONTRACT" => File.join(directory, "contract.json") }
+        end
+
+        def self.use_local_defaults(environment = ENV, directory: LOCAL_DIRECTORY)
+          setup_paths(directory).each do |key, path|
+            environment[key] ||= path if File.exist?(path)
+          end
+        end
 
         def initialize(root: ENV.fetch("EMF_FIXTURE_ROOT", nil), manifest_path: MANIFEST_PATH,
                        project_root: PROJECT_ROOT)
@@ -185,7 +197,8 @@ module Eikogram
         end
 
         def fail_setup(message)
-          raise SetupError, "Parity setup: #{message}. See spec/fixtures/README.adoc."
+          raise SetupError, "Parity setup: #{message}. Run bundle exec ruby scripts/setup_parity.rb. " \
+                            "See spec/fixtures/README.adoc."
         end
       end
     end

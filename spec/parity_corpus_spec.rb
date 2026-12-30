@@ -6,7 +6,8 @@ RSpec.describe Eikogram::Emfsvg::SpecSupport::ParityCorpus do
   include Eikogram::Emfsvg::SpecSupport::ParityInventoryFixture
 
   it "rejects an absent explicit corpus root" do
-    expect { described_class.new(root: nil).verify! }.to raise_error(described_class::SetupError, /EMF_FIXTURE_ROOT/)
+    expect { described_class.new(root: nil).verify! }
+      .to raise_error(described_class::SetupError, %r{EMF_FIXTURE_ROOT.*bundle exec ruby scripts/setup_parity\.rb})
   end
 
   it "accepts the complete pinned inventory" do

@@ -30,7 +30,11 @@ class FontQualification
     ["David", [15], ","]
   ].freeze
 
-  def self.for_corpus(path = ENV.fetch("EMFSVG_FONT_CONTRACT"))
+  def self.for_corpus(path = ENV.fetch("EMFSVG_FONT_CONTRACT", nil))
+    unless path && File.file?(path)
+      raise "Missing EMFSVG_FONT_CONTRACT. Run bundle exec ruby scripts/setup_parity.rb or supply the contract path."
+    end
+
     new(JSON.parse(File.read(path)), ruby_only: true)
   end
 
