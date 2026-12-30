@@ -124,6 +124,19 @@ RSpec.describe Eikogram::Emfsvg::Runtime do
     end
     let(:emf_bytes) { File.binread(emf_path) }
 
+    it "returns canonical SVG through the Ruby engine" do
+      with_runtime_mode("ruby")
+      expected = Eikogram::Emfsvg::SpecSupport::FixturePath.read_fixture("canonical", "image1.svg")
+      expect(described_class.from_bytes(emf_bytes, canonical: true).b).to eq(expected)
+    end
+
+    it "names canonical when rejecting non-default native render options" do
+      with_runtime_mode("native")
+      with_missing_native_library
+      expect { described_class.from_bytes(emf_bytes, canonical: true) }
+        .to raise_error(ArgumentError, /non-default #{Regexp.escape({ canonical: true }.inspect)}/)
+    end
+
     it "names the rejected font provider before loading the native engine" do
       with_missing_native_library
       with_runtime_mode("native")

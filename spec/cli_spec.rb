@@ -47,6 +47,16 @@ RSpec.describe "exe/eikogram-emfsvg CLI" do
     expect(err).to include("Usage:")
   end
 
+  it "writes the canonical image1 bytes with --canonical" do
+    Dir.mktmpdir do |dir|
+      output = File.join(dir, "out.svg")
+      _, err, status = run("convert", "--canonical", fixture, output)
+      expect(status.exitstatus).to eq(0), "stderr: #{err[0, 500]}"
+      expected = Eikogram::Emfsvg::SpecSupport::FixturePath.read_fixture("canonical", "image1.svg")
+      expect(File.binread(output)).to eq(expected)
+    end
+  end
+
   it "accepts --width and --height" do
     Dir.mktmpdir do |dir|
       output = File.join(dir, "out.svg")
