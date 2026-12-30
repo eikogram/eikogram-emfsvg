@@ -65,6 +65,12 @@ RSpec.describe Eikogram::Emfsvg::CoverageReport do
     expect(two["totals"]["seen"]).to eq(one["totals"]["seen"] * 2)
   end
 
+  it "keeps its constants Ractor-shareable" do
+    constants = described_class.constants.map { |name| described_class.const_get(name) }
+
+    expect(constants).to all(satisfy { |value| Ractor.shareable?(value) })
+  end
+
   describe ".corpus_paths" do
     it "falls back to image1.emf without EMF_FIXTURE_ROOT" do
       expect(described_class.corpus_paths({})).to eq([image1])

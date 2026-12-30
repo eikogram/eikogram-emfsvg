@@ -23,7 +23,7 @@ module Eikogram
   module Emfsvg
     # Builds and writes the EMF→SVG coverage report.
     module CoverageReport
-      FALLBACK_EMF = File.expand_path("../spec/fixtures/image1.emf", __dir__)
+      FALLBACK_EMF = File.expand_path("../spec/fixtures/image1.emf", __dir__).freeze
       DEFAULT_OUTPUT = "tmp/coverage/emf_to_svg.json"
 
       class << self
