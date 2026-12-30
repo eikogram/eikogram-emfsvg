@@ -65,10 +65,12 @@ module Eikogram
       #   emf_plus:   attempt to render EMF+ records instead of EMF fallback
       #               (default: false — EMF+ is structured-parsed by emf but
       #               not yet rendered)
+      #   canonical: normalize rendered bytes with Canonical (default: false)
       def to_svg(metafile, **options)
-        svg = Renderer.call(metafile, Options.new(**options))
+        options = Options.new(**options)
+        svg = Renderer.call(metafile, options)
         warn_skipped_records(metafile)
-        svg
+        options.canonical ? Canonical.call(svg) : svg
       rescue Eikogram::Emf::Error => e
         reraise_upstream_error(e)
       end

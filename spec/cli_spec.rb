@@ -31,6 +31,16 @@ RSpec.describe "exe/eikogram-emfsvg CLI" do
     end
   end
 
+  it "writes the canonical SVG bytes with --canonical" do
+    Dir.mktmpdir do |dir|
+      output = File.join(dir, "out.svg")
+      _, err, status = run("convert", "--canonical", fixture, output)
+      expect(status.exitstatus).to eq(0), "stderr: #{err[0, 500]}"
+      expected = Eikogram::Emfsvg::SpecSupport::FixturePath.read_fixture("canonical", "image1.svg")
+      expect(File.binread(output)).to eq(expected)
+    end
+  end
+
   it "exits 2 when arguments are missing" do
     _, err, status = run("convert")
     expect(status.exitstatus).to eq(2)

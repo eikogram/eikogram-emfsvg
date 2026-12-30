@@ -127,6 +127,13 @@ RSpec.describe "canonical serialization" do
       context name do
         let(:first) { Eikogram::Emfsvg.from_file(emf, font_provider: font_provider) }
 
+        it "converts to identical canonical bytes twice" do
+          options = { font_provider: font_provider, canonical: true }
+          canonical = Eikogram::Emfsvg.from_file(emf, **options)
+          second = Eikogram::Emfsvg.from_file(emf, **options)
+          expect(second.b).to eq(canonical.b)
+        end
+
         it "converts to identical bytes twice" do
           second = Eikogram::Emfsvg.from_file(emf, font_provider: font_provider)
           expect(second.b == first.b).to be(true)

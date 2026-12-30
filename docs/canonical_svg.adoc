@@ -1,19 +1,69 @@
 = Canonical SVG serialization
 :toc:
 
-The Ruby renderer produces the same SVG bytes for the same EMF bytes,
-rendering options and font inputs. The following rules describe how
-`Eikogram::Emfsvg::SvgBuilder`, `Eikogram::Emfsvg::FormatHelpers` and the
-record handlers write those bytes.
+The Ruby renderer follows libemf2svg by default. Use `canonical: true` to
+normalize the finished SVG for byte comparisons. For fixed EMF bytes,
+rendering options and font inputs, each format is deterministic.
 
-== Tied to libemf2svg parity
+[source,ruby]
+----
+Eikogram::Emfsvg.from_bytes(bytes, canonical: true)
+Eikogram::Emfsvg.from_file("input.emf", canonical: true)
+Eikogram::Emfsvg.to_svg(metafile, canonical: true)
+Eikogram::Emfsvg::Canonical.call(svg_string)
+----
+
+[source,shell]
+----
+eikogram-emfsvg convert --canonical input.emf output.svg
+----
+
+== Canonical byte rules
+
+`Eikogram::Emfsvg::Canonical.call` is idempotent. Applying it to canonical
+output produces the same bytes. It operates on the rendered XML, so it
+cannot recover precision lost during rendering.
+
+* The document starts with `<?xml version="1.0" encoding="UTF-8"?>` and an LF.
+  A DOCTYPE is retained. Comments and processing instructions are removed.
+  The root element ends with a final LF. Binary strings are read as UTF-8.
+  Invalid UTF-8 raises `Eikogram::Emfsvg::FormatError`.
+* Element names and prefixes are preserved. Attributes appear in the order
+  `xmlns`, prefixed namespace declarations sorted by prefix, `id`, then the
+  remaining qualified names in byte order. Values use double quotes with
+  no spaces around `=`. Empty elements use `<name/>`.
+* Numbers in supported numeric attributes and style properties round to
+  four decimal places with ties to even. The serializer removes leading
+  plus signs, exponents, redundant fractional zeros and the sign of zero.
+  Expanding exponents by more than 1 MiB of extra integer digits across
+  the document raises `Eikogram::Emfsvg::FormatError`.
+* Paths, points, transforms, viewBox and dash arrays use single spaces
+  between tokens. For example, `translate(-0.0000, 0.00 00)` becomes
+  `translate(0 0)`. Compact arc flags are separated. Dash lengths retain
+  units and percentages. Style declarations are trimmed and joined with
+  semicolons, dropping the final semicolon.
+* IDs become `id1`, `id2`, ... in document order. Local references follow the
+  renamed IDs, including `url(#...)`, href fragments, CSS selectors, animation
+  timing and ARIA references. Dangling references reserve their names.
+  For example, a clip named `clip-16807` becomes `id1` and its reference
+  becomes `url(#id1)` when it is the first ID and `id1` is available.
+* Structural SVG containers use one LF between children without indentation.
+  Text, mixed content, foreign XML and `xml:space="preserve"` retain significant
+  whitespace. CDATA becomes escaped text. Text escapes `&`, `<` and `>`.
+  Attributes also escape double quotes, tabs and line feeds. CR and CRLF
+  normalize to LF on input. Explicit carriage returns serialize as `&#13;`.
+  External entity references are preserved without fetching their contents.
+
+== Default renderer bytes
+
+=== Tied to libemf2svg parity
 
 The renderer follows `libemf2svg` byte conventions, including the space in
 `style ="white-space:pre;"`, the literal `translate(0.0000, 0.00 00)` in the
 Y-repair case and a space before `/>` on closed paths. Reformatting the XML
 can break parity even when the picture stays the same.
 
-== Fixed attribute order
+=== Fixed attribute order
 
 Each emitter chooses a fixed order. Optional attributes are omitted in place.
 The renderer does not sort attributes or reformat the finished XML.
@@ -84,7 +134,7 @@ escape `&`, `<`, `>` and `"`. Text escapes `&`, `<` and `>`. CDATA splits
 each `]]>` across adjacent sections. Raw fragments are appended verbatim.
 There is no automatic indentation or line wrapping.
 
-== Numeric format
+=== Numeric format
 
 `FormatHelpers.fmt` uses the C `printf("%.4f")` convention for coordinates
 and dimensions. It writes four decimal places and rounds ties to even using
@@ -94,15 +144,15 @@ the stored IEEE-754 value.
 * A fast path covers values clearly away from a rounding tie. Ties, zero and very large values take the exact `BigDecimal` path. Both paths give the same bytes.
 * Negative values keep their sign. Integer division in the visitor uses `c_int_div`, which truncates toward zero as C does.
 
-=== Non-finite numbers are rejected
+==== Non-finite numbers are rejected
 
 `NaN` and infinities never reach the output. The exact path raises
 `Eikogram::Emfsvg::RenderError` ("SVG number must be finite") instead of
 writing `NaN` or `Infinity`.
 
-== Identifiers
+=== Identifiers
 
-=== Clip IDs
+==== Clip IDs
 
 Clip path IDs come from `BsdRand`, which replays BSD libc `rand()` with seed 1
 from a precomputed table (16807, 282475249, 1622650073, ...). Each conversion
@@ -110,7 +160,7 @@ owns its own `BsdRand` instance, so the sequence starts at the first value for
 every conversion and concurrent conversions never share a cursor. The same
 input therefore always receives the same `clip-N` IDs.
 
-=== Image IDs
+==== Image IDs
 
 Each conversion numbers brush images in first-use order starting at 1
 (`img-1`, `img-2`, ...). Identical DIBs share an ID. The image uses `img-N`,
@@ -130,7 +180,7 @@ set, the corpus is rendered with the qualified fonts, as CI does. See
 link:../spec/fixtures/README.adoc[fixture setup] for both inputs.
 For every corpus fixture, `spec/canonical_serialization_spec.rb` checks that
 
-* converting twice gives byte-identical SVG,
+* converting twice in each mode gives byte-identical SVG within that mode,
 * the SVG has no numeric date (`2026-12-28`, `2026/12/28`, with or without a time), clock time or month-name date, and
 * the SVG has no POSIX path (any `/` outside markup), Windows drive path (either slash), UNC path or `file:` URL.
 
@@ -144,4 +194,9 @@ committed golden SVGs, so the scan works without the corpus.
 It also checks that SVG to EMF serializes twice to identical bytes for every
 SVG in `spec/fixtures/emfsvg_golden/`.
 
-`spec/golden_spec.rb` checks the bytes against the committed baselines.
+`spec/golden_spec.rb` checks default output against the committed baselines.
+`spec/canonical_golden_spec.rb` compares two canonical renders of
+`image1.emf` and selected outputs from `spec/fixtures/emfsvg_golden/` with
+the byte oracles in `spec/fixtures/canonical/`. To regenerate an oracle
+after an intentional rule change, apply `Eikogram::Emfsvg::Canonical.call`
+to the corresponding renderer golden and write the result with `File.binwrite`.

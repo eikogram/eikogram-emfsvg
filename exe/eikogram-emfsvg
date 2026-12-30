@@ -34,6 +34,7 @@ module EikogramEmfsvgCLI
       opts.on("-n", "--namespace NAME", "XML namespace prefix (e.g. svg)") { |v| options[:namespace] = v }
       opts.on("-v", "--verbose", "Print record-by-record dispatch to STDERR") { options[:verbose] = true }
       opts.on("--emf-plus", "Render EMF+ records instead of EMF fallback") { options[:emf_plus] = true }
+      opts.on("--canonical", "Write canonical SVG bytes") { options[:canonical] = true }
     end
 
     args = parser.parse(argv)
@@ -44,7 +45,7 @@ module EikogramEmfsvgCLI
 
     input, output = args
     svg = Eikogram::Emfsvg.from_file(input, **options)
-    File.write(output, svg)
+    File.binwrite(output, svg)
     warn "Wrote #{output} (#{svg.bytesize} bytes)"
   end
 
@@ -81,6 +82,7 @@ module EikogramEmfsvgCLI
         -n, --namespace NAME    XML namespace prefix (e.g. svg)
         -v, --verbose           Print record-by-record dispatch to STDERR
             --emf-plus          Render EMF+ records instead of EMF fallback
+            --canonical         Write canonical SVG bytes
     HELP
   end
 end
