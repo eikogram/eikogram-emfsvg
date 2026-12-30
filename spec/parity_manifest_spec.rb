@@ -22,4 +22,18 @@ RSpec.describe "Pinned external parity inventory" do
       }
     )
   end
+
+  it "documents the pinned corpus, extension artifacts and local checkout in the compatibility matrix" do
+    matrix = File.read(File.expand_path("../docs/compatibility_matrix.adoc", __dir__))
+    setup = matrix.partition("== Reproduce the checks").last.partition("\n== ").first.gsub(/\s+/, " ")
+    pin = corpus.manifest.dig("provenance", "corpus")
+    svg_count = (2 * corpus.fixtures.size) + corpus.extension_fixtures.size
+
+    aggregate_failures do
+      expect(setup).to include(pin.fetch("revision"))
+      expect(setup).to include("#{svg_count} SVG artifacts", pin.fetch("extension_directory"))
+      expect(setup).to include("tmp/repos/eikogram/eikogram-emf-ruby", "parity_manifest_spec.rb",
+                               "extension_golden_spec.rb")
+    end
+  end
 end

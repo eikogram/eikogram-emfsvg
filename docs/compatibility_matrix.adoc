@@ -11,11 +11,18 @@ which EMF+ brushes are dropped today and how their SVG fills should look.
 
 Follow link:../spec/fixtures/README.adoc[fixture setup] to materialize the
 external corpus and set `EMF_FIXTURE_ROOT`. The manifest pins corpus revision
-`a549346e4c4cacf9da6c86ab451a9f8401fa9672`, 208 accepted EMF inputs,
-21 corrupted inputs, and 416 SVG artifacts. The shared resolver validates the
-revision, exact inventories, and hashes before comparisons are collected.
-Missing roots, unexpected or missing files, and changed bytes fail setup.
-There are no developer-machine or sibling-checkout defaults.
+`3e72f58c40a4402fb63946b31395757c83b1a786`. The 208 accepted EMFs each have
+a libemf2svg reference and an emfsvg round-trip baseline. The separate
+extension group has 10 colour and text EMFs from `spec/fixtures/emf-color-text`,
+each with an emfsvg-only baseline. Including the 21 corrupted inputs, the
+resolver verifies 239 EMFs and 426 SVG artifacts before collecting comparisons.
+
+When `EMF_FIXTURE_ROOT` is unset, only `spec/parity_manifest_spec.rb` and
+`spec/extension_golden_spec.rb` default to the checkout at
+`tmp/repos/eikogram/eikogram-emf-ruby` under the project root. Command-line
+tools still require `EMF_FIXTURE_ROOT`. The same revision, inventory and hash
+checks apply to both checkout locations. A missing checkout, unexpected or
+missing files, or changed bytes fail setup.
 
 The runtime is independent of that corpus checkout. Development temporarily
 pins `emf` to Git revision `99a8c21256cbe902e243cc0bcac65b282ec52bf4`.
@@ -26,6 +33,7 @@ inventory does not establish runtime qualification.
 [source,bash]
 ----
 bundle exec rspec spec/parity_manifest_spec.rb spec/parity_corpus_spec.rb
+bundle exec rspec spec/extension_golden_spec.rb
 bundle exec rspec spec/golden_spec.rb spec/round_trip_golden_spec.rb spec/compat_with_libemf2svg_spec.rb --dry-run
 ----
 
@@ -45,6 +53,8 @@ bundle exec rspec spec/compat_with_libemf2svg_spec.rb --example image1
 | Spec | Examples | Assertions
 | `spec/golden_spec.rb` | 208
 | Every accepted EMF renders byte-equal to its committed `golden/` C artifact.
+| `spec/extension_golden_spec.rb` | 10
+| Each colour and text EMF renders byte-equal to its emfsvg baseline in `extension_golden/`.
 | `spec/round_trip_golden_spec.rb` | 209
 | Every `emfsvg_golden/` artifact survives SVG → EMF → SVG byte-equal (208), plus the exact sorted artifact inventory (1).
 | `spec/compat_with_libemf2svg_spec.rb` | 426
