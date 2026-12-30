@@ -5,6 +5,18 @@ require "stringio"
 require_relative "../scripts/support/calibration_source_identity"
 require_relative "../scripts/support/resource_calibration"
 
+RSpec.describe "released resource baseline" do
+  it "records the source and manifest used for qualification" do
+    path = File.expand_path("fixtures/resource_limits/emfsvg-v1.yml", __dir__)
+    baseline = Eikogram::Emfsvg::ResourceCalibration::Baseline.validate!(YAML.safe_load_file(path))
+    source = Eikogram::Emfsvg::ResourceCalibration::SourceIdentity
+    expect(baseline.fetch("provenance")).to include(
+      "emfsvg_source_sha256" => source.digest(source::ROOT),
+      "manifest_sha256" => Digest::SHA256.file(ParityProvenance::DEFAULT_MANIFEST).hexdigest
+    )
+  end
+end
+
 RSpec.describe Eikogram::Emfsvg::ResourceCalibration::SourceIdentity do
   include Eikogram::Emfsvg::SpecSupport::ResourceCalibrationFixture
 
