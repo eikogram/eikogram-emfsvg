@@ -13,6 +13,7 @@ module Eikogram
             files = %w[
               lib/eikogram-emfsvg.rb lib/eikogram/emfsvg.rb lib/eikogram/emfsvg/error.rb
               lib/eikogram/emfsvg/version.rb exe/eikogram-emfsvg README.adoc LICENSE.txt
+              data/ledger/emf_to_svg.yml data/ledger/svg_to_emf.yml
             ] + extra_files
             files.each do |file|
               path = File.join(directory, file)

@@ -9,6 +9,7 @@ module Eikogram
     class RuntimePackageCheck
       class Error < StandardError; end
 
+      LEDGER_FILES = %w[data/ledger/emf_to_svg.yml data/ledger/svg_to_emf.yml].freeze
       ALLOWED_FILES = %r{
         \A(?:
           lib/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:rb|txt)|
@@ -46,7 +47,9 @@ module Eikogram
       private
 
       def verify_files!(files, specification)
-        unexpected = files.reject { |file| ALLOWED_FILES.match?(file) && !FORBIDDEN_REFERENCE.match?(file) }
+        unexpected = files.reject do |file|
+          (ALLOWED_FILES.match?(file) || LEDGER_FILES.include?(file)) && !FORBIDDEN_REFERENCE.match?(file)
+        end
         raise Error, "Unexpected packaged files: #{unexpected.join(', ')}" unless unexpected.empty?
         raise Error, "Duplicate packaged paths" unless files.uniq == files
 
@@ -55,7 +58,7 @@ module Eikogram
 
         required = %w[lib/eikogram-emfsvg.rb lib/eikogram/emfsvg.rb lib/eikogram/emfsvg/error.rb
                       lib/eikogram/emfsvg/version.rb exe/eikogram-emfsvg README.adoc LICENSE.txt]
-        missing = required - files
+        missing = (required + LEDGER_FILES) - files
         raise Error, "Missing runtime files: #{missing.join(', ')}" unless missing.empty?
       end
 

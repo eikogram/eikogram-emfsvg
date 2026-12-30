@@ -73,6 +73,14 @@ fill:
   target: "CreateBrushIndirect, SelectObject, SetTextColor"
   status: approximated
   note: "Selects a solid, null or registered bitmap brush. Text uses the fill color. Unresolved paint servers fall back to black."
+fill-opacity:
+  target: "none"
+  status: dropped
+  note: "Brush and text colors ignore fill opacity."
+fill-rule:
+  target: "none"
+  status: dropped
+  note: "The translator does not set the polygon fill mode from the SVG winding rule."
 font-family:
   target: "CreateFontIndirectW"
   status: approximated
@@ -81,14 +89,26 @@ font-size:
   target: "CreateFontIndirectW"
   status: approximated
   note: "Scales the numeric size to an integer logical font height."
+font-stretch:
+  target: "none"
+  status: dropped
+  note: "The translator always sets the logical font width to zero."
 font-style:
   target: "CreateFontIndirectW"
   status: approximated
   note: "Only italic sets the italic flag. Oblique renders upright."
+font-variant:
+  target: "none"
+  status: dropped
+  note: "Small caps and other typographic variants are ignored."
 font-weight:
   target: "CreateFontIndirectW"
   status: approximated
   note: "Maps normal and bold to 400 and 700 and takes integer weights directly. Relative weights become zero."
+opacity:
+  target: "none"
+  status: dropped
+  note: "The translator does not composite elements or groups with an opacity factor."
 stroke:
   target: "CreatePen, SelectObject"
   status: approximated
@@ -109,6 +129,10 @@ stroke-miterlimit:
   target: "SetMiterLimit"
   status: approximated
   note: "Stores the limit at EMF floating-point precision for painted strokes."
+stroke-opacity:
+  target: "none"
+  status: dropped
+  note: "Pen colors ignore stroke opacity."
 stroke-width:
   target: "CreatePen, Comment"
   status: approximated

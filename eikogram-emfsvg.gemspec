@@ -23,6 +23,7 @@ Gem::Specification.new do |spec|
   spec.metadata["rubygems_mfa_required"] = "true"
 
   spec.files = Dir.glob("lib/**/*.rb") + Dir.glob("lib/**/*.txt") + %w[README.adoc LICENSE.txt]
+  spec.files += %w[data/ledger/emf_to_svg.yml data/ledger/svg_to_emf.yml]
   spec.bindir = "exe"
   spec.executables = %w[eikogram-emfsvg]
   spec.require_paths = %w[lib]

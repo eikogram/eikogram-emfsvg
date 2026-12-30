@@ -1,11 +1,10 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require "yaml"
 
-RSpec.describe "SVG to EMF lossiness ledger" do
+RSpec.describe Eikogram::Emfsvg::Ledger, ".svg_to_emf" do
   let(:path) { File.expand_path("../../data/ledger/svg_to_emf.yml", __dir__) }
-  let(:ledger) { YAML.safe_load_file(path) }
+  let(:ledger) { described_class.svg_to_emf }
   let(:elements) { Eikogram::Emfsvg::Svg::Elements }
   let(:handlers) { Eikogram::Emfsvg::Translation::EmfRenderer::DEFAULT_HANDLERS }
   let(:keys) do
@@ -16,7 +15,9 @@ RSpec.describe "SVG to EMF lossiness ledger" do
   let(:attributes) do
     node = Hash.new { |attributes, key| attributes[key] = nil }
     elements::Stylable.parse_style(node)
-    node.keys + %w[style transform x y dx dy font-family font-size font-style font-weight text-anchor]
+    node.keys | %w[style transform x y dx dy font-family font-size font-style font-weight text-anchor
+                   fill fill-rule stroke stroke-width stroke-dasharray stroke-linecap stroke-linejoin
+                   stroke-miterlimit opacity fill-opacity stroke-opacity clip-path font-stretch font-variant]
   end
 
   def cover_handlers(table)
@@ -28,6 +29,7 @@ RSpec.describe "SVG to EMF lossiness ledger" do
   it "lists every default handler input and attribute exactly once with no stale entries" do
     expect(handlers).not_to be_empty
     expect(keys).to cover_handlers(handlers)
+    expect(ledger.keys).to match_array(keys)
   end
 
   it "covers every element registered by the SVG parser" do
@@ -63,6 +65,17 @@ RSpec.describe "SVG to EMF lossiness ledger" do
         targets = entry.fetch("target").split(", ")
         allowed = entry["status"] == "dropped" ? ["none"] : records
         expect(targets - allowed).to be_empty, "Unknown EMF target for #{name}: #{targets - allowed}"
+      end
+    end
+  end
+
+  it "names EMF targets from the reverse ledger for every retained operation" do
+    records = described_class.emf_to_svg.keys
+    aggregate_failures do
+      ledger.each do |name, entry|
+        targets = entry.fetch("target").split(", ")
+        allowed = entry.fetch("status") == "dropped" ? ["none"] : records
+        expect(targets - allowed).to be_empty, "Unexpected targets for #{name}: #{targets.inspect}"
       end
     end
   end
