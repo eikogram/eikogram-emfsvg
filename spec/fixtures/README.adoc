@@ -18,10 +18,16 @@ spec/fixtures/
     EA-test-file-001.svg
     ...
     test-186.svg
+  extension_golden/           # emfsvg colour and text baselines
+    alpha-blend.svg
+    ...
+    text-glyph-index.svg
 ----
 
-There are 208 accepted EMF inputs, 21 corrupted inputs, and 416 committed
-SVG outputs. `parity_manifest.yml` records every input and output SHA-256,
+The original inventory has 208 accepted EMF inputs, 21 corrupted inputs,
+and 416 committed SVG outputs. The separate extension group adds 10 EMF
+inputs from `spec/fixtures/emf-color-text` and 10 emfsvg SVG outputs.
+`parity_manifest.yml` records every input and output SHA-256,
 the external corpus revision, the fixed nine-file sample, and the historical
 208/209/426 comparison-group composition. The 1,048 whole-suite count is
 historical context; new setup checks increase the suite size.
@@ -34,17 +40,24 @@ Use a separate checkout; do not change an upstream owner's active worktree.
 [source,bash]
 ----
 git clone https://github.com/eikogram/eikogram-emf-ruby.git /tmp/emfsvg-parity-corpus
-git -C /tmp/emfsvg-parity-corpus checkout --detach a549346e4c4cacf9da6c86ab451a9f8401fa9672
+git -C /tmp/emfsvg-parity-corpus checkout --detach 3e72f58c40a4402fb63946b31395757c83b1a786
 export EMF_FIXTURE_ROOT=/tmp/emfsvg-parity-corpus
 export EMFSVG_FONT_CONTRACT=/absolute/path/to/contract.json
 bundle exec rspec spec/parity_manifest_spec.rb spec/parity_corpus_spec.rb
+bundle exec rspec spec/extension_golden_spec.rb
 bundle exec rspec spec/golden_spec.rb spec/round_trip_golden_spec.rb spec/compat_with_libemf2svg_spec.rb --dry-run
 ----
 
 The resolver rejects a missing root, wrong revision, duplicate basename,
 missing or unexpected file, changed bytes, incorrect counts, and inventory
-digest drift. No empty corpus is accepted. All 229 inputs and 416 outputs
+digest drift. No empty corpus is accepted. All 239 inputs and 426 outputs
 are checked before comparison collection.
+
+For local runs of `parity_manifest_spec.rb` and `extension_golden_spec.rb`,
+the resolver also accepts the pinned checkout at
+`tmp/repos/eikogram/eikogram-emf-ruby` when `EMF_FIXTURE_ROOT` is unset.
+The revision and inventory checks are identical. Command-line tools still
+require `EMF_FIXTURE_ROOT`.
 
 == Provenance readiness
 
@@ -344,6 +357,14 @@ produce a different golden set; do not silently change them.
 == Current comparison gates
 
 `spec/golden_spec.rb` collects 208 byte comparisons against `golden/`.
+`spec/extension_golden_spec.rb` compares the 10 colour and text inputs
+against `extension_golden/`. These baselines capture the output of
+`Eikogram::Emfsvg.from_file` with the same qualified font provider as
+`golden_spec.rb`. When `EMFSVG_FONT_CONTRACT` is unset, the extension spec
+uses a synthetic cmap for Arial's Latin letters and compares against the
+same bytes. The baselines make no claim of C parity and are outside
+`scripts/regenerate_golden.rb`. Both gradient inputs currently produce an
+empty SVG group.
 `spec/round_trip_golden_spec.rb` collects 208 exact byte comparisons against
 `emfsvg_golden/` plus one sorted artifact inventory assertion.
 `spec/compat_with_libemf2svg_spec.rb` collects 208 Ruby-to-C byte comparisons,

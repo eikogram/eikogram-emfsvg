@@ -1,0 +1,14 @@
+<?xml version="1.0"  encoding="UTF-8" standalone="no"?>
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="399.0000" height="299.0000">
+<g transform="translate(-0.0000, -0.0000)">
+<rect x="20.0000" y="20.0000" width="50.0000" height="110.0000"  fill="#000000" stroke-width="1px" stroke="#000000" />
+<rect x="80.0000" y="20.0000" width="50.0000" height="110.0000"  fill="#010000" stroke-width="1px" stroke="#010000" />
+<rect x="140.0000" y="20.0000" width="50.0000" height="110.0000"  fill="#020000" stroke-width="1px" stroke="#020000" />
+<rect x="200.0000" y="20.0000" width="50.0000" height="110.0000"  fill="#030000" stroke-width="1px" stroke="#030000" />
+<rect x="260.0000" y="20.0000" width="50.0000" height="110.0000"  fill="#040000" stroke-width="1px" stroke="#040000" />
+<rect x="320.0000" y="20.0000" width="50.0000" height="110.0000"  fill="#050000" stroke-width="1px" stroke="#050000" />
+<rect x="20.0000" y="160.0000" width="100.0000" height="120.0000"  fill="#FF0000" stroke-width="1px" stroke="#FF0000" />
+<rect x="140.0000" y="160.0000" width="100.0000" height="120.0000"  fill="#0000FF" stroke-width="1px" stroke="#0000FF" />
+<rect x="260.0000" y="160.0000" width="100.0000" height="120.0000"  fill="#C86432" stroke-width="1px" stroke="#C86432" />
+</g>
+</svg>
