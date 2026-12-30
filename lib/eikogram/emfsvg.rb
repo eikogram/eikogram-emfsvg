@@ -62,13 +62,15 @@ module Eikogram
       #   width:      override viewport width (default: from metafile header)
       #   height:     override viewport height
       #   verbose:    print record-by-record dispatch to STDERR (default: false)
+      #   canonical:  normalize the finished SVG with Canonical.call (default: false)
       #   emf_plus:   attempt to render EMF+ records instead of EMF fallback
       #               (default: false — EMF+ is structured-parsed by emf but
       #               not yet rendered)
       def to_svg(metafile, **options)
-        svg = Renderer.call(metafile, Options.new(**options))
+        requested = Options.new(**options)
+        svg = Renderer.call(metafile, requested)
         warn_skipped_records(metafile)
-        svg
+        requested.canonical ? Canonical.call(svg) : svg
       rescue Eikogram::Emf::Error => e
         reraise_upstream_error(e)
       end

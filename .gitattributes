@@ -2,6 +2,7 @@
 /spec/fixtures/golden/*.svg -text
 /spec/fixtures/emfsvg_golden/*.svg -text
 /spec/fixtures/extension_golden/*.svg -text
+/spec/fixtures/canonical/*.svg -text
 
 # Linux resource calibration records the digest of the complete manifest.
 /spec/fixtures/parity_manifest.yml text eol=lf
